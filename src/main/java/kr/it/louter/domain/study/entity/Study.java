@@ -1,0 +1,42 @@
+package kr.it.louter.domain.study.entity;
+
+import jakarta.persistence.*;
+import kr.it.louter.domain.auth.entity.User;
+import lombok.*;
+import org.aspectj.weaver.tools.cache.AsynchronousFileCacheBacking;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Table(name = "studies")
+public class Study {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "study_id", nullable = false)
+    private Long studyId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User userId;
+
+    @Column(name = "title", length = 30, nullable = false)
+    private String title;
+
+    @Column(name = "content", length = 300, nullable = false)
+    private String content;
+
+    @CreationTimestamp
+    @Column(name = "crated_at")
+    private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+}
