@@ -1,9 +1,9 @@
 package kr.it.louter.domain.auth.repository;
 
+import kr.it.louter.domain.auth.entity.Provider;
 import kr.it.louter.domain.auth.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.security.Provider;
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
@@ -12,6 +12,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByUserEmail(String email);
 
     // 유저 존재 확인
-    boolean existByUserId(Long userId);
-    boolean existByUserEmailAndUserProvider(Long userId, Provider provider);
+    boolean existsByUserId(Long userId);
+    boolean existsByUserEmailAndUserProvider(String userEmail, Provider provider);
 }
