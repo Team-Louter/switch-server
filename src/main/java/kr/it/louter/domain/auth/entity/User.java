@@ -2,6 +2,8 @@ package kr.it.louter.domain.auth.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 
@@ -24,7 +26,7 @@ public class User {
     @Column(name = "user_email", nullable = false, length = 50)
     private String userEmail;
 
-    @Column(name = "user_password", nullable = false, length = 50)
+    @Column(name = "user_password", nullable = false, length = 255)
     private String userPassword;
 
     @Enumerated(EnumType.STRING)
@@ -32,9 +34,11 @@ public class User {
     @Builder.Default
     private Provider userProvider = Provider.SELF;
 
+    @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
