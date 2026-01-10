@@ -33,7 +33,6 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest loginRequest, HttpServletResponse response) {
         String token = authService.login(loginRequest);
-
         User user = authService.getUser(loginRequest.getUserEmail());
 
         ResponseCookie cookie = ResponseCookie.from("token", token)
@@ -45,13 +44,6 @@ public class AuthController {
                 .build();
 
         response.setHeader(org.springframework.http.HttpHeaders.SET_COOKIE, cookie.toString());
-
-        LoginResponse loginResponse = LoginResponse.builder()
-                .token(token)
-                .userId(user.getUserId())
-                .userName(user.getUserName())
-                .build();
-
-        return ResponseEntity.ok(loginResponse);
+        return ResponseEntity.ok(LoginResponse.from(user, token));
     }
 }

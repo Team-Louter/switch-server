@@ -54,4 +54,24 @@ public class User {
 
     @Column(name = "nickname3", length = 50)
     private String nickname3;
+
+    @Column(name = "profile_image_url")
+    private String profileImageUrl;
+
+
+    // 유도 속성. 학번으로 학년, 반, 번호 추출
+    @Transient
+    public int getGrade() {
+        return hakbun / 1000;
+    }
+
+    @Transient
+    public int getClassRoom() {
+        return (hakbun % 1000) / 100;
+    }
+
+    @Transient
+    public int getNumber() {
+        return hakbun % 100;
+    }
 }
