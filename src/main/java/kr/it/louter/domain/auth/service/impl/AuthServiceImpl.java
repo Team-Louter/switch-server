@@ -1,0 +1,78 @@
+package kr.it.louter.domain.auth.service.impl;
+
+import kr.it.louter.domain.auth.dto.request.LoginRequest;
+import kr.it.louter.domain.auth.dto.request.SignupRequest;
+import kr.it.louter.domain.auth.entity.Provider;
+import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.auth.exception.UserNotFoundException;
+import kr.it.louter.domain.auth.jwt.JwtTokenProvider;
+import kr.it.louter.domain.auth.repository.UserRepository;
+import kr.it.louter.domain.auth.service.AuthService;
+import kr.it.louter.domain.auth.service.ValidationService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class AuthServiceImpl implements AuthService {
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtTokenProvider jwtTokenProvider;
+    private final ValidationService validationService;
+
+    @Override
+    public void signup(SignupRequest signupRequest) {
+        validationService.checkNull(signupRequest);
+
+        Integer hakbun = signupRequest.getHakbun();
+        String userName = signupRequest.getUserName();
+        String userPassword = signupRequest.getUserPassword();
+        String confirmPassword = signupRequest.getConfirmPassword();
+        String userEmail = signupRequest.getUserEmail();
+        Provider provider = Provider.SELF;
+
+        validationService.checkNull(signupRequest);
+        validationService.checkPassword(userPassword, confirmPassword);
+        validationService.checkEmail(userEmail);
+        validationService.checkExistAccount(userEmail, provider);
+
+        User user = User.builder()
+                .hakbun(hakbun)
+                .userName(userName)
+                .userPassword(passwordEncoder.encode(userPassword))
+                .userEmail(userEmail)
+                .userProvider(provider)
+                .build();
+
+        userRepository.save(user);
+    }
+
+    @Override
+    public String login(LoginRequest loginRequest) {
+        validationService.checkNull(loginRequest);
+
+        String userEmail = loginRequest.getUserEmail();
+        String userPassword = loginRequest.getUserPassword();
+
+        Optional<User> tempUser = userRepository.findByUserEmail(userEmail);
+        if (tempUser.isEmpty()) {
+            throw new UserNotFoundException("유저 조회 실패");
+        }
+
+        User user = tempUser.get();
+        if (!passwordEncoder.matches(userPassword, user.getUserPassword())) {
+            throw new UserNotFoundException("유저 조회 실패");
+        }
+
+        return jwtTokenProvider.generateToken(user.getUserId());
+    }
+
+    @Override
+    public User getUser(String userEmail) {
+        return userRepository.findByUserEmail(userEmail)
+                .orElseThrow(() -> new UserNotFoundException("유저 조회 실패"));
+    }
+}
