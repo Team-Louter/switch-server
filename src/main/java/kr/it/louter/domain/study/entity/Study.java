@@ -24,7 +24,7 @@ public class Study {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
-    private User userId;
+    private User user;
 
     @Column(name = "title", length = 30, nullable = false)
     private String title;
@@ -33,7 +33,7 @@ public class Study {
     private String content;
 
     @CreationTimestamp
-    @Column(name = "crated_at")
+    @Column(name = "created_at")
     private LocalDateTime createdAt;
 
     @UpdateTimestamp
