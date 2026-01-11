@@ -63,6 +63,9 @@ dependencies {
     // Email 전송
     implementation 'org.springframework.boot:spring-boot-starter-mail'
 
+    // Thymeleaf
+    implementation "org.springframework.boot:spring-boot-starter-thymeleaf"
+
     // Test
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
