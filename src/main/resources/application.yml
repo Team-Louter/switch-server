@@ -35,3 +35,6 @@ server:
 jwt:
   secret: ${JWT_SECRET}
   expiration: 60000000
+
+file:
+  upload-dir: ${user.home}/apps/collab/files
