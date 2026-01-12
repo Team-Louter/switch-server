@@ -20,13 +20,13 @@ public class User {
     @Column(name = "user_id")
     private Long userId;
 
-    @Column(name = "user_name", nullable = false, length = 50)
+    @Column(name = "user_name", length = 50)
     private String userName;
 
     @Column(name = "user_email", nullable = false, length = 50)
     private String userEmail;
 
-    @Column(name = "user_password", nullable = false, length = 255)
+    @Column(name = "user_password", length = 255)
     private String userPassword;
 
     @Enumerated(EnumType.STRING)
@@ -42,7 +42,7 @@ public class User {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    @Column(name = "hakbun", nullable = false)
+    @Column(name = "hakbun")
     private Integer hakbun;
 
     @Enumerated(EnumType.STRING)
@@ -61,6 +61,9 @@ public class User {
 
     @Column(name = "profile_image_url")
     private String profileImageUrl;
+
+    @Column(name = "is_registered", nullable = false)
+    private Boolean isRegistered = false;
 
 
     // 유도 속성. 학번으로 학년, 반, 번호 추출
