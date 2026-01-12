@@ -63,7 +63,7 @@ public class User {
     private String profileImageUrl;
 
     @Column(name = "is_registered", nullable = false)
-    private Boolean isRegistered = false;
+    private boolean isRegistered = false;
 
 
     // 유도 속성. 학번으로 학년, 반, 번호 추출
