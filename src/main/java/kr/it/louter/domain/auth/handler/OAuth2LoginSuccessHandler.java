@@ -7,9 +7,11 @@ import kr.it.louter.domain.auth.data.CustomOAuth2User;
 import kr.it.louter.domain.auth.entity.User;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
+@Component
 public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
     @Override
     public void onAuthenticationSuccess(
