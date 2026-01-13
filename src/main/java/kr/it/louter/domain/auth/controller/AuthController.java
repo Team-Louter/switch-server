@@ -1,6 +1,8 @@
 package kr.it.louter.domain.auth.controller;
 
 import jakarta.servlet.http.HttpServletResponse;
+import kr.it.louter.domain.auth.data.CustomOAuth2User;
+import kr.it.louter.domain.auth.dto.request.GoogleExtraRequest;
 import kr.it.louter.domain.auth.dto.request.LoginRequest;
 import kr.it.louter.domain.auth.dto.request.SendVerificationEmailRequest;
 import kr.it.louter.domain.auth.dto.request.SignupRequest;
@@ -12,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -46,6 +49,14 @@ public class AuthController {
 
         response.setHeader(org.springframework.http.HttpHeaders.SET_COOKIE, cookie.toString());
         return ResponseEntity.ok(LoginResponse.from(user, token));
+    }
+
+    // Google OAuth 추가 회원 가입
+    @PostMapping("/signup/extra")
+    public ResponseEntity<Void> ExtraSignup(@AuthenticationPrincipal CustomOAuth2User customOAuth2User,
+                                            @RequestBody GoogleExtraRequest request) {
+        authService.extraSignup(customOAuth2User.getUser(), request);
+        return ResponseEntity.ok().build();
     }
 
     // 이메일 전송
