@@ -1,11 +1,46 @@
 package kr.it.louter.domain.study.controller;
 
+import kr.it.louter.domain.study.dto.request.CreateStudyRequest;
+import kr.it.louter.domain.study.dto.request.UpdateStudyRequest;
+import kr.it.louter.domain.study.dto.response.StudyResponse;
+import kr.it.louter.domain.study.repository.StudyRepository;
+import kr.it.louter.domain.study.service.StudyService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/studies")
 public class StudyController {
+    private final StudyService studyService;
+    private final StudyRepository studyRepository;
+
+    @PostMapping
+    public void createStudy(@RequestBody CreateStudyRequest request) {
+        studyService.createStudy(request);
+    }
+
+    @GetMapping
+    public List<StudyResponse> getStudies() {
+        return studyService.getStudies();
+    }
+
+    @GetMapping("/{studyId}")
+    public StudyResponse getStudy(@PathVariable Long studyId) {
+        return studyService.getStudy(studyId);
+    }
+
+    @PutMapping("/{studyId}")
+    public void updateStudy(
+            @PathVariable Long studyId,
+            @RequestBody UpdateStudyRequest request) {
+        studyService.updateStudy(studyId, request);
+    }
+
+    @DeleteMapping("/{studyId}")
+    public void deleteStudy(@PathVariable Long studyId) {
+        studyService.deleteStudy(studyId);
+    }
 }
