@@ -33,6 +33,7 @@ public class AuthServiceImpl implements AuthService {
         String confirmPassword = signupRequest.getConfirmPassword();
         String userEmail = signupRequest.getUserEmail();
         Provider provider = Provider.SELF;
+        String defaultProfileImg = "/Default-Profile-Img.png";
 
         validationService.checkNull(signupRequest);
         validationService.checkPassword(userPassword, confirmPassword);
@@ -45,6 +46,7 @@ public class AuthServiceImpl implements AuthService {
                 .userPassword(passwordEncoder.encode(userPassword))
                 .userEmail(userEmail)
                 .userProvider(provider)
+                .profileImageUrl(defaultProfileImg)
                 .build();
 
         userRepository.save(user);

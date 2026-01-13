@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "user_id", nullable = false)
+    @Column(name = "user_id")
     private Long userId;
 
     @Column(name = "user_name", nullable = false, length = 50)
@@ -42,13 +42,13 @@ public class User {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    @Column(name = "hakbun", nullable = false, length = 10)
+    @Column(name = "hakbun", nullable = false)
     private Integer hakbun;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "role")
     @Builder.Default
-    private Role userRole = Role.MEMBER;
+    private Role userRole = Role.MENTEE;
 
     @Column(name = "nickname1", length = 50)
     private String nickname1;

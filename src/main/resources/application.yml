@@ -16,9 +16,25 @@ spring:
         dialect: org.hibernate.dialect.MySQLDialect
         format_sql: true
 
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: teamlouter@gmail.com
+    password: ${GMAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+
 server:
   port: 8080
 
 jwt:
   secret: ${JWT_SECRET}
   expiration: 60000000
+
+file:
+  upload-dir: ${user.home}/apps/collab/files
