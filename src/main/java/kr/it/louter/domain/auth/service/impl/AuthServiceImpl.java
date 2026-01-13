@@ -1,5 +1,6 @@
 package kr.it.louter.domain.auth.service.impl;
 
+import kr.it.louter.domain.auth.dto.request.GoogleExtraRequest;
 import kr.it.louter.domain.auth.dto.request.LoginRequest;
 import kr.it.louter.domain.auth.dto.request.SignupRequest;
 import kr.it.louter.domain.auth.entity.Provider;
@@ -12,6 +13,7 @@ import kr.it.louter.domain.auth.service.ValidationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -24,6 +26,7 @@ public class AuthServiceImpl implements AuthService {
     private final ValidationService validationService;
 
     @Override
+    @Transactional
     public void signup(SignupRequest signupRequest) {
         validationService.checkNull(signupRequest);
 
@@ -53,6 +56,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    @Transactional
     public String login(LoginRequest loginRequest) {
         validationService.checkNull(loginRequest);
 
@@ -76,5 +80,14 @@ public class AuthServiceImpl implements AuthService {
     public User getUser(String userEmail) {
         return userRepository.findByUserEmail(userEmail)
                 .orElseThrow(() -> new UserNotFoundException("유저 조회 실패"));
+    }
+
+    @Override
+    @Transactional
+    public void extraSignup(User user, GoogleExtraRequest request) {
+        user.setUserName(request.getUserName());
+        user.setHakbun(request.getHakbun());
+        user.setRegistered(true);
+        userRepository.save(user);
     }
 }
