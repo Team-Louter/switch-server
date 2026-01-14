@@ -24,9 +24,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class StudyServiceImpl implements StudyService {
     private final StudyRepository studyRepository;
-    private final JwtUtil jwtUtil;
-    private final UserRepository userRepository;
-
 
     @Override
     @Transactional
