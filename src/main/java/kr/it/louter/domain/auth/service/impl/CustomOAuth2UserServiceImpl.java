@@ -17,6 +17,7 @@ import java.util.Map;
 @Service
 public class CustomOAuth2UserServiceImpl extends DefaultOAuth2UserService implements CustomOAuth2UserService {
     private final UserRepository userRepository;
+    String defaultProfileImg = "/Default-Profile-Img.png";
 
     public CustomOAuth2UserServiceImpl(UserRepository userRepository) {
         this.userRepository = userRepository;
@@ -34,7 +35,7 @@ public class CustomOAuth2UserServiceImpl extends DefaultOAuth2UserService implem
                         User.builder()
                                 .userEmail(userEmail)
                                 .userProvider(Provider.GOOGLE)
-                                .userRole(Role.MENTEE)
+                                .profileImageUrl(defaultProfileImg)
                                 .isRegistered(false)
                                 .build()
                 ));

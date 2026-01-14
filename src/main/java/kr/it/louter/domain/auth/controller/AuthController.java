@@ -8,6 +8,7 @@ import kr.it.louter.domain.auth.dto.request.SendVerificationEmailRequest;
 import kr.it.louter.domain.auth.dto.request.SignupRequest;
 import kr.it.louter.domain.auth.dto.response.LoginResponse;
 import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.auth.exception.UserNotFoundException;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.auth.service.EmailService;
 import lombok.RequiredArgsConstructor;
@@ -53,9 +54,13 @@ public class AuthController {
 
     // Google OAuth 추가 회원 가입
     @PostMapping("/signup/extra")
-    public ResponseEntity<Void> ExtraSignup(@AuthenticationPrincipal CustomOAuth2User customOAuth2User,
+    public ResponseEntity<Void> ExtraSignup(@AuthenticationPrincipal Long userId,
                                             @RequestBody GoogleExtraRequest request) {
-        authService.extraSignup(customOAuth2User.getUser(), request);
+        if (userId == null) {
+            throw new UserNotFoundException("유저가 조회되지 않음");
+        }
+
+        authService.extraSignup(userId, request);
         return ResponseEntity.ok().build();
     }
 

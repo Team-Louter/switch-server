@@ -20,13 +20,13 @@ public class User {
     @Column(name = "user_id")
     private Long userId;
 
-    @Column(name = "user_name", length = 50)
+    @Column(name = "user_name", nullable = true, length = 50)
     private String userName;
 
     @Column(name = "user_email", nullable = false, length = 50)
     private String userEmail;
 
-    @Column(name = "user_password", length = 255)
+    @Column(name = "user_password", nullable = true, length = 255)
     private String userPassword;
 
     @Enumerated(EnumType.STRING)
@@ -42,13 +42,13 @@ public class User {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    @Column(name = "hakbun")
+    @Column(name = "hakbun", nullable = true)
     private Integer hakbun;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "role")
+    @Column(name = "role", nullable = false)
     @Builder.Default
-    private Role userRole = Role.MENTEE;
+    private Role role = Role.MENTEE;
 
     @Column(name = "nickname1", length = 50)
     private String nickname1;

@@ -1,6 +1,7 @@
 package kr.it.louter.domain.auth.handler;
 
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import kr.it.louter.domain.auth.data.CustomOAuth2User;
@@ -24,15 +25,22 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
             HttpServletResponse response,
             Authentication authentication
     ) throws IOException {
-        CustomOAuth2User principal =
-                (CustomOAuth2User) authentication.getPrincipal();
-
+        CustomOAuth2User principal = (CustomOAuth2User) authentication.getPrincipal();
         User user = principal.getUser();
 
         String token = jwtTokenProvider.generateToken(user.getUserId());
 
+        Cookie cookie = new Cookie("token", token);
+        cookie.setPath("/");
+        cookie.setHttpOnly(true);
+        cookie.setMaxAge(60 * 60); // 1시간
+
+        // 배포 시 true로 변경
+        cookie.setSecure(false);
+        response.addCookie(cookie);
+
         if (!user.isRegistered()) {
-            response.sendRedirect("/signup/extra?token=" + token);
+            response.sendRedirect("/extra-signup?token=" + token);
         } else {
             response.sendRedirect("/main?token=" + token);
         }
