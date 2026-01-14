@@ -28,7 +28,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
         CustomOAuth2User principal = (CustomOAuth2User) authentication.getPrincipal();
         User user = principal.getUser();
 
-        String token = jwtTokenProvider.generateToken(user.getUserId());
+        String token = jwtTokenProvider.generateToken(user.getUserId(), user.getRole().name());
 
         Cookie cookie = new Cookie("token", token);
         cookie.setPath("/");
