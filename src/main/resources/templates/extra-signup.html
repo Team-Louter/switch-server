@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>Google 추가 회원가입</title>
+</head>
+<body>
+
+<h2>추가 정보 입력</h2>
+
+<label>학번</label><br>
+<input type="text" id="studentId"><br><br>
+
+<label>이름</label><br>
+<input type="text" id="name"><br><br>
+
+<button onclick="submitExtra()">가입 완료</button>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  let token = params.get("token");
+
+  if (token) {
+    localStorage.setItem("accessToken", token);
+  } else {
+    token = localStorage.getItem("accessToken");
+  }
+
+  if (!token) {
+    alert("인증 정보가 없습니다. 다시 로그인 해주세요.");
+    location.href = "/oauth-test";
+  }
+
+  function submitExtra() {
+    const studentId = document.getElementById("studentId").value;
+    const name = document.getElementById("name").value;
+
+    fetch("/auth/signup/extra", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({
+        hakbun: parseInt(studentId),
+        userName: name
+      })
+    })
+            .then(res => {
+              if (res.ok) {
+                // ✅ 성공 페이지로 변경
+                document.body.innerHTML = `
+        <div style="text-align: center; margin-top: 100px;">
+          <h1>✅ OAuth 회원가입 완료!</h1>
+          <p>학번: ${studentId}</p>
+          <p>이름: ${name}</p>
+          <br>
+          <p>추가 정보 입력까지 성공적으로 처리되었습니다.</p>
+          <br>
+          <a href="/oauth-test"><button>처음으로 돌아가기</button></a>
+        </div>
+      `;
+              } else {
+                return res.text().then(text => {
+                  alert("가입 실패: " + text);
+                  console.error("응답:", text);
+                });
+              }
+            })
+            .catch(error => {
+              alert("오류 발생: " + error);
+              console.error("에러:", error);
+            });
+  }
+</script>
+
+</body>
+</html>
