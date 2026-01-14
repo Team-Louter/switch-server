@@ -17,6 +17,7 @@ import java.util.Collections;
 @RequiredArgsConstructor
 public class JwtFilter extends OncePerRequestFilter {
     private final JwtAuthenticationFilter jwtAuth;
+    private final JwtTokenProvider jwtTokenProvider;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
@@ -63,6 +64,7 @@ public class JwtFilter extends OncePerRequestFilter {
             try{
                 jwtAuth.validateToken(token);
                 Long userId = jwtAuth.userIdFromToken(token);
+                String role = jwtTokenProvider.getRole(token);
                 Authentication authentication = new UsernamePasswordAuthenticationToken(userId, null, Collections.emptyList());
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             } catch(Exception e){
