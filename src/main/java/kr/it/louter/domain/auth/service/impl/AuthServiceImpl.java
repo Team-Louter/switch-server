@@ -1,9 +1,11 @@
 package kr.it.louter.domain.auth.service.impl;
 
+import kr.it.louter.domain.auth.dto.request.GoogleExtraRequest;
 import kr.it.louter.domain.auth.dto.request.LoginRequest;
 import kr.it.louter.domain.auth.dto.request.SignupRequest;
 import kr.it.louter.domain.auth.entity.Provider;
 import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.auth.exception.SocialAccountLoginException;
 import kr.it.louter.domain.auth.exception.UserNotFoundException;
 import kr.it.louter.domain.auth.jwt.JwtTokenProvider;
 import kr.it.louter.domain.auth.repository.UserRepository;
@@ -12,6 +14,7 @@ import kr.it.louter.domain.auth.service.ValidationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -24,6 +27,7 @@ public class AuthServiceImpl implements AuthService {
     private final ValidationService validationService;
 
     @Override
+    @Transactional
     public void signup(SignupRequest signupRequest) {
         validationService.checkNull(signupRequest);
 
@@ -53,6 +57,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    @Transactional
     public String login(LoginRequest loginRequest) {
         validationService.checkNull(loginRequest);
 
@@ -65,16 +70,32 @@ public class AuthServiceImpl implements AuthService {
         }
 
         User user = tempUser.get();
+        if (user.getUserProvider() != Provider.SELF) {
+            throw new SocialAccountLoginException("소셜 로그인 사용자입니다. Google 로그인을 이용해주세요.");
+        }
+
         if (!passwordEncoder.matches(userPassword, user.getUserPassword())) {
             throw new UserNotFoundException("유저 조회 실패");
         }
 
-        return jwtTokenProvider.generateToken(user.getUserId());
+        return jwtTokenProvider.generateToken(user.getUserId(), user.getRole().name());
     }
 
     @Override
     public User getUser(String userEmail) {
         return userRepository.findByUserEmail(userEmail)
                 .orElseThrow(() -> new UserNotFoundException("유저 조회 실패"));
+    }
+
+    @Transactional
+    @Override
+    public void extraSignup(Long userId, GoogleExtraRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("유저를 찾을 수 없습니다."));
+
+        user.setUserName(request.getUserName());
+        user.setHakbun(request.getHakbun());
+        user.setRegistered(true);
+        userRepository.save(user);
     }
 }

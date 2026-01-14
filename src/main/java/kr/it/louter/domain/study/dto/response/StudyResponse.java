@@ -1,0 +1,25 @@
+package kr.it.louter.domain.study.dto.response;
+
+import kr.it.louter.domain.study.entity.Study;
+import kr.it.louter.domain.study.repository.StudyRepository;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Builder
+public class StudyResponse {
+    private String title;
+    private String content;
+    private LocalDateTime createdAt;
+
+    public static StudyResponse from(Study study) {
+        return StudyResponse.builder()
+                .title(study.getTitle())
+                .content(study.getContent())
+                .createdAt(study.getCreatedAt())
+                .build();
+    }
+}

@@ -30,7 +30,10 @@ public class JwtConfig {
     }
 
     @Bean
-    public JwtFilter jwtFilter() {
-        return new JwtFilter(jwtAuthenticationFilter());
+    public JwtFilter jwtFilter(
+            JwtAuthenticationFilter jwtAuthenticationFilter,
+            JwtTokenProvider jwtTokenProvider
+    ) {
+        return new JwtFilter(jwtAuthenticationFilter, jwtTokenProvider);
     }
 }
