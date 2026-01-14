@@ -4,17 +4,17 @@ import kr.it.louter.global.exception.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.lang.IllegalArgumentException;
 import java.util.Map;
 
-@RestController
-public class GlobalExceptionHandler extends RuntimeException {
+@RestControllerAdvice
+public class GlobalExceptionHandler {
     @ExceptionHandler(NoAuthorityException.class)
     public ResponseEntity<Object> handleNoAuthority(NoAuthorityException e) {
         return ResponseEntity
-                .status(HttpStatus.UNAUTHORIZED)    // 401
+                .status(HttpStatus.FORBIDDEN)    // 401
                 .body(Map.of(
                         "success", false,
                         "error_name", "NoAuthorityException",
@@ -35,13 +35,11 @@ public class GlobalExceptionHandler extends RuntimeException {
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Object> handleIllegalArgs(IllegalArgumentException e) {
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST) // 400
-                .body(Map.of(
-                        "success", false,
-                        "error_name", "IllegalArgumentException",
-                        "message", e.getMessage()
-                ));
+        return ResponseEntity.badRequest().body(Map.of(
+                "success", false,
+                "error_name", "IllegalArgumentException",
+                "message", e.getMessage()
+        ));
     }
 
     @ExceptionHandler(NotFoundException.class)
@@ -55,36 +53,21 @@ public class GlobalExceptionHandler extends RuntimeException {
                 ));
     }
 
-    @ExceptionHandler(AuthenticationException.class)
-    public ResponseEntity<Object> handleAuthentication(AuthenticationException e) {
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)     // 400
-                .body(Map.of(
-                        "success", false,
-                        "error_name", "AuthenticationException",
-                        "message", e.getMessage()
-                ));
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<Object> handleBusiness(BusinessException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
+                "success", false,
+                "error_name", e.getClass().getSimpleName(),
+                "message", e.getMessage()
+        ));
     }
 
-    @ExceptionHandler(EntityException.class)
-    public ResponseEntity<Object> handleEntity(EntityException e) {
-        return ResponseEntity
-                .status(HttpStatus.INTERNAL_SERVER_ERROR)   // 500
-                .body(Map.of(
-                        "success", false,
-                        "error_name", "EntityException",
-                        "message", e.getMessage()
-                ));
-    }
-
-    @ExceptionHandler(ServerLogicException.class)
-    public ResponseEntity<Object> handleServerLogic(ServerLogicException e) {
-        return ResponseEntity
-                .status(HttpStatus.INTERNAL_SERVER_ERROR)   // 500
-                .body(Map.of(
-                        "success", false,
-                        "error_name", "ServerLogicException",
-                        "message", e.getMessage()
-                ));
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Object> handleUnknown(Exception e) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                "success", false,
+                "error_name", "InternalServerError",
+                "message", "서버 오류가 발생했습니다."
+        ));
     }
 }
