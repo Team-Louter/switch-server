@@ -22,29 +22,26 @@ public class JwtFilter extends OncePerRequestFilter {
     private final JwtTokenProvider jwtTokenProvider;
 
     @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getRequestURI();
+
+        return path.startsWith("/auth/")
+                || path.startsWith("/email/")
+                || path.startsWith("/oauth2/")
+                || path.startsWith("/login/oauth2/")
+                || path.startsWith("/swagger-ui")
+                || path.startsWith("/v3/api-docs")
+                || path.equals("/")
+                || path.equals("/favicon.ico");
+    }
+
+    @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         if (request.getMethod().equals("OPTIONS")) {
             filterChain.doFilter(request, response);
             return;
         }
 
-//        String path = request.getRequestURI();
-
-//        if (path.equals("/favicon.ico") ||
-//                path.startsWith("/.well-known/") ||
-//                path.equals("/") ||
-//                (path.startsWith("/auth/") && !path.equals("/auth/signup/extra")) ||
-//                path.startsWith("/oauth2") ||
-//                path.startsWith("/login/oauth2") ||
-//                path.startsWith("/oauth-test") ||
-//                path.startsWith("/extra-signup") ||
-//                path.startsWith("/email/") ||
-//                path.startsWith("/swagger-ui/") ||
-//                path.startsWith("/v3/api-docs") ||
-//                path.startsWith("/api-docs")) {
-//            filterChain.doFilter(request, response);
-//            return;
-//        }
         String authHeader = request.getHeader("Authorization");
         String token = null;
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
