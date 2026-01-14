@@ -5,6 +5,7 @@ import kr.it.louter.domain.auth.dto.request.LoginRequest;
 import kr.it.louter.domain.auth.dto.request.SignupRequest;
 import kr.it.louter.domain.auth.entity.Provider;
 import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.auth.exception.InvalidClubCodeException;
 import kr.it.louter.domain.auth.exception.SocialAccountLoginException;
 import kr.it.louter.domain.auth.exception.UserNotFoundException;
 import kr.it.louter.domain.auth.jwt.JwtTokenProvider;
@@ -15,12 +16,16 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
+    @Value("${club.signup-code}")
+    private String clubCode;
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
@@ -30,6 +35,10 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public void signup(SignupRequest signupRequest) {
         validationService.checkNull(signupRequest);
+
+        if (!clubCode.equals(signupRequest.getClubCode())) {
+            throw new InvalidClubCodeException("동아리 코드가 일치하지 않습니다.");
+        }
 
         Integer hakbun = signupRequest.getHakbun();
         String userName = signupRequest.getUserName();
@@ -92,6 +101,10 @@ public class AuthServiceImpl implements AuthService {
     public void extraSignup(Long userId, GoogleExtraRequest request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException("유저를 찾을 수 없습니다."));
+
+        if (!clubCode.equals(request.getClubCode())) {
+            throw new InvalidClubCodeException("동아리 코드가 일치하지 않습니다.");
+        }
 
         user.setUserName(request.getUserName());
         user.setHakbun(request.getHakbun());

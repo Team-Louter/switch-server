@@ -49,3 +49,6 @@ jwt:
 
 file:
   upload-dir: ${user.home}/apps/collab/files
+
+club:
+  signup-code: ${CLUB_CODE}
