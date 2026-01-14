@@ -15,7 +15,6 @@ import java.util.List;
 @RequestMapping("/studies")
 public class StudyController {
     private final StudyService studyService;
-    private final StudyRepository studyRepository;
 
     @PostMapping
     public void createStudy(@RequestBody CreateStudyRequest request) {
