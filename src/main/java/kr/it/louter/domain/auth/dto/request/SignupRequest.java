@@ -26,4 +26,7 @@ public class SignupRequest {
 
     @NotNull
     private Provider userProvider;
+
+    @NotBlank
+    private String clubCode;
 }

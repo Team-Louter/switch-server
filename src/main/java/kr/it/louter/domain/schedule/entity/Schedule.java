@@ -24,5 +24,5 @@ public class Schedule {
     @Column(name = "content", length = 250)
     private String content;
 
-    @Column
+//    @Column
 }
