@@ -27,44 +27,25 @@ public class StudyServiceImpl implements StudyService {
     private final JwtUtil jwtUtil;
     private final UserRepository userRepository;
 
-    private User getCurrentUser() {
-        Long userId = jwtUtil.getCurrentUserId();
-
-        return userRepository.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException("해당 유저를 찾을 수 없습니다."));
-    }
-
 
     @Override
     @Transactional
     public void createStudy(CreateStudyRequest request) {
-        User user = getCurrentUser();
-
         Study study = Study.builder()
                 .title(request.getTitle())
                 .content(request.getContent())
-                .user(user)
                 .build();
 
         studyRepository.save(study);
     }
 
     @Override
-    @PreAuthorize("hasRole('MENTOR')")
+    @PreAuthorize("hasAnyRole('MENTOR', 'LEADER')")
     @Transactional(readOnly = true)
     public List<StudyResponse> getStudies() {
-        User user = getCurrentUser();
-
-        if (user.getUserRole() == Role.MENTOR) {
-            return studyRepository.findAll().stream()
-                    .map(StudyResponse::from)
-                    .toList();
-        }
-
-        return studyRepository.findByUser(user).stream()
-                .map(study -> StudyResponse.from(study))
+        return studyRepository.findAll().stream()
+                .map(StudyResponse::from)
                 .toList();
-
     }
 
     @Override
@@ -72,15 +53,6 @@ public class StudyServiceImpl implements StudyService {
     public StudyResponse getStudy(Long studyId) {
         Study study = studyRepository.findById(studyId)
                 .orElseThrow(() -> new StudyNotFoundException("해당 학습일지가 존재하지 않습니다."));
-
-        User user = getCurrentUser();
-
-        boolean isOwner = study.getUser().getUserId().equals(user.getUserId());
-        boolean isManager = user.getUserRole() == Role.MENTOR;
-
-        if (!isOwner && !isManager) {
-            throw new ForbiddenException("접근 권한이 없습니다.");
-        }
 
         return StudyResponse.from(study);
     }
@@ -91,12 +63,6 @@ public class StudyServiceImpl implements StudyService {
         Study study = studyRepository.findById(studyId)
                 .orElseThrow(() -> new StudyNotFoundException("해당 학습일지가 존재하지 않습니다."));
 
-        User user = getCurrentUser();
-
-        if (!study.getUser().getUserId().equals(user.getUserId())) {
-            throw new ForbiddenException("접근 권한이 없습니다.");
-        }
-
         study.setTitle(request.getTitle());
         study.setContent(request.getContent());
 
@@ -106,8 +72,6 @@ public class StudyServiceImpl implements StudyService {
     @Override
     @Transactional
     public void deleteStudy(Long studyId) {
-        User user = getCurrentUser();
-
         studyRepository.deleteById(studyId);
     }
 
