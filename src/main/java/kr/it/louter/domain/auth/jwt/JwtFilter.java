@@ -8,11 +8,13 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.Collections;
+import java.util.List;
 
 @RequiredArgsConstructor
 public class JwtFilter extends OncePerRequestFilter {
@@ -60,21 +62,42 @@ public class JwtFilter extends OncePerRequestFilter {
                 }
             }
         }
-        if (token != null) {
-            try{
-                jwtAuth.validateToken(token);
-                Long userId = jwtAuth.userIdFromToken(token);
-                String role = jwtTokenProvider.getRole(token);
-                Authentication authentication = new UsernamePasswordAuthenticationToken(userId, null, Collections.emptyList());
-                SecurityContextHolder.getContext().setAuthentication(authentication);
-            } catch(Exception e){
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                response.setContentType("application/json;charset=UTF-8");
-                response.getWriter().write("{\"error\": \"Unauthorized\", \"message\": \"Invalid JWT token\"}");
-                return;
-            }
+//        if (token != null) {
+//            try{
+//                jwtAuth.validateToken(token);
+//                Long userId = jwtAuth.userIdFromToken(token);
+//                String role = jwtTokenProvider.getRole(token);
+//                Authentication authentication = new UsernamePasswordAuthenticationToken(userId, null, Collections.emptyList());
+//                SecurityContextHolder.getContext().setAuthentication(authentication);
+//            } catch(Exception e){
+//                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+//                response.setContentType("application/json;charset=UTF-8");
+//                response.getWriter().write("{\"error\": \"Unauthorized\", \"message\": \"Invalid JWT token\"}");
+//                return;
+//            }
+//        }
+        if (token == null) {
+            filterChain.doFilter(request, response);
+            return;
         }
+        try {
+            jwtAuth.validateToken(token);
+            Long userId = jwtAuth.userIdFromToken(token);
+            String role = jwtTokenProvider.getRole(token);
 
+            GrantedAuthority authority =
+                    new SimpleGrantedAuthority("ROLE_" + role);
+
+            Authentication authentication =
+                    new UsernamePasswordAuthenticationToken(
+                            userId,
+                            null,
+                            List.of(authority)
+                    );
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+        } catch (Exception e) {
+            SecurityContextHolder.clearContext();
+        }
         filterChain.doFilter(request, response);
     }
 }
