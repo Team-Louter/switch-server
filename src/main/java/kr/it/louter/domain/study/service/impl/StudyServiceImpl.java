@@ -1,16 +1,10 @@
 package kr.it.louter.domain.study.service.impl;
 
-import kr.it.louter.domain.auth.entity.Role;
-import kr.it.louter.domain.auth.entity.User;
-import kr.it.louter.domain.auth.jwt.JwtUtil;
-import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.study.dto.request.CreateStudyRequest;
 import kr.it.louter.domain.study.dto.request.UpdateStudyRequest;
 import kr.it.louter.domain.study.dto.response.StudyResponse;
 import kr.it.louter.domain.study.entity.Study;
-import kr.it.louter.domain.study.exception.ForbiddenException;
 import kr.it.louter.domain.study.exception.StudyNotFoundException;
-import kr.it.louter.domain.study.exception.UserNotFoundException;
 import kr.it.louter.domain.study.repository.StudyRepository;
 import kr.it.louter.domain.study.service.StudyService;
 import lombok.RequiredArgsConstructor;

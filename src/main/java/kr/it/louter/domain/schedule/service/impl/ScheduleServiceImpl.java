@@ -1,9 +1,72 @@
 package kr.it.louter.domain.schedule.service.impl;
 
+import kr.it.louter.domain.schedule.dto.request.CreateScheduleRequest;
+import kr.it.louter.domain.schedule.dto.request.UpdateScheduleRequest;
+import kr.it.louter.domain.schedule.dto.response.ScheduleResponse;
+import kr.it.louter.domain.schedule.entity.Schedule;
+import kr.it.louter.domain.schedule.exception.ScheduleNotFoundException;
+import kr.it.louter.domain.schedule.repository.ScheduleRepository;
+import kr.it.louter.domain.schedule.service.ScheduleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class ScheduleServiceImpl {
+public class ScheduleServiceImpl implements ScheduleService {
+    private final ScheduleRepository scheduleRepository;
+
+    @Override
+    @Transactional
+    public void createSchedule(CreateScheduleRequest request) {
+        Schedule schedule = Schedule.builder()
+                .title(request.getTitle())
+                .content(request.getContent())
+                .startDate(request.getStartDate())
+                .endDate(request.getEndDate())
+                .color(request.getColor())
+                .build();
+
+        scheduleRepository.save(schedule);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ScheduleResponse> getSchedules() {
+        return scheduleRepository.findAll().stream()
+                .map(ScheduleResponse::from)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ScheduleResponse getSchedule(Long scheduleId) {
+        Schedule schedule = scheduleRepository.findById(scheduleId)
+                .orElseThrow(() -> new ScheduleNotFoundException("해당 스케쥴이 존재하지 않습니다."));
+
+        return ScheduleResponse.from(schedule);
+    }
+
+    @Override
+    @Transactional
+    public void updateSchedule(Long scheduleId, UpdateScheduleRequest request) {
+        Schedule schedule = scheduleRepository.findById(scheduleId)
+                .orElseThrow(() -> new ScheduleNotFoundException("해당 스케쥴이 존재하지 않습니다."));
+
+        schedule.setTitle(request.getTitle());
+        schedule.setContent(request.getContent());
+        schedule.setStartDate(request.getStartDate());
+        schedule.setEndDate(request.getEndDate());
+        schedule.setColor(request.getColor());
+
+        scheduleRepository.save(schedule);
+    }
+
+    @Override
+    @Transactional
+    public void deleteSchedule(Long scheduleId) {
+        scheduleRepository.deleteById(scheduleId);
+    }
 }
