@@ -13,4 +13,7 @@ public class GoogleExtraRequest {
 
     @NotNull
     private Integer hakbun;
+
+    @NotBlank
+    private String clubCode;
 }

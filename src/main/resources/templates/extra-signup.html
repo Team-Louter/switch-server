@@ -14,6 +14,9 @@
 <label>이름</label><br>
 <input type="text" id="name"><br><br>
 
+<label>동아리 코드</label><br>
+<input type="text" id="clubCode"><br><br>
+
 <button onclick="submitExtra()">가입 완료</button>
 
 <script>
@@ -34,6 +37,7 @@
   function submitExtra() {
     const studentId = document.getElementById("studentId").value;
     const name = document.getElementById("name").value;
+    const clubCode = document.getElementById("clubCode").value;
 
     fetch("/auth/signup/extra", {
       method: "POST",
@@ -43,7 +47,8 @@
       },
       body: JSON.stringify({
         hakbun: parseInt(studentId),
-        userName: name
+        userName: name,
+        clubCode: clubCode
       })
     })
             .then(res => {
@@ -54,6 +59,7 @@
           <h1>✅ OAuth 회원가입 완료!</h1>
           <p>학번: ${studentId}</p>
           <p>이름: ${name}</p>
+          <p>동아리 코드: ${clubCode}</p>
           <br>
           <p>추가 정보 입력까지 성공적으로 처리되었습니다.</p>
           <br>

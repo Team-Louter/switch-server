@@ -13,4 +13,6 @@ public interface AuthService {
     User getUser(String userEmail);
 
     void extraSignup(Long userId, GoogleExtraRequest request);
+
+    User getCurrentUser();
 }
