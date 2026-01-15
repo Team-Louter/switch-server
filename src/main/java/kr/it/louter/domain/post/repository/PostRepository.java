@@ -1,0 +1,28 @@
+package kr.it.louter.domain.post.repository;
+
+import kr.it.louter.domain.post.entity.Post;
+import kr.it.louter.domain.post.entity.PostCategory;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface PostRepository extends JpaRepository<Post, Long> {
+    List<Post> findByUser_UserIdOrderByCreatedAtDesc(Long userUserId);
+
+    List<Post> findByPostCategory(PostCategory postCategory);
+
+    // 게시글 조회 - postId
+    Optional<Post> findByPostId(Long postId);
+
+    // 특정 키워드를 제목이나 설명에 포함한 게시글 조회(최신순)
+    @Query("""
+        select p from Post p
+        where p.postTitle like concat('%', :keyword, '%')
+            or p.postContent like concat('%', :keyword, '%')
+        order by p.postTitle asc
+    """)
+    List<Post> searchByKeyword(@Param("keyword") String keyword);
+}
