@@ -9,9 +9,11 @@ import kr.it.louter.domain.auth.exception.InvalidClubCodeException;
 import kr.it.louter.domain.auth.exception.SocialAccountLoginException;
 import kr.it.louter.domain.auth.exception.UserNotFoundException;
 import kr.it.louter.domain.auth.jwt.JwtTokenProvider;
+import kr.it.louter.domain.auth.jwt.JwtUtil;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.auth.service.ValidationService;
+import kr.it.louter.global.exception.AuthenticationException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -30,6 +32,7 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final ValidationService validationService;
+    private final JwtUtil jwtUtil;
 
     @Override
     @Transactional
@@ -110,5 +113,16 @@ public class AuthServiceImpl implements AuthService {
         user.setHakbun(request.getHakbun());
         user.setRegistered(true);
         userRepository.save(user);
+    }
+
+    @Override
+    public User getCurrentUser(){
+        Long userId = jwtUtil.getCurrentUserId();
+
+        if (userId == null) {
+            throw new AuthenticationException("로그인이 필요합니다.");
+        }
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new AuthenticationException("유효하지 않은 인증 정보입니다."));
     }
 }
