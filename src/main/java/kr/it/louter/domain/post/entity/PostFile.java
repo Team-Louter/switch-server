@@ -23,6 +23,9 @@ public class PostFile {
     @Column(name = "file_url", nullable = false, length = 2000)
     private String fileUrl;
 
+    @Column(name = "file_name", nullable = false, length = 100)
+    private String fileName;
+
     @Column(name = "file_type", nullable = false, length = 100)
     private String fileType;
 
