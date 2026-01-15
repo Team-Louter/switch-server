@@ -1,16 +1,14 @@
 package kr.it.louter.domain.study.service.impl;
 
-import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
-import kr.it.louter.domain.auth.jwt.JwtUtil;
 import kr.it.louter.domain.auth.repository.UserRepository;
+import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.study.dto.request.CreateStudyRequest;
 import kr.it.louter.domain.study.dto.request.UpdateStudyRequest;
 import kr.it.louter.domain.study.dto.response.StudyResponse;
 import kr.it.louter.domain.study.entity.Study;
-import kr.it.louter.domain.study.exception.ForbiddenException;
+import kr.it.louter.domain.study.exception.ForbiddenAccessException;
 import kr.it.louter.domain.study.exception.StudyNotFoundException;
-import kr.it.louter.domain.study.exception.UserNotFoundException;
 import kr.it.louter.domain.study.repository.StudyRepository;
 import kr.it.louter.domain.study.service.StudyService;
 import lombok.RequiredArgsConstructor;
@@ -24,14 +22,16 @@ import java.util.List;
 @RequiredArgsConstructor
 public class StudyServiceImpl implements StudyService {
     private final StudyRepository studyRepository;
-    private final JwtUtil jwtUtil;
+    private final AuthService authService;
     private final UserRepository userRepository;
 
+    User currentUser = authService.getCurrentUser();
 
     @Override
     @Transactional
     public void createStudy(CreateStudyRequest request) {
         Study study = Study.builder()
+                .user(currentUser)
                 .title(request.getTitle())
                 .content(request.getContent())
                 .build();
@@ -54,6 +54,9 @@ public class StudyServiceImpl implements StudyService {
         Study study = studyRepository.findById(studyId)
                 .orElseThrow(() -> new StudyNotFoundException("해당 학습일지가 존재하지 않습니다."));
 
+        if (!study.getUser().equals(currentUser)) {
+            throw new ForbiddenAccessException("권한이 없습니다.");
+        }
         return StudyResponse.from(study);
     }
 
@@ -62,6 +65,10 @@ public class StudyServiceImpl implements StudyService {
     public void updateStudy(Long studyId, UpdateStudyRequest request) {
         Study study = studyRepository.findById(studyId)
                 .orElseThrow(() -> new StudyNotFoundException("해당 학습일지가 존재하지 않습니다."));
+
+        if (!study.getUser().equals(currentUser)) {
+            throw new ForbiddenAccessException("권한이 없습니다.");
+        }
 
         study.setTitle(request.getTitle());
         study.setContent(request.getContent());
