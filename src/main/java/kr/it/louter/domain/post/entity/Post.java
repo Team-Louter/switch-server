@@ -1,0 +1,50 @@
+package kr.it.louter.domain.post.entity;
+
+import jakarta.persistence.*;
+import kr.it.louter.domain.auth.entity.User;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Table(name = "posts")
+public class Post {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "post_id")
+    private Long postId;
+
+    @Column(name = "post_title", nullable = false, length = 50)
+    private String postTitle;
+
+    @Column(name = "post_content", nullable = false, length = 2000)
+    private String postContent;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "post_category", nullable = false)
+    private PostCategory postCategory;
+
+    @Column(name = "is_anonymous", nullable = false)
+    private Boolean isAnonymous;
+
+    @CreationTimestamp
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    @Column(name = "viewers")
+    private Integer viewers;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+}
