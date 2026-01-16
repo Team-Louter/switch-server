@@ -1,11 +1,10 @@
 package kr.it.louter.domain.post.entity;
 
 public enum PostCategory {
-    SITE,
-    TIP,
-    REFERENCE,
+    NOTICE,
+    FREE,
+    INFORMATION,
     ROADMAP,
-    BUG,
     CONTEST,
     QNA
 }
