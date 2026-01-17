@@ -32,6 +32,10 @@ public class Post {
     @Column(name = "post_category", nullable = false)
     private PostCategory postCategory;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "post_tag", nullable = true)
+    private PostTag postTag;
+
     @Column(name = "is_anonymous", nullable = false)
     private Boolean isAnonymous;
 
