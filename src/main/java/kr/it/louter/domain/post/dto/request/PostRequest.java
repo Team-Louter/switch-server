@@ -3,6 +3,7 @@ package kr.it.louter.domain.post.dto.request;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import kr.it.louter.domain.post.entity.PostCategory;
+import kr.it.louter.domain.post.entity.PostFile;
 import kr.it.louter.domain.post.entity.PostTag;
 import lombok.Getter;
 import lombok.Setter;
@@ -12,10 +13,7 @@ import java.util.List;
 
 @Getter
 @Setter
-public class CreatePostRequest {
-    @NotNull
-    private String userName;
-
+public class PostRequest {
     @NotBlank
     private String title;
 
@@ -29,5 +27,5 @@ public class CreatePostRequest {
     private PostCategory category;
 
     private PostTag tag;
-    private List<MultipartFile> files;
+    private List<PostFile> files;
 }

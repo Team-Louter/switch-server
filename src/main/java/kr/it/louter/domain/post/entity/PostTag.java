@@ -2,11 +2,41 @@ package kr.it.louter.domain.post.entity;
 
 public enum PostTag {
     // INFORMATION
-    INFO_BACKEND, INFO_FRONTEND, INFO_DESIGN, INFO_AI, INFO_ETC, INFO_SCHOOL,
+    INFO_BACKEND(PostCategory.INFORMATION),
+    INFO_FRONTEND(PostCategory.INFORMATION),
+    INFO_DESIGN(PostCategory.INFORMATION),
+    INFO_AI(PostCategory.INFORMATION),
+    INFO_ETC(PostCategory.INFORMATION),
+    INFO_SCHOOL(PostCategory.INFORMATION),
+
     // ROADMAP
-    ROADMAP_BACKEND, ROADMAP_FRONTEND, ROADMAP_ETC,
+    ROADMAP_BACKEND(PostCategory.ROADMAP),
+    ROADMAP_FRONTEND(PostCategory.ROADMAP),
+    ROADMAP_ETC(PostCategory.ROADMAP),
+
     // CONTEST
-    HACKATHON, IDEA_CONTEST, ALGORITHM, AI_DATA, YOUTH_CONTEST, CONTEST_ETC, RECRUITMENT,
+    HACKATHON(PostCategory.CONTEST),
+    IDEA_CONTEST(PostCategory.CONTEST),
+    ALGORITHM(PostCategory.CONTEST),
+    AI_DATA(PostCategory.CONTEST),
+    YOUTH_CONTEST(PostCategory.CONTEST),
+    CONTEST_ETC(PostCategory.CONTEST),
+    RECRUITMENT(PostCategory.CONTEST),
+
     // QNA
-    Q_BACKEND, Q_FRONTEND, Q_DESIGN, Q_PLANNING, Q_ETC
+    Q_BACKEND(PostCategory.QNA),
+    Q_FRONTEND(PostCategory.QNA),
+    Q_DESIGN(PostCategory.QNA),
+    Q_PLANNING(PostCategory.QNA),
+    Q_ETC(PostCategory.QNA);
+
+    private final PostCategory category;
+
+    PostTag(PostCategory category) {
+        this.category = category;
+    }
+
+    public boolean isValidCategory(PostCategory category) {
+        return this.category == category;
+    }
 }

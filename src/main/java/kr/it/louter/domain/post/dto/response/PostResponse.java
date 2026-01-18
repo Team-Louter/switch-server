@@ -13,7 +13,7 @@ import java.util.List;
 
 @Getter
 @Builder
-public class CreatePostResponse {
+public class PostResponse {
     @NotNull
     private Long postId;
 
@@ -41,13 +41,13 @@ public class CreatePostResponse {
     private PostTag tag;
     private List<PostFileResponse> files;
 
-    public static CreatePostResponse from(Post post) {
+    public static PostResponse from(Post post) {
         List<PostFileResponse> files = post.getFiles()
                 .stream()
                 .map(PostFileResponse::from)
                 .toList();
 
-        return CreatePostResponse.builder()
+        return PostResponse.builder()
                 .postId(post.getPostId())
                 .userName(post.getUser().getUserName())
                 .postTitle(post.getPostTitle())
