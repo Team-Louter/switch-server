@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import kr.it.louter.domain.post.entity.Post;
 import kr.it.louter.domain.post.entity.PostCategory;
+import kr.it.louter.domain.post.entity.PostTag;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -37,6 +38,7 @@ public class CreatePostResponse {
     @NotNull
     private Integer viewers;
 
+    private PostTag tag;
     private List<PostFileResponse> files;
 
     public static CreatePostResponse from(Post post) {
@@ -54,6 +56,7 @@ public class CreatePostResponse {
                 .createdAt(post.getCreatedAt())
                 .isAnonymous(post.getIsAnonymous())
                 .viewers(post.getViewers())
+                .tag(post.getPostTag())
                 .files(files)
                 .build();
     }
