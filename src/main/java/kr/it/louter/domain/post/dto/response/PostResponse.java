@@ -2,6 +2,7 @@ package kr.it.louter.domain.post.dto.response;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.post.entity.Post;
 import kr.it.louter.domain.post.entity.PostCategory;
 import kr.it.louter.domain.post.entity.PostTag;
@@ -47,9 +48,13 @@ public class PostResponse {
                 .map(PostFileResponse::from)
                 .toList();
 
+        String displayName = post.getIsAnonymous()
+                ? post.getAnonymousName()
+                : post.getUser().getUserName();
+
         return PostResponse.builder()
                 .postId(post.getPostId())
-                .userName(post.getUser().getUserName())
+                .userName(displayName)
                 .postTitle(post.getPostTitle())
                 .postContent(post.getPostContent())
                 .category(post.getPostCategory())

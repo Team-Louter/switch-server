@@ -30,15 +30,18 @@ public class Post {
     private String postContent;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "post_category", nullable = false)
+    @Column(name = "post_category", nullable = false, length = 30)
     private PostCategory postCategory;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "post_tag", nullable = true)
+    @Column(name = "post_tag", nullable = true, length = 30)
     private PostTag postTag;
 
     @Column(name = "is_anonymous", nullable = false)
     private Boolean isAnonymous;
+
+    @Column(name = "anonymous_name", length = 50)
+    private String anonymousName;
 
     @CreationTimestamp
     @Column(name = "created_at")

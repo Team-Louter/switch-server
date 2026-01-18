@@ -5,12 +5,15 @@ import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.post.dto.request.PostRequest;
 import kr.it.louter.domain.post.dto.response.PostResponse;
 import kr.it.louter.domain.post.entity.Post;
+import kr.it.louter.domain.post.entity.PostFile;
 import kr.it.louter.domain.post.exception.InvalidPostTagException;
 import kr.it.louter.domain.post.repository.PostRepository;
 import kr.it.louter.domain.post.service.PostService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -19,11 +22,22 @@ public class PostServiceImpl implements PostService {
     private final AuthService authService;
 
     @Override
+    public String randomNickname(User user) {
+        List<String> nicknames = user.getNicknames();
+        if (nicknames.isEmpty()) {
+            return "익명";
+        }
+        return nicknames.get(
+                (int) (Math.random() * nicknames.size())
+        );
+    }
+
+    @Override
     @Transactional
     public PostResponse createPost(PostRequest request) {
         User currentUser = authService.getCurrentUser();
         // 말머리 없는 카테고리
-        if (request.getCategory().allowTag() && request.getTag() != null) {
+        if (!request.getCategory().allowTag() && request.getTag() != null) {
             throw new InvalidPostTagException("해당 카테고리에는 말머리가 들어올 수 없습니다.");
         }
 
@@ -39,8 +53,24 @@ public class PostServiceImpl implements PostService {
                 .isAnonymous(request.getIsAnonymous())
                 .postCategory(request.getCategory())
                 .postTag(request.getTag())
-                .files(request.getFiles())
+                .anonymousName(
+                        request.getIsAnonymous()
+                                ? randomNickname(currentUser)
+                                : null)
                 .build();
+
+        List<PostFile> postFiles = request.getFiles() == null
+                ?List.of()
+                :request.getFiles().stream()
+                        .map(f -> PostFile.builder()
+                                .fileUrl(f.getFileUrl())
+                                .fileName(f.getFileName())
+                                .fileType(f.getFileType())
+                                .size(f.getFileSize())
+                                .post(post)
+                                .build())
+                                .toList();
+        post.setFiles(postFiles);
         postRepository.save(post);
         return PostResponse.from(post);
     }
