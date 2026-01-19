@@ -7,6 +7,7 @@ import kr.it.louter.domain.post.dto.response.PostResponse;
 import kr.it.louter.domain.post.entity.Post;
 import kr.it.louter.domain.post.entity.PostCategory;
 import kr.it.louter.domain.post.entity.PostFile;
+import kr.it.louter.domain.post.entity.PostTag;
 import kr.it.louter.domain.post.exception.InvalidPostTagException;
 import kr.it.louter.domain.post.repository.PostRepository;
 import kr.it.louter.domain.post.service.PostService;
@@ -91,6 +92,17 @@ public class PostServiceImpl implements PostService {
     @Transactional(readOnly = true)
     public Page<PostResponse> getPostsByCategory(PostCategory postCategory, Pageable pageable) {
         return postRepository.findByPostCategory(postCategory,pageable)
+                .map(PostResponse::from);
+    }
+
+    // 말머리 별 게시글 조회
+    @Override
+    @Transactional(readOnly = true)
+    public Page<PostResponse> getPostsByCategoryAndTag(PostCategory postCategory, PostTag postTag, Pageable pageable) {
+        if (!postCategory.allowTag()) {
+            throw new InvalidPostTagException("해당 카테고리에서는 말머리를 사용할 수 없습니다.");
+        }
+        return postRepository.findByPostCategoryAndPostTag(postCategory, postTag, pageable)
                 .map(PostResponse::from);
     }
 

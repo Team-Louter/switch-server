@@ -4,6 +4,7 @@ import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.post.dto.request.PostRequest;
 import kr.it.louter.domain.post.dto.response.PostResponse;
 import kr.it.louter.domain.post.entity.PostCategory;
+import kr.it.louter.domain.post.entity.PostTag;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -16,4 +17,7 @@ public interface PostService {
 
     // 카테고리 별 게시글 조회
     Page<PostResponse> getPostsByCategory(PostCategory postCategory, Pageable pageable);
+
+    // 말머리 별 게시글 조회
+    Page<PostResponse> getPostsByCategoryAndTag(PostCategory postCategory, PostTag postTag, Pageable pageable);
 }

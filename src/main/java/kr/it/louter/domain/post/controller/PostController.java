@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import kr.it.louter.domain.post.dto.request.PostRequest;
 import kr.it.louter.domain.post.dto.response.PostResponse;
 import kr.it.louter.domain.post.entity.PostCategory;
+import kr.it.louter.domain.post.entity.PostTag;
 import kr.it.louter.domain.post.service.PostService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -31,12 +32,21 @@ public class PostController {
         return postService.getAllPosts(pageable);
     }
 
-    @GetMapping("/{category}")
+    @GetMapping("/category/{category}")
     public Page<PostResponse> getPostsByCategory(
             @PathVariable PostCategory category,
             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC)
             Pageable pageable
             ) {
         return postService.getPostsByCategory(category,pageable);
+    }
+
+    @GetMapping("/category/{category}/tag/{tag}")
+    public Page<PostResponse> getPostsByCategoryAndTag(
+            @PathVariable PostCategory category,
+            @PathVariable PostTag tag,
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC)
+            Pageable pageable) {
+        return postService.getPostsByCategoryAndTag(category,tag,pageable);
     }
 }

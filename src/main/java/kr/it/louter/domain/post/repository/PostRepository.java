@@ -2,6 +2,7 @@ package kr.it.louter.domain.post.repository;
 
 import kr.it.louter.domain.post.entity.Post;
 import kr.it.louter.domain.post.entity.PostCategory;
+import kr.it.louter.domain.post.entity.PostTag;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -14,7 +15,11 @@ import java.util.Optional;
 public interface PostRepository extends JpaRepository<Post, Long> {
     List<Post> findByUser_UserIdOrderByCreatedAtDesc(Long userUserId);
 
+    // 카테고리 별 게시글 조회
     Page<Post> findByPostCategory(PostCategory postCategory, Pageable pageable);
+
+    // 말머리 별 게시글 조회
+    Page<Post> findByPostCategoryAndPostTag(PostCategory postCategory, PostTag postTag, Pageable pageable);
 
     // 게시글 조회 - postId
     Optional<Post> findByPostId(Long postId);
