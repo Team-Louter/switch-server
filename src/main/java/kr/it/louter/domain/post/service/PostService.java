@@ -7,6 +7,7 @@ import kr.it.louter.domain.post.entity.PostCategory;
 import kr.it.louter.domain.post.entity.PostTag;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 public interface PostService {
     String randomNickname(User user);
@@ -32,4 +33,8 @@ public interface PostService {
 
     // 게시글 삭제
     void deletePost(Long postId);
+
+    // 고정
+    @PreAuthorize("hasAnyRole('MENTOR', 'LEADER')")
+    void setPin(Long postId, boolean pinned);
 }

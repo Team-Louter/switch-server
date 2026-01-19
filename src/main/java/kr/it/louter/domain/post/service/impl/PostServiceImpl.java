@@ -17,6 +17,7 @@ import kr.it.louter.domain.post.service.PostService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -192,5 +193,14 @@ public class PostServiceImpl implements PostService {
             throw new ForbiddenAccessException("현재 권한으로는 본인 게시글만 삭제할 수 있습니다.");
         }
         postRepository.delete(post);
+    }
+
+    // 고정
+    @Override
+    @PreAuthorize("hasAnyRole('MENTOR', 'LEADER')")
+    public void setPin(Long postId, boolean pinned) {
+        Post post = postRepository.findByPostId(postId)
+                .orElseThrow(() -> new PostNotFoundException("해당 게시글을 찾을 수 없습니다."));
+        post.setPinned(pinned);
     }
 }

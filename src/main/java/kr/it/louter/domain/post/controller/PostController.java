@@ -1,5 +1,7 @@
 package kr.it.louter.domain.post.controller;
 
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import kr.it.louter.domain.post.dto.request.PostRequest;
 import kr.it.louter.domain.post.dto.response.PostResponse;
@@ -11,6 +13,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.*;
 
@@ -72,5 +75,12 @@ public class PostController {
     @DeleteMapping("/{postId}")
     public void deletePost(@PathVariable Long postId) {
         postService.deletePost(postId);
+    }
+
+    @PutMapping("/{postId}/pin")
+    @ApiResponses({@ApiResponse(responseCode = "204", description = "게시글 고정 상태 변경 성공")})
+    public ResponseEntity<Void> pinPost(@PathVariable Long postId, @RequestParam boolean pinned) {
+        postService.setPin(postId, pinned);
+        return ResponseEntity.noContent().build();
     }
 }

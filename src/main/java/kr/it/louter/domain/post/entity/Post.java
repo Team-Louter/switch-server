@@ -55,6 +55,10 @@ public class Post {
     @Builder.Default
     private Integer viewers = 0;
 
+    @Column(name = "pinned", nullable = false)
+    @Builder.Default
+    private Boolean pinned = false;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
