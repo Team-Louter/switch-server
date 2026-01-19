@@ -3,6 +3,7 @@ package kr.it.louter.domain.post.service;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.post.dto.request.PostRequest;
 import kr.it.louter.domain.post.dto.response.PostResponse;
+import kr.it.louter.domain.post.entity.PostCategory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -12,4 +13,7 @@ public interface PostService {
     PostResponse createPost(PostRequest request);
 
     Page<PostResponse> getAllPosts(Pageable pageable);
+
+    // 카테고리 별 게시글 조회
+    Page<PostResponse> getPostsByCategory(PostCategory postCategory, Pageable pageable);
 }

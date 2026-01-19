@@ -5,6 +5,7 @@ import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.post.dto.request.PostRequest;
 import kr.it.louter.domain.post.dto.response.PostResponse;
 import kr.it.louter.domain.post.entity.Post;
+import kr.it.louter.domain.post.entity.PostCategory;
 import kr.it.louter.domain.post.entity.PostFile;
 import kr.it.louter.domain.post.exception.InvalidPostTagException;
 import kr.it.louter.domain.post.repository.PostRepository;
@@ -78,14 +79,20 @@ public class PostServiceImpl implements PostService {
     }
 
     // 게시글 전체 조회
-    @Transactional(readOnly = true)
     @Override
+    @Transactional(readOnly = true)
     public Page<PostResponse> getAllPosts(Pageable pageable) {
         return postRepository.findAll(pageable)
                 .map(PostResponse::from);
     }
 
     // 카테고리 별 게시글 조회
+    @Override
+    @Transactional(readOnly = true)
+    public Page<PostResponse> getPostsByCategory(PostCategory postCategory, Pageable pageable) {
+        return postRepository.findByPostCategory(postCategory,pageable)
+                .map(PostResponse::from);
+    }
 
     // 특정 유저가 작성한 글 조회
 

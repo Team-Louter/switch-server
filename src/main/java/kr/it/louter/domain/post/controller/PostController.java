@@ -3,6 +3,7 @@ package kr.it.louter.domain.post.controller;
 import jakarta.validation.Valid;
 import kr.it.louter.domain.post.dto.request.PostRequest;
 import kr.it.louter.domain.post.dto.response.PostResponse;
+import kr.it.louter.domain.post.entity.PostCategory;
 import kr.it.louter.domain.post.service.PostService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -28,5 +29,14 @@ public class PostController {
             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC)
             Pageable pageable) {
         return postService.getAllPosts(pageable);
+    }
+
+    @GetMapping("/{category}")
+    public Page<PostResponse> getPostsByCategory(
+            @PathVariable PostCategory category,
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC)
+            Pageable pageable
+            ) {
+        return postService.getPostsByCategory(category,pageable);
     }
 }
