@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -48,5 +49,13 @@ public class PostController {
             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC)
             Pageable pageable) {
         return postService.getPostsByCategoryAndTag(category,tag,pageable);
+    }
+
+    @GetMapping("/users/{userId}")
+    public Page<PostResponse> getPostsByUserId(
+            @PathVariable Long userId,
+            @PageableDefault(size = 5, sort = "createdAt", direction = Sort.Direction.DESC)
+            Pageable pageable) {
+        return postService.getPostsByUserId(userId,pageable);
     }
 }

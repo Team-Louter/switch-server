@@ -20,4 +20,7 @@ public interface PostService {
 
     // 말머리 별 게시글 조회
     Page<PostResponse> getPostsByCategoryAndTag(PostCategory postCategory, PostTag postTag, Pageable pageable);
+
+    // 특정 유저가 작성한 글 조회
+    Page<PostResponse> getPostsByUserId(Long userId, Pageable pageable);
 }

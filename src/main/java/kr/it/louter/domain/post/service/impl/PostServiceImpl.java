@@ -107,6 +107,12 @@ public class PostServiceImpl implements PostService {
     }
 
     // 특정 유저가 작성한 글 조회
+    @Override
+    @Transactional(readOnly = true)
+    public Page<PostResponse> getPostsByUserId(Long userId, Pageable pageable) {
+        return postRepository.findByUser_UserId(userId, pageable)
+                .map(PostResponse::from);
+    }
 
     // 하나의 게시글 상세 조회
 

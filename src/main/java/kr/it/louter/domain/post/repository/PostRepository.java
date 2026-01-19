@@ -13,7 +13,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface PostRepository extends JpaRepository<Post, Long> {
-    List<Post> findByUser_UserIdOrderByCreatedAtDesc(Long userUserId);
+    // 특정 유저가 작성한 게시글 조회
+    Page<Post> findByUser_UserId(Long userId, Pageable pageable);
 
     // 카테고리 별 게시글 조회
     Page<Post> findByPostCategory(PostCategory postCategory, Pageable pageable);
