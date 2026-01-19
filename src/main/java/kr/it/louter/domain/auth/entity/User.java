@@ -6,6 +6,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @NoArgsConstructor
@@ -80,5 +81,12 @@ public class User {
     @Transient
     public int getNumber() {
         return hakbun % 100;
+    }
+
+    public List<String> getNicknames() {
+        return List.of(nickname1, nickname2, nickname3)
+                .stream()
+                .filter(n -> n != null && !n.isBlank())
+                .toList();
     }
 }

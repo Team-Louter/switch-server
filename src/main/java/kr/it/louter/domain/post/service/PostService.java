@@ -1,0 +1,40 @@
+package kr.it.louter.domain.post.service;
+
+import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.post.dto.request.PostRequest;
+import kr.it.louter.domain.post.dto.response.PostResponse;
+import kr.it.louter.domain.post.entity.PostCategory;
+import kr.it.louter.domain.post.entity.PostTag;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
+
+public interface PostService {
+    String randomNickname(User user);
+
+    PostResponse createPost(PostRequest request);
+
+    Page<PostResponse> getAllPosts(Pageable pageable);
+
+    // 카테고리 별 게시글 조회
+    Page<PostResponse> getPostsByCategory(PostCategory postCategory, Pageable pageable);
+
+    // 말머리 별 게시글 조회
+    Page<PostResponse> getPostsByCategoryAndTag(PostCategory postCategory, PostTag postTag, Pageable pageable);
+
+    // 특정 유저가 작성한 글 조회
+    Page<PostResponse> getPostsByUserId(Long userId, Pageable pageable);
+
+    // 하나의 게시글 상세 조회
+    PostResponse getPost(Long postId);
+
+    // 게시글 수정
+    PostResponse updatePost(Long postId, PostRequest request);
+
+    // 게시글 삭제
+    void deletePost(Long postId);
+
+    // 고정
+    @PreAuthorize("hasAnyRole('MENTOR', 'LEADER')")
+    void setPin(Long postId, boolean pinned);
+}
