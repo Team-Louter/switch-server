@@ -63,4 +63,9 @@ public class PostController {
     public PostResponse getPost(@PathVariable Long postId) {
         return postService.getPost(postId);
     }
+
+    @PutMapping("/{postId}")
+    public PostResponse updatePost(@PathVariable Long postId, @RequestBody PostRequest request) {
+        return postService.updatePost(postId, request);
+    }
 }

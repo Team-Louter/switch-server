@@ -8,6 +8,7 @@ import kr.it.louter.domain.post.entity.Post;
 import kr.it.louter.domain.post.entity.PostCategory;
 import kr.it.louter.domain.post.entity.PostFile;
 import kr.it.louter.domain.post.entity.PostTag;
+import kr.it.louter.domain.post.exception.ForbiddenAccessException;
 import kr.it.louter.domain.post.exception.InvalidPostTagException;
 import kr.it.louter.domain.post.exception.PostNotFoundException;
 import kr.it.louter.domain.post.repository.PostRepository;
@@ -124,4 +125,54 @@ public class PostServiceImpl implements PostService {
         return PostResponse.from(post);
     }
 
+    // 게시글 수정
+    @Override
+    public PostResponse updatePost(Long postId, PostRequest request) {
+        User currentUser = authService.getCurrentUser();
+
+        Post post = postRepository.findByPostId(postId)
+                .orElseThrow(() -> new PostNotFoundException("해달 게시글을 찾을 수 없습니다."));
+
+        if (!post.getUser().getUserId().equals(currentUser.getUserId())) {
+            throw new ForbiddenAccessException("본인 게시글만 수정할 수 있습니다.");
+        }
+
+        // 말머리 없는 카테고리
+        if (!request.getCategory().allowTag() && request.getTag() != null) {
+            throw new InvalidPostTagException("해당 카테고리에는 말머리가 들어올 수 없습니다.");
+        }
+
+        // 말머리 있는 카테고리
+        if (request.getTag() != null && !request.getTag().isValidCategory(request.getCategory())) {
+            throw new InvalidPostTagException("해당 카테고리에서 사용가능한 말머리가 아닙니다.");
+        }
+
+        post.setPostTitle(request.getTitle());
+        post.setPostContent(request.getContent());
+        post.setPostCategory(request.getCategory());
+        post.setPostTag(request.getTag());
+        if (request.getIsAnonymous()) {
+            if (post.getAnonymousName() == null) {
+                post.setAnonymousName(randomNickname(currentUser));
+            }
+        }
+        post.setIsAnonymous(request.getIsAnonymous());
+
+
+        if (request.getFiles() != null) {
+            post.getFiles().clear();
+            request.getFiles().forEach(f -> {
+                post.getFiles().add(
+                        PostFile.builder()
+                                .fileUrl(f.getFileUrl())
+                                .fileName(f.getFileName())
+                                .fileType(f.getFileType())
+                                .size(f.getFileSize())
+                                .post(post)
+                                .build()
+                );
+            });
+        }
+        return PostResponse.from(post);
+    }
 }
