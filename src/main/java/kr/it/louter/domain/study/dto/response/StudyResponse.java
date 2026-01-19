@@ -11,12 +11,14 @@ import java.time.LocalDateTime;
 @Getter
 @Builder
 public class StudyResponse {
+    private Long studyId;
     private String title;
     private String content;
     private LocalDateTime createdAt;
 
     public static StudyResponse from(Study study) {
         return StudyResponse.builder()
+                .studyId(study.getStudyId())
                 .title(study.getTitle())
                 .content(study.getContent())
                 .createdAt(study.getCreatedAt())
