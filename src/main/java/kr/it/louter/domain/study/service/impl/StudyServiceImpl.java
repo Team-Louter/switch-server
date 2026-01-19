@@ -23,11 +23,10 @@ public class StudyServiceImpl implements StudyService {
     private final StudyRepository studyRepository;
     private final AuthService authService;
 
-    User currentUser = authService.getCurrentUser();
-
     @Override
     @Transactional
     public void createStudy(CreateStudyRequest request) {
+        User currentUser = authService.getCurrentUser();
         Study study = Study.builder()
                 .user(currentUser)
                 .title(request.getTitle())
@@ -49,6 +48,7 @@ public class StudyServiceImpl implements StudyService {
     @Override
     @Transactional(readOnly = true)
     public StudyResponse getStudy(Long studyId) {
+        User currentUser = authService.getCurrentUser();
         Study study = studyRepository.findById(studyId)
                 .orElseThrow(() -> new StudyNotFoundException("해당 학습일지가 존재하지 않습니다."));
 
@@ -61,6 +61,7 @@ public class StudyServiceImpl implements StudyService {
     @Override
     @Transactional
     public void updateStudy(Long studyId, UpdateStudyRequest request) {
+        User currentUser = authService.getCurrentUser();
         Study study = studyRepository.findById(studyId)
                 .orElseThrow(() -> new StudyNotFoundException("해당 학습일지가 존재하지 않습니다."));
 
