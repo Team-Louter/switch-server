@@ -68,4 +68,9 @@ public class PostController {
     public PostResponse updatePost(@PathVariable Long postId, @RequestBody PostRequest request) {
         return postService.updatePost(postId, request);
     }
+
+    @DeleteMapping("/{postId}")
+    public void deletePost(@PathVariable Long postId) {
+        postService.deletePost(postId);
+    }
 }

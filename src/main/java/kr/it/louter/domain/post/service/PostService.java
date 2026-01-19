@@ -29,4 +29,7 @@ public interface PostService {
 
     // 게시글 수정
     PostResponse updatePost(Long postId, PostRequest request);
+
+    // 게시글 삭제
+    void deletePost(Long postId);
 }

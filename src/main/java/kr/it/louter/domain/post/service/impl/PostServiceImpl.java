@@ -1,5 +1,6 @@
 package kr.it.louter.domain.post.service.impl;
 
+import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.post.dto.request.PostRequest;
@@ -19,6 +20,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -157,6 +159,7 @@ public class PostServiceImpl implements PostService {
             }
         }
         post.setIsAnonymous(request.getIsAnonymous());
+        post.setUpdatedAt(LocalDateTime.now());
 
 
         if (request.getFiles() != null) {
@@ -174,5 +177,20 @@ public class PostServiceImpl implements PostService {
             });
         }
         return PostResponse.from(post);
+    }
+
+    // 게시글 삭제
+    @Override
+    public void deletePost(Long postId) {
+        User currentUser = authService.getCurrentUser();
+
+        Post post = postRepository.findByPostId(postId)
+                .orElseThrow(() -> new PostNotFoundException("해달 게시글을 찾을 수 없습니다."));
+
+        if (!post.getUser().getUserId().equals(currentUser.getUserId()) &&
+                !(currentUser.getRole() == Role.LEADER || currentUser.getRole() == Role.MENTOR)) {
+            throw new ForbiddenAccessException("현재 권한으로는 본인 게시글만 삭제할 수 있습니다.");
+        }
+        postRepository.delete(post);
     }
 }
