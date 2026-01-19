@@ -9,6 +9,7 @@ import kr.it.louter.domain.post.entity.PostCategory;
 import kr.it.louter.domain.post.entity.PostFile;
 import kr.it.louter.domain.post.entity.PostTag;
 import kr.it.louter.domain.post.exception.InvalidPostTagException;
+import kr.it.louter.domain.post.exception.PostNotFoundException;
 import kr.it.louter.domain.post.repository.PostRepository;
 import kr.it.louter.domain.post.service.PostService;
 import lombok.RequiredArgsConstructor;
@@ -115,5 +116,12 @@ public class PostServiceImpl implements PostService {
     }
 
     // 하나의 게시글 상세 조회
+    @Override
+    public PostResponse getPost(Long postId) {
+        Post post = postRepository.findByPostId(postId)
+                .orElseThrow(() -> new PostNotFoundException("해당 게시글을 찾을 수 없습니다."));
+        post.increaseViewers();
+        return PostResponse.from(post);
+    }
 
 }

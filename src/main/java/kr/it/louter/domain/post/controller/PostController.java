@@ -58,4 +58,9 @@ public class PostController {
             Pageable pageable) {
         return postService.getPostsByUserId(userId,pageable);
     }
+
+    @GetMapping("/{postId}")
+    public PostResponse getPost(@PathVariable Long postId) {
+        return postService.getPost(postId);
+    }
 }

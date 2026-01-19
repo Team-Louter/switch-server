@@ -23,4 +23,7 @@ public interface PostService {
 
     // 특정 유저가 작성한 글 조회
     Page<PostResponse> getPostsByUserId(Long userId, Pageable pageable);
+
+    // 하나의 게시글 상세 조회
+    PostResponse getPost(Long postId);
 }
