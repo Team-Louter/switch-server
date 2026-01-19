@@ -10,6 +10,8 @@ import kr.it.louter.domain.post.exception.InvalidPostTagException;
 import kr.it.louter.domain.post.repository.PostRepository;
 import kr.it.louter.domain.post.service.PostService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -74,4 +76,19 @@ public class PostServiceImpl implements PostService {
         postRepository.save(post);
         return PostResponse.from(post);
     }
+
+    // 게시글 전체 조회
+    @Transactional(readOnly = true)
+    @Override
+    public Page<PostResponse> getAllPosts(Pageable pageable) {
+        return postRepository.findAll(pageable)
+                .map(PostResponse::from);
+    }
+
+    // 카테고리 별 게시글 조회
+
+    // 특정 유저가 작성한 글 조회
+
+    // 하나의 게시글 상세 조회
+
 }
