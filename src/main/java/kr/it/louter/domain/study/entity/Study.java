@@ -32,6 +32,9 @@ public class Study {
     @Column(name = "content", length = 1000, nullable = false)
     private String content;
 
+    @Column(name = "ai_summary", length = 400, nullable = false)
+    private String aiSummary;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
