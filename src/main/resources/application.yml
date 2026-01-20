@@ -52,3 +52,7 @@ file:
 
 club:
   signup-code: ${CLUB_CODE}
+
+openai:
+  api-key: ${OPENAI_API_KEY}
+  model: gpt-4o
