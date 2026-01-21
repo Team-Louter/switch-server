@@ -121,6 +121,7 @@ public class PostServiceImpl implements PostService {
 
     // 하나의 게시글 상세 조회
     @Override
+    @Transactional(readOnly = true)
     public PostResponse getPost(Long postId) {
         Post post = postRepository.findByPostId(postId)
                 .orElseThrow(() -> new PostNotFoundException("해당 게시글을 찾을 수 없습니다."));
@@ -130,6 +131,7 @@ public class PostServiceImpl implements PostService {
 
     // 게시글 수정
     @Override
+    @Transactional
     public PostResponse updatePost(Long postId, PostRequest request) {
         User currentUser = authService.getCurrentUser();
 
@@ -182,6 +184,7 @@ public class PostServiceImpl implements PostService {
 
     // 게시글 삭제
     @Override
+    @Transactional
     public void deletePost(Long postId) {
         User currentUser = authService.getCurrentUser();
 
@@ -198,6 +201,7 @@ public class PostServiceImpl implements PostService {
     // 고정
     @Override
     @PreAuthorize("hasAnyRole('MENTOR', 'LEADER')")
+    @Transactional
     public void setPin(Long postId, boolean pinned) {
         Post post = postRepository.findByPostId(postId)
                 .orElseThrow(() -> new PostNotFoundException("해당 게시글을 찾을 수 없습니다."));

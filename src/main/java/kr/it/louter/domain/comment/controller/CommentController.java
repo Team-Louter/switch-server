@@ -1,0 +1,21 @@
+package kr.it.louter.domain.comment.controller;
+
+import jakarta.validation.Valid;
+import kr.it.louter.domain.comment.dto.request.CommentRequest;
+import kr.it.louter.domain.comment.dto.response.CommentResponse;
+import kr.it.louter.domain.comment.service.CommentService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/posts/{postId}/comments")
+public class CommentController {
+    private final CommentService commentService;
+
+    @PostMapping
+    public CommentResponse createComment(
+            @PathVariable Long postId, @Valid @RequestBody CommentRequest commentRequest) {
+        return commentService.createComment(postId, commentRequest);
+    }
+}
