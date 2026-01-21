@@ -48,7 +48,7 @@ public class CommentResponse {
                 .createdAt(comment.getCreatedAt())
                 .isAnonymous(comment.getIsAnonymous())
                 .deleted(comment.isDeleted())
-                .children(comment.getChildren().stream().map(CommentResponse::from).toList())
+                .children(List.of())
                 .build();
     }
 }

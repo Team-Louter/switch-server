@@ -68,4 +68,13 @@ public class CommentServiceImpl implements CommentService {
         return CommentResponse.from(comment);
     }
 
+    // 루트 댓글만 조회
+    @Override
+    @Transactional(readOnly = true)
+    public List<CommentResponse> getRootComment(Long postId) {
+        return commentRepository.findByPost_PostIdAndParentIsNullOrderByCreatedAtAsc(postId)
+                .stream()
+                .map(CommentResponse::from)
+                .toList();
+    }
 }
