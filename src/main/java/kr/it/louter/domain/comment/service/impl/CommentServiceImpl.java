@@ -1,5 +1,6 @@
 package kr.it.louter.domain.comment.service.impl;
 
+import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.comment.dto.request.CommentRequest;
@@ -142,5 +143,49 @@ public class CommentServiceImpl implements CommentService {
         comment.setUpdatedAt(LocalDateTime.now());
 
         return CommentResponse.from(comment);
+    }
+
+    // 댓글 삭제
+    @Override
+    @Transactional
+    public void deleteComment(Long postId, Long commentId) {
+        User currentUser = authService.getCurrentUser();
+
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new PostNotFoundException("해당 게시글을 찾을 수 없습니다."));
+
+        Comment comment = commentRepository.findById(commentId)
+                .orElseThrow(() -> new CommentNotFoundException("해당 댓글을 찾을 수 없습니다."));
+
+        if (!comment.getUser().getUserId().equals(currentUser.getUserId()) &&
+                !(currentUser.getRole() == Role.LEADER || currentUser.getRole() == Role.MENTOR)) {
+            throw new ForbiddenAccessException("현재 권한으로는 본인 게시글만 삭제할 수 있습니다.");
+        }
+
+        if (comment.isDeleted()) {
+            throw new InvalidCommentException("이미 삭제된 댓글 입니다.");
+        }
+
+        Comment parent = comment.getParent();
+        // 단말 노드일 때
+        if (comment.getChildren().isEmpty()) {
+            commentRepository.delete(comment);
+
+            // 부모가 이미 삭제된 상태일 때, 모든 자식이 삭제되면 전체 삭제
+            if (parent != null && parent.isDeleted()) {
+                long remainChildren =
+                        commentRepository.countByParent_CommentId(parent.getCommentId());
+
+                if (remainChildren == 0) {
+                    commentRepository.delete(parent);
+                }
+            }
+            return;
+        }
+        // 비단말 노드
+        comment.setDeleted(true);
+        comment.setContent("삭제된 댓글입니다.");
+
+
     }
 }

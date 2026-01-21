@@ -26,4 +26,7 @@ public interface CommentService {
 
     // 댓글 수정
     CommentResponse updateComment(Long postId, Long commentId, CommentRequest request);
+
+    // 댓글 삭제
+    void deleteComment(Long postId, Long commentId);
 }
