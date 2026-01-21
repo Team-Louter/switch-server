@@ -33,8 +33,6 @@ public class CommentResponse {
     @NotNull
     private Boolean deleted;
 
-    private List<CommentResponse> children;
-
     public static CommentResponse from(Comment comment) {
         String displayName = comment.getIsAnonymous()
                 ? comment.getAnonymousName()
@@ -48,7 +46,6 @@ public class CommentResponse {
                 .createdAt(comment.getCreatedAt())
                 .isAnonymous(comment.getIsAnonymous())
                 .deleted(comment.isDeleted())
-                .children(List.of())
                 .build();
     }
 }

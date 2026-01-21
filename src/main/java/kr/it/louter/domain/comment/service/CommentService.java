@@ -14,4 +14,7 @@ public interface CommentService {
 
     // 부모 댓글만 조회
     List<CommentResponse> getRootComment(Long postId);
+
+    // 대댓글 조회
+    List<CommentResponse> getReplies(Long postId, Long parentId);
 }

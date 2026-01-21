@@ -25,4 +25,9 @@ public class CommentController {
     public List<CommentResponse> getRootComments(@PathVariable Long postId) {
         return commentService.getRootComment(postId);
     }
+
+    @GetMapping("/{commentId}/replies")
+    public List<CommentResponse> getReplies(@PathVariable Long postId, @PathVariable Long commentId) {
+        return commentService.getReplies(postId, commentId);
+    }
 }

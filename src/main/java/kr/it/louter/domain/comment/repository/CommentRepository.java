@@ -10,4 +10,7 @@ import java.util.List;
 public interface CommentRepository extends JpaRepository<Comment, Long> {
     // 부모 댓글만 조회
     List<Comment> findByPost_PostIdAndParentIsNullOrderByCreatedAtAsc(Long postId);
+
+    // 대댓글 조회
+    List<Comment> findByParent_CommentIdOrderByCreatedAtAsc(Long commentId);
 }
