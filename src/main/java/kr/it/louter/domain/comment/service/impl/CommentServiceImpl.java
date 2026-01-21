@@ -6,10 +6,12 @@ import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.comment.dto.request.CommentRequest;
 import kr.it.louter.domain.comment.dto.response.CommentResponse;
 import kr.it.louter.domain.comment.dto.response.MyCommentResponse;
+import kr.it.louter.domain.comment.entity.AnonymousCommentMapping;
 import kr.it.louter.domain.comment.entity.Comment;
 import kr.it.louter.domain.comment.exception.CommentNotFoundException;
 import kr.it.louter.domain.comment.exception.CommentNotInPostException;
 import kr.it.louter.domain.comment.exception.InvalidCommentException;
+import kr.it.louter.domain.comment.repository.AnonymousCommentMappingRepository;
 import kr.it.louter.domain.comment.repository.CommentRepository;
 import kr.it.louter.domain.comment.service.CommentService;
 import kr.it.louter.domain.post.entity.Post;
@@ -24,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -31,6 +34,7 @@ public class CommentServiceImpl implements CommentService {
     private final CommentRepository commentRepository;
     private final PostRepository postRepository;
     private final AuthService authService;
+    private final AnonymousCommentMappingRepository anonymousCommentMappingRepository;
 
     @Override
     public String randomNickname(User user) {
@@ -42,6 +46,38 @@ public class CommentServiceImpl implements CommentService {
                 (int) (Math.random() * nicknames.size())
         );
     }
+
+    // 특정 게시글에서 유저의 댓글 익명 닉네임 가져오기 (없으면 새로 생성)
+    @Override
+    @Transactional
+    public String getOrCreateAnonymousCommentNickname(Post post, User user) {
+        Optional<AnonymousCommentMapping> existingMapping =
+                anonymousCommentMappingRepository
+                        .findByPost_PostIdAndUser_UserId(post.getPostId(), user.getUserId());
+
+        if (existingMapping.isPresent()) {
+            return existingMapping.get().getAnonymousNickname();
+        }
+
+        String nickname;
+        if (post.getUser().getUserId().equals(user.getUserId())
+                && post.getIsAnonymous()
+                && post.getAnonymousName() != null) {
+            nickname = post.getAnonymousName();
+        } else {
+            nickname = randomNickname(user);
+        }
+
+        AnonymousCommentMapping mapping = AnonymousCommentMapping.builder()
+                .post(post)
+                .user(user)
+                .anonymousNickname(nickname)
+                .build();
+        anonymousCommentMappingRepository.save(mapping);
+
+        return nickname;
+    }
+
 
     // 댓글 생성
     @Override
@@ -68,7 +104,7 @@ public class CommentServiceImpl implements CommentService {
                 .depth(depth)
                 .anonymousName(
                         request.getIsAnonymous()
-                                ? randomNickname(currentUser)
+                                ? getOrCreateAnonymousCommentNickname(post, currentUser)
                                 : null)
                 .build();
 
@@ -134,12 +170,13 @@ public class CommentServiceImpl implements CommentService {
             throw new InvalidCommentException("삭제된 댓글은 수정할 수 없습니다.");
         }
         comment.setContent(request.getContent());
-        if (request.getIsAnonymous()) {
-            if (post.getAnonymousName() == null) {
-                post.setAnonymousName(randomNickname(currentUser));
-            }
-        }
         comment.setIsAnonymous(request.getIsAnonymous());
+
+        if (request.getIsAnonymous()) {
+            comment.setAnonymousName(getOrCreateAnonymousCommentNickname(post, currentUser));
+        } else {
+            comment.setAnonymousName(null);
+        }
         comment.setUpdatedAt(LocalDateTime.now());
 
         return CommentResponse.from(comment);
