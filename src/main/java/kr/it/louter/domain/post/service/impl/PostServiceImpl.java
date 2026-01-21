@@ -3,7 +3,9 @@ package kr.it.louter.domain.post.service.impl;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
+import kr.it.louter.domain.comment.repository.CommentRepository;
 import kr.it.louter.domain.post.dto.request.PostRequest;
+import kr.it.louter.domain.post.dto.response.MyPostResponse;
 import kr.it.louter.domain.post.dto.response.PostResponse;
 import kr.it.louter.domain.post.entity.Post;
 import kr.it.louter.domain.post.entity.PostCategory;
@@ -29,6 +31,7 @@ import java.util.List;
 public class PostServiceImpl implements PostService {
     private final PostRepository postRepository;
     private final AuthService authService;
+    private final CommentRepository commentRepository;
 
     @Override
     public String randomNickname(User user) {
@@ -114,9 +117,15 @@ public class PostServiceImpl implements PostService {
     // 특정 유저가 작성한 글 조회
     @Override
     @Transactional(readOnly = true)
-    public Page<PostResponse> getPostsByUserId(Long userId, Pageable pageable) {
-        return postRepository.findByUser_UserId(userId, pageable)
-                .map(PostResponse::from);
+    public Page<MyPostResponse> getMyPosts(Long userId, Pageable pageable) {
+        return postRepository.findByUser_UserIdOrderByCreatedAtDesc(userId, pageable)
+                .map(post -> {
+                    int likeCount = 0; // 좋아요 기능 추가 시 수정
+                    int commentCount =
+                            commentRepository.countByPost_PostId(post.getPostId());
+
+                    return MyPostResponse.from(post, likeCount, commentCount);
+                });
     }
 
     // 하나의 게시글 상세 조회
