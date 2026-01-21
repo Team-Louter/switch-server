@@ -14,7 +14,7 @@ import java.util.Optional;
 
 public interface PostRepository extends JpaRepository<Post, Long> {
     // 특정 유저가 작성한 게시글 조회
-    Page<Post> findByUser_UserId(Long userId, Pageable pageable);
+    Page<Post> findByUser_UserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
 
     // 카테고리 별 게시글 조회
     Page<Post> findByPostCategory(PostCategory postCategory, Pageable pageable);
@@ -30,7 +30,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
         select p from Post p
         where p.postTitle like concat('%', :keyword, '%')
             or p.postContent like concat('%', :keyword, '%')
-        order by p.postTitle asc
+        order by p.postTitle desc
     """)
-    List<Post> searchByKeyword(@Param("keyword") String keyword);
+    Page<Post> searchByKeyword(@Param("keyword") String keyword, Pageable pageable);
 }
