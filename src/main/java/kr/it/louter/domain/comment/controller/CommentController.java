@@ -30,4 +30,11 @@ public class CommentController {
     public List<CommentResponse> getReplies(@PathVariable Long postId, @PathVariable Long commentId) {
         return commentService.getReplies(postId, commentId);
     }
+
+    @PutMapping("/{commentId}")
+    public CommentResponse updateComment(
+            @PathVariable Long postId, @PathVariable Long commentId,
+            @Valid @RequestBody CommentRequest commentRequest) {
+        return commentService.updateComment(postId, commentId, commentRequest);
+    }
 }

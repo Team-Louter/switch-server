@@ -8,9 +8,11 @@ import kr.it.louter.domain.comment.dto.response.MyCommentResponse;
 import kr.it.louter.domain.comment.entity.Comment;
 import kr.it.louter.domain.comment.exception.CommentNotFoundException;
 import kr.it.louter.domain.comment.exception.CommentNotInPostException;
+import kr.it.louter.domain.comment.exception.InvalidCommentException;
 import kr.it.louter.domain.comment.repository.CommentRepository;
 import kr.it.louter.domain.comment.service.CommentService;
 import kr.it.louter.domain.post.entity.Post;
+import kr.it.louter.domain.post.exception.ForbiddenAccessException;
 import kr.it.louter.domain.post.exception.PostNotFoundException;
 import kr.it.louter.domain.post.repository.PostRepository;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +21,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -108,5 +111,36 @@ public class CommentServiceImpl implements CommentService {
                     int commentCount = commentRepository.countByPost_PostId(post.getPostId());
                     return MyCommentResponse.from(comment, likeCount, commentCount);
                 });
+    }
+
+    // 댓글 수정
+    @Override
+    @Transactional
+    public CommentResponse updateComment(Long postId, Long commentId, CommentRequest request) {
+        User currentUser = authService.getCurrentUser();
+
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new PostNotFoundException("해당 게시글을 찾을 수 없습니다."));
+
+        Comment comment = commentRepository.findById(commentId)
+                .orElseThrow(() -> new CommentNotFoundException("해당 댓글을 찾을 수 없습니다."));
+
+        if (!comment.getUser().getUserId().equals(currentUser.getUserId())) {
+            throw new ForbiddenAccessException("본인 댓글만 수정할 수 있습니다.");
+        }
+
+        if (comment.isDeleted()) {
+            throw new InvalidCommentException("삭제된 댓글은 수정할 수 없습니다.");
+        }
+        comment.setContent(request.getContent());
+        if (request.getIsAnonymous()) {
+            if (post.getAnonymousName() == null) {
+                post.setAnonymousName(randomNickname(currentUser));
+            }
+        }
+        comment.setIsAnonymous(request.getIsAnonymous());
+        comment.setUpdatedAt(LocalDateTime.now());
+
+        return CommentResponse.from(comment);
     }
 }
