@@ -4,6 +4,7 @@ import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.comment.dto.request.CommentRequest;
 import kr.it.louter.domain.comment.dto.response.CommentResponse;
+import kr.it.louter.domain.comment.dto.response.MyCommentResponse;
 import kr.it.louter.domain.comment.entity.Comment;
 import kr.it.louter.domain.comment.exception.CommentNotFoundException;
 import kr.it.louter.domain.comment.exception.CommentNotInPostException;
@@ -13,6 +14,8 @@ import kr.it.louter.domain.post.entity.Post;
 import kr.it.louter.domain.post.exception.PostNotFoundException;
 import kr.it.louter.domain.post.repository.PostRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -92,5 +95,18 @@ public class CommentServiceImpl implements CommentService {
                 .stream()
                 .map(CommentResponse::from)
                 .toList();
+    }
+
+    // 특정 유저가 작성한 댓글 조회
+    @Override
+    @Transactional(readOnly = true)
+    public Page<MyCommentResponse> getMyComments(Long userId, Pageable pageable) {
+        return commentRepository.findByUser_UserIdOrderByCreatedAtDesc(userId, pageable)
+                .map(comment -> {
+                    Post post = comment.getPost();
+                    int likeCount = 0; // 좋아요 기능 만들고 수정 예정
+                    int commentCount = commentRepository.countByPost_PostId(post.getPostId());
+                    return MyCommentResponse.from(comment, likeCount, commentCount);
+                });
     }
 }

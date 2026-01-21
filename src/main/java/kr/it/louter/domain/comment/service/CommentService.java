@@ -3,6 +3,9 @@ package kr.it.louter.domain.comment.service;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.comment.dto.request.CommentRequest;
 import kr.it.louter.domain.comment.dto.response.CommentResponse;
+import kr.it.louter.domain.comment.dto.response.MyCommentResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -17,4 +20,7 @@ public interface CommentService {
 
     // 대댓글 조회
     List<CommentResponse> getReplies(Long postId, Long parentId);
+
+    // 특정 유저가 작성한 댓글 조회
+    Page<MyCommentResponse> getMyComments(Long userId, Pageable pageable);
 }

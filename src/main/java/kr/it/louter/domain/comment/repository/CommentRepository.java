@@ -1,6 +1,8 @@
 package kr.it.louter.domain.comment.repository;
 
 import kr.it.louter.domain.comment.entity.Comment;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -13,4 +15,10 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
 
     // 대댓글 조회
     List<Comment> findByParent_CommentIdOrderByCreatedAtAsc(Long commentId);
+
+    // 특정 유저가 작성한 댓글 조회
+    Page<Comment> findByUser_UserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
+
+    // 특정 게시글의 전체 댓글 수
+    int countByPost_PostId(Long postId);
 }
