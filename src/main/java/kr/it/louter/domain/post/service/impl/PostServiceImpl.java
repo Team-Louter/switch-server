@@ -3,7 +3,9 @@ package kr.it.louter.domain.post.service.impl;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
+import kr.it.louter.domain.comment.repository.CommentRepository;
 import kr.it.louter.domain.post.dto.request.PostRequest;
+import kr.it.louter.domain.post.dto.response.MyPostResponse;
 import kr.it.louter.domain.post.dto.response.PostResponse;
 import kr.it.louter.domain.post.entity.Post;
 import kr.it.louter.domain.post.entity.PostCategory;
@@ -29,6 +31,7 @@ import java.util.List;
 public class PostServiceImpl implements PostService {
     private final PostRepository postRepository;
     private final AuthService authService;
+    private final CommentRepository commentRepository;
 
     @Override
     public String randomNickname(User user) {
@@ -114,13 +117,20 @@ public class PostServiceImpl implements PostService {
     // 특정 유저가 작성한 글 조회
     @Override
     @Transactional(readOnly = true)
-    public Page<PostResponse> getPostsByUserId(Long userId, Pageable pageable) {
-        return postRepository.findByUser_UserId(userId, pageable)
-                .map(PostResponse::from);
+    public Page<MyPostResponse> getMyPosts(Long userId, Pageable pageable) {
+        return postRepository.findByUser_UserIdOrderByCreatedAtDesc(userId, pageable)
+                .map(post -> {
+                    int likeCount = 0; // 좋아요 기능 추가 시 수정
+                    int commentCount =
+                            commentRepository.countByPost_PostId(post.getPostId());
+
+                    return MyPostResponse.from(post, likeCount, commentCount);
+                });
     }
 
     // 하나의 게시글 상세 조회
     @Override
+    @Transactional(readOnly = true)
     public PostResponse getPost(Long postId) {
         Post post = postRepository.findByPostId(postId)
                 .orElseThrow(() -> new PostNotFoundException("해당 게시글을 찾을 수 없습니다."));
@@ -128,8 +138,17 @@ public class PostServiceImpl implements PostService {
         return PostResponse.from(post);
     }
 
+    // 게시글 검색
+    @Override
+    @Transactional(readOnly = true)
+    public Page<PostResponse> searchPostsByKeyword(String keyword, Pageable pageable) {
+        return postRepository.searchByKeyword(keyword, pageable)
+                .map(PostResponse::from);
+    }
+
     // 게시글 수정
     @Override
+    @Transactional
     public PostResponse updatePost(Long postId, PostRequest request) {
         User currentUser = authService.getCurrentUser();
 
@@ -182,6 +201,7 @@ public class PostServiceImpl implements PostService {
 
     // 게시글 삭제
     @Override
+    @Transactional
     public void deletePost(Long postId) {
         User currentUser = authService.getCurrentUser();
 
@@ -198,6 +218,7 @@ public class PostServiceImpl implements PostService {
     // 고정
     @Override
     @PreAuthorize("hasAnyRole('MENTOR', 'LEADER')")
+    @Transactional
     public void setPin(Long postId, boolean pinned) {
         Post post = postRepository.findByPostId(postId)
                 .orElseThrow(() -> new PostNotFoundException("해당 게시글을 찾을 수 없습니다."));
