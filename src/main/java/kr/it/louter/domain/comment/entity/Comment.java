@@ -49,6 +49,12 @@ public class Comment {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @Column(name = "is_anonymous", nullable = false)
+    private Boolean isAnonymous;
+
+    @Column(name = "anonymous_name", length = 50)
+    private String anonymousName;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id")
     private Comment parent;

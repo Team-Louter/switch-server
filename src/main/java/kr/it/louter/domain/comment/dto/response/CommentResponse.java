@@ -1,0 +1,54 @@
+package kr.it.louter.domain.comment.dto.response;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import kr.it.louter.domain.comment.entity.Comment;
+import lombok.Builder;
+import lombok.Getter;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Getter
+@Builder
+public class CommentResponse {
+    @NotNull
+    private Long commentId;
+
+    @NotBlank
+    private String userName;
+
+    @NotBlank
+    private String content;
+
+    @NotNull
+    private Integer depth;
+
+    @NotNull
+    private LocalDateTime createdAt;
+
+    @NotNull
+    private Boolean isAnonymous;
+
+    @NotNull
+    private Boolean deleted;
+
+    private List<CommentResponse> children;
+
+    public static CommentResponse from(Comment comment) {
+        String displayName = comment.getIsAnonymous()
+                ? comment.getAnonymousName()
+                : comment.getUser().getUserName();
+
+        return CommentResponse.builder()
+                .commentId(comment.getCommentId())
+                .userName(displayName)
+                .content(comment.isDeleted() ? "삭제된 댓글입니다." : comment.getContent())
+                .depth(comment.getDepth())
+                .createdAt(comment.getCreatedAt())
+                .isAnonymous(comment.getIsAnonymous())
+                .deleted(comment.isDeleted())
+                .children(comment.getChildren().stream().map(CommentResponse::from).toList())
+                .build();
+    }
+}
