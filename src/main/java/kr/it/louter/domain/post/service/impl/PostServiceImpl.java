@@ -138,6 +138,14 @@ public class PostServiceImpl implements PostService {
         return PostResponse.from(post);
     }
 
+    // 게시글 검색
+    @Override
+    @Transactional(readOnly = true)
+    public Page<PostResponse> searchPostsByKeyword(String keyword, Pageable pageable) {
+        return postRepository.searchByKeyword(keyword, pageable)
+                .map(PostResponse::from);
+    }
+
     // 게시글 수정
     @Override
     @Transactional

@@ -14,7 +14,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -57,6 +56,13 @@ public class PostController {
     @GetMapping("/{postId}")
     public PostResponse getPost(@PathVariable Long postId) {
         return postService.getPost(postId);
+    }
+
+    @GetMapping("/search")
+    public Page<PostResponse> searchPosts(
+            @RequestParam String keyword,
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        return postService.searchPostsByKeyword(keyword, pageable);
     }
 
     @PutMapping("/{postId}")

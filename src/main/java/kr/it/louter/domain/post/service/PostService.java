@@ -25,11 +25,13 @@ public interface PostService {
     Page<PostResponse> getPostsByCategoryAndTag(PostCategory postCategory, PostTag postTag, Pageable pageable);
 
     // 특정 유저가 작성한 글 조회
-    @Transactional(readOnly = true)
     Page<MyPostResponse> getMyPosts(Long userId, Pageable pageable);
 
     // 하나의 게시글 상세 조회
     PostResponse getPost(Long postId);
+
+    // 게시글 검색
+    Page<PostResponse> searchPostsByKeyword(String keyword, Pageable pageable);
 
     // 게시글 수정
     PostResponse updatePost(Long postId, PostRequest request);
@@ -38,6 +40,5 @@ public interface PostService {
     void deletePost(Long postId);
 
     // 고정
-    @PreAuthorize("hasAnyRole('MENTOR', 'LEADER')")
     void setPin(Long postId, boolean pinned);
 }

@@ -30,7 +30,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
         select p from Post p
         where p.postTitle like concat('%', :keyword, '%')
             or p.postContent like concat('%', :keyword, '%')
-        order by p.postTitle asc
+        order by p.postTitle desc
     """)
-    List<Post> searchByKeyword(@Param("keyword") String keyword);
+    Page<Post> searchByKeyword(@Param("keyword") String keyword, Pageable pageable);
 }
