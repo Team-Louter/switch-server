@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,4 +34,14 @@ public interface PostRepository extends JpaRepository<Post, Long> {
         order by p.postTitle desc
     """)
     Page<Post> searchByKeyword(@Param("keyword") String keyword, Pageable pageable);
+
+    // 인기글
+    @Query("""
+        select p from Post p
+        left join Heart h on h.post = p
+        where p.createdAt >= :since
+        group by p
+        order by count(h) desc, p.createdAt desc
+    """)
+    List<Post> getPopularPosts(@Param("since") LocalDateTime since, Pageable pageable);
 }

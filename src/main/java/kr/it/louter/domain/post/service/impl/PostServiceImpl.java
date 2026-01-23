@@ -19,11 +19,13 @@ import kr.it.louter.domain.post.repository.PostRepository;
 import kr.it.louter.domain.post.service.PostService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -174,6 +176,23 @@ public class PostServiceImpl implements PostService {
                     boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
                     return PostResponse.from(post, likeCount, commentCount, isHearted);
                 });
+    }
+
+    // 인기글 조회
+    @Override
+    @Transactional(readOnly = true)
+    public List<PostResponse> getPopularPosts() {
+        User currentUser = authService.getCurrentUser();
+        LocalDateTime twoWeeksAgo = LocalDateTime.now().minusDays(14);
+        List<Post> posts = postRepository.getPopularPosts(twoWeeksAgo, PageRequest.of(0, 3));
+        return posts.stream()
+                .map(post -> {
+                    int likeCount = heartRepository.countByPost_PostId(post.getPostId());
+                    int commentCount = commentRepository.countByPost_PostId(post.getPostId());
+                    boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
+                    return PostResponse.from(post, likeCount, commentCount, isHearted);
+                })
+                .toList();
     }
 
     // 게시글 수정
