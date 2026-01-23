@@ -39,10 +39,19 @@ public class PostResponse {
     @NotNull
     private Integer viewers;
 
+    @NotNull
+    private Integer likeCount;
+
+    @NotNull
+    private Integer commentCount;
+
+    @NotNull
+    private Boolean isHearted;
+
     private PostTag tag;
     private List<PostFileResponse> files;
 
-    public static PostResponse from(Post post) {
+    public static PostResponse from(Post post, int likeCount, int commentCount, Boolean isHearted) {
         List<PostFileResponse> files = post.getFiles()
                 .stream()
                 .map(PostFileResponse::from)
@@ -61,6 +70,9 @@ public class PostResponse {
                 .createdAt(post.getCreatedAt())
                 .isAnonymous(post.getIsAnonymous())
                 .viewers(post.getViewers())
+                .likeCount(likeCount)
+                .commentCount(commentCount)
+                .isHearted(isHearted)
                 .tag(post.getPostTag())
                 .files(files)
                 .build();
