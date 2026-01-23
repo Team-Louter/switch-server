@@ -82,6 +82,8 @@ public class StudyServiceImpl implements StudyService {
     @Override
     @Transactional
     public void deleteStudy(Long studyId) {
+        Study study = studyRepository.findById(studyId)
+                .orElseThrow(() -> new StudyNotFoundException("해당 학습일지가 존재하지 않습니다."));
         studyRepository.deleteById(studyId);
     }
 
