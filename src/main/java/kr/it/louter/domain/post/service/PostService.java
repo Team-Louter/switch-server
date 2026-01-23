@@ -11,6 +11,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 public interface PostService {
     String randomNickname(User user);
 
@@ -32,6 +34,9 @@ public interface PostService {
 
     // 게시글 검색
     Page<PostResponse> searchPostsByKeyword(String keyword, Pageable pageable);
+
+    // 인기글 조회
+    List<PostResponse> getPopularPosts();
 
     // 게시글 수정
     PostResponse updatePost(Long postId, PostRequest request);
