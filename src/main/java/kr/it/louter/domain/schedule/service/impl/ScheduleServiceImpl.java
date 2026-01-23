@@ -20,7 +20,7 @@ public class ScheduleServiceImpl implements ScheduleService {
 
     @Override
     @Transactional
-    public void createSchedule(CreateScheduleRequest request) {
+    public ScheduleResponse createSchedule(CreateScheduleRequest request) {
         Schedule schedule = Schedule.builder()
                 .title(request.getTitle())
                 .content(request.getContent())
@@ -30,6 +30,7 @@ public class ScheduleServiceImpl implements ScheduleService {
                 .build();
 
         scheduleRepository.save(schedule);
+        return ScheduleResponse.from(schedule);
     }
 
     @Override
@@ -51,7 +52,7 @@ public class ScheduleServiceImpl implements ScheduleService {
 
     @Override
     @Transactional
-    public void updateSchedule(Long scheduleId, UpdateScheduleRequest request) {
+    public ScheduleResponse updateSchedule(Long scheduleId, UpdateScheduleRequest request) {
         Schedule schedule = scheduleRepository.findById(scheduleId)
                 .orElseThrow(() -> new ScheduleNotFoundException("해당 스케쥴이 존재하지 않습니다."));
 
@@ -62,6 +63,7 @@ public class ScheduleServiceImpl implements ScheduleService {
         schedule.setColor(request.getColor());
 
         scheduleRepository.save(schedule);
+        return ScheduleResponse.from(schedule);
     }
 
     @Override

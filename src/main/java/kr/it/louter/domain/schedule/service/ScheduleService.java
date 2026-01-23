@@ -6,13 +6,13 @@ import kr.it.louter.domain.schedule.dto.response.ScheduleResponse;
 import java.util.List;
 
 public interface ScheduleService {
-    void createSchedule(CreateScheduleRequest request);
+    ScheduleResponse createSchedule(CreateScheduleRequest request);
 
     List<ScheduleResponse> getSchedules();
 
     ScheduleResponse getSchedule(Long scheduleId);
 
-    void updateSchedule(Long scheduleId, UpdateScheduleRequest request);
+    ScheduleResponse updateSchedule(Long scheduleId, UpdateScheduleRequest request);
 
     void deleteSchedule(Long scheduleId);
 }

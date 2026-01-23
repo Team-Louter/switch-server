@@ -18,8 +18,8 @@ public class ScheduleController {
     private final StudyService studyService;
 
     @PostMapping
-    public void createSchedule(@RequestBody CreateScheduleRequest request) {
-        scheduleService.createSchedule(request);
+    public ScheduleResponse createSchedule(@RequestBody CreateScheduleRequest request) {
+        return scheduleService.createSchedule(request);
     }
 
     @GetMapping
@@ -33,10 +33,10 @@ public class ScheduleController {
     }
 
     @PutMapping("{schedulesId}")
-    public void updateSchedule(
+    public ScheduleResponse updateSchedule(
             @PathVariable Long scheduleId,
             @RequestBody UpdateScheduleRequest request) {
-        scheduleService.updateSchedule(scheduleId, request);
+        return scheduleService.updateSchedule(scheduleId, request);
     }
 
     @DeleteMapping("/{scheduleId}")
