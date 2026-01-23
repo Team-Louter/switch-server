@@ -15,7 +15,6 @@ import java.util.List;
 @RequestMapping("/schedules")
 public class ScheduleController {
     private final ScheduleService scheduleService;
-    private final StudyService studyService;
 
     @PostMapping
     public ScheduleResponse createSchedule(@RequestBody CreateScheduleRequest request) {
