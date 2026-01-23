@@ -2,13 +2,17 @@ package kr.it.louter.domain.heart.service.impl;
 
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
+import kr.it.louter.domain.comment.repository.CommentRepository;
 import kr.it.louter.domain.heart.entity.Heart;
 import kr.it.louter.domain.heart.repository.HeartRepository;
 import kr.it.louter.domain.heart.service.HeartService;
+import kr.it.louter.domain.post.dto.response.MyPostResponse;
 import kr.it.louter.domain.post.entity.Post;
 import kr.it.louter.domain.post.exception.PostNotFoundException;
 import kr.it.louter.domain.post.repository.PostRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,7 +24,9 @@ public class HeartServiceImpl implements HeartService {
     private final HeartRepository heartRepository;
     private final PostRepository postRepository;
     private final AuthService authService;
+    private final CommentRepository commentRepository;
 
+    // 하트 토글
     @Override
     @Transactional
     public void likeOrUnlikePost(Long postId) {
@@ -35,5 +41,20 @@ public class HeartServiceImpl implements HeartService {
                                 new Heart(null, LocalDateTime.now(), post, currentUser)
                         )
                 );
+    }
+
+    // 특정 유저가 좋아요 누른 게시글 조회
+    @Override
+    @Transactional(readOnly = true)
+    public Page<MyPostResponse> getMyLikedPosts(Long userId, Pageable pageable) {
+        return heartRepository.findByUser_UserIdOrderByCreatedAtDesc(userId, pageable)
+                .map(heart -> {
+                    Post post = heart.getPost();
+                    int likeCount = heartRepository.countByPost_PostId(post.getPostId());
+                    int commentCount =
+                            commentRepository.countByPost_PostId(post.getPostId());
+
+                    return MyPostResponse.from(post, likeCount, commentCount);
+                });
     }
 }

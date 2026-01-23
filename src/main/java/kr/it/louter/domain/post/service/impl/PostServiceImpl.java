@@ -4,6 +4,7 @@ import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.comment.repository.CommentRepository;
+import kr.it.louter.domain.heart.repository.HeartRepository;
 import kr.it.louter.domain.post.dto.request.PostRequest;
 import kr.it.louter.domain.post.dto.response.MyPostResponse;
 import kr.it.louter.domain.post.dto.response.PostResponse;
@@ -32,6 +33,7 @@ public class PostServiceImpl implements PostService {
     private final PostRepository postRepository;
     private final AuthService authService;
     private final CommentRepository commentRepository;
+    private final HeartRepository heartRepository;
 
     @Override
     public String randomNickname(User user) {
@@ -120,7 +122,7 @@ public class PostServiceImpl implements PostService {
     public Page<MyPostResponse> getMyPosts(Long userId, Pageable pageable) {
         return postRepository.findByUser_UserIdOrderByCreatedAtDesc(userId, pageable)
                 .map(post -> {
-                    int likeCount = 0; // 좋아요 기능 추가 시 수정
+                    int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount =
                             commentRepository.countByPost_PostId(post.getPostId());
 

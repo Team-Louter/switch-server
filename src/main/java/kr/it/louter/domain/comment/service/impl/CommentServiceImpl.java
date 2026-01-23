@@ -14,6 +14,7 @@ import kr.it.louter.domain.comment.exception.InvalidCommentException;
 import kr.it.louter.domain.comment.repository.AnonymousCommentMappingRepository;
 import kr.it.louter.domain.comment.repository.CommentRepository;
 import kr.it.louter.domain.comment.service.CommentService;
+import kr.it.louter.domain.heart.repository.HeartRepository;
 import kr.it.louter.domain.post.entity.Post;
 import kr.it.louter.domain.post.exception.ForbiddenAccessException;
 import kr.it.louter.domain.post.exception.PostNotFoundException;
@@ -33,6 +34,7 @@ import java.util.Optional;
 public class CommentServiceImpl implements CommentService {
     private final CommentRepository commentRepository;
     private final PostRepository postRepository;
+    private final HeartRepository heartRepository;
     private final AuthService authService;
     private final AnonymousCommentMappingRepository anonymousCommentMappingRepository;
 
@@ -144,7 +146,7 @@ public class CommentServiceImpl implements CommentService {
         return commentRepository.findByUser_UserIdOrderByCreatedAtDesc(userId, pageable)
                 .map(comment -> {
                     Post post = comment.getPost();
-                    int likeCount = 0; // 좋아요 기능 만들고 수정 예정
+                    int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount = commentRepository.countByPost_PostId(post.getPostId());
                     return MyCommentResponse.from(comment, likeCount, commentCount);
                 });
