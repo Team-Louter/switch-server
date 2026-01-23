@@ -16,6 +16,8 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 
 @RestController
 @RequiredArgsConstructor
@@ -63,6 +65,11 @@ public class PostController {
             @RequestParam String keyword,
             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return postService.searchPostsByKeyword(keyword, pageable);
+    }
+
+    @GetMapping("/hot")
+    public List<PostResponse> getHotPosts() {
+        return postService.getPopularPosts();
     }
 
     @PutMapping("/{postId}")

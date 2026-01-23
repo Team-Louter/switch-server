@@ -4,6 +4,7 @@ import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.comment.repository.CommentRepository;
+import kr.it.louter.domain.heart.repository.HeartRepository;
 import kr.it.louter.domain.post.dto.request.PostRequest;
 import kr.it.louter.domain.post.dto.response.MyPostResponse;
 import kr.it.louter.domain.post.dto.response.PostResponse;
@@ -18,11 +19,13 @@ import kr.it.louter.domain.post.repository.PostRepository;
 import kr.it.louter.domain.post.service.PostService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -32,6 +35,7 @@ public class PostServiceImpl implements PostService {
     private final PostRepository postRepository;
     private final AuthService authService;
     private final CommentRepository commentRepository;
+    private final HeartRepository heartRepository;
 
     @Override
     public String randomNickname(User user) {
@@ -84,34 +88,52 @@ public class PostServiceImpl implements PostService {
                                 .toList();
         post.setFiles(postFiles);
         postRepository.save(post);
-        return PostResponse.from(post);
+        return PostResponse.from(post, 0, 0, false);
     }
 
     // 게시글 전체 조회
     @Override
     @Transactional(readOnly = true)
     public Page<PostResponse> getAllPosts(Pageable pageable) {
+        User currentUser = authService.getCurrentUser();
         return postRepository.findAll(pageable)
-                .map(PostResponse::from);
+                .map(post -> {
+                    int likeCount = heartRepository.countByPost_PostId(post.getPostId());
+                    int commentCount = commentRepository.countByPost_PostId(post.getPostId());
+                    boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
+                    return PostResponse.from(post, likeCount, commentCount, isHearted);
+                        });
     }
 
     // 카테고리 별 게시글 조회
     @Override
     @Transactional(readOnly = true)
     public Page<PostResponse> getPostsByCategory(PostCategory postCategory, Pageable pageable) {
+        User currentUser = authService.getCurrentUser();
         return postRepository.findByPostCategory(postCategory,pageable)
-                .map(PostResponse::from);
+                .map(post -> {
+                    int likeCount = heartRepository.countByPost_PostId(post.getPostId());
+                    int commentCount = commentRepository.countByPost_PostId(post.getPostId());
+                    boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
+                    return PostResponse.from(post, likeCount, commentCount, isHearted);
+                });
     }
 
     // 말머리 별 게시글 조회
     @Override
     @Transactional(readOnly = true)
     public Page<PostResponse> getPostsByCategoryAndTag(PostCategory postCategory, PostTag postTag, Pageable pageable) {
+        User currentUser = authService.getCurrentUser();
         if (!postCategory.allowTag()) {
             throw new InvalidPostTagException("해당 카테고리에서는 말머리를 사용할 수 없습니다.");
         }
         return postRepository.findByPostCategoryAndPostTag(postCategory, postTag, pageable)
-                .map(PostResponse::from);
+                .map(post -> {
+                    int likeCount = heartRepository.countByPost_PostId(post.getPostId());
+                    int commentCount = commentRepository.countByPost_PostId(post.getPostId());
+                    boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
+                    return PostResponse.from(post, likeCount, commentCount, isHearted);
+                });
     }
 
     // 특정 유저가 작성한 글 조회
@@ -120,7 +142,7 @@ public class PostServiceImpl implements PostService {
     public Page<MyPostResponse> getMyPosts(Long userId, Pageable pageable) {
         return postRepository.findByUser_UserIdOrderByCreatedAtDesc(userId, pageable)
                 .map(post -> {
-                    int likeCount = 0; // 좋아요 기능 추가 시 수정
+                    int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount =
                             commentRepository.countByPost_PostId(post.getPostId());
 
@@ -132,18 +154,45 @@ public class PostServiceImpl implements PostService {
     @Override
     @Transactional(readOnly = true)
     public PostResponse getPost(Long postId) {
+        User currentUser = authService.getCurrentUser();
         Post post = postRepository.findByPostId(postId)
                 .orElseThrow(() -> new PostNotFoundException("해당 게시글을 찾을 수 없습니다."));
+        int likeCount = heartRepository.countByPost_PostId(postId);
+        int commentCount = commentRepository.countByPost_PostId(postId);
+        boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), postId);
         post.increaseViewers();
-        return PostResponse.from(post);
+        return PostResponse.from(post, likeCount, commentCount, isHearted);
     }
 
     // 게시글 검색
     @Override
     @Transactional(readOnly = true)
     public Page<PostResponse> searchPostsByKeyword(String keyword, Pageable pageable) {
+        User currentUser = authService.getCurrentUser();
         return postRepository.searchByKeyword(keyword, pageable)
-                .map(PostResponse::from);
+                .map(post -> {
+                    int likeCount = heartRepository.countByPost_PostId(post.getPostId());
+                    int commentCount = commentRepository.countByPost_PostId(post.getPostId());
+                    boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
+                    return PostResponse.from(post, likeCount, commentCount, isHearted);
+                });
+    }
+
+    // 인기글 조회
+    @Override
+    @Transactional(readOnly = true)
+    public List<PostResponse> getPopularPosts() {
+        User currentUser = authService.getCurrentUser();
+        LocalDateTime twoWeeksAgo = LocalDateTime.now().minusDays(14);
+        List<Post> posts = postRepository.getPopularPosts(twoWeeksAgo, PageRequest.of(0, 3));
+        return posts.stream()
+                .map(post -> {
+                    int likeCount = heartRepository.countByPost_PostId(post.getPostId());
+                    int commentCount = commentRepository.countByPost_PostId(post.getPostId());
+                    boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
+                    return PostResponse.from(post, likeCount, commentCount, isHearted);
+                })
+                .toList();
     }
 
     // 게시글 수정
@@ -196,7 +245,10 @@ public class PostServiceImpl implements PostService {
                 );
             });
         }
-        return PostResponse.from(post);
+        int likeCount = heartRepository.countByPost_PostId(post.getPostId());
+        int commentCount = commentRepository.countByPost_PostId(post.getPostId());
+        boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
+        return PostResponse.from(post, likeCount, commentCount, isHearted);
     }
 
     // 게시글 삭제
