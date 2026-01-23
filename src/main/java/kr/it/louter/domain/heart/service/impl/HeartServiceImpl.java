@@ -57,4 +57,12 @@ public class HeartServiceImpl implements HeartService {
                     return MyPostResponse.from(post, likeCount, commentCount);
                 });
     }
+
+    // 특정 유저가 작성한 모든 게시물이 받은 좋아요 수 조회
+    @Override
+    @Transactional(readOnly = true)
+    public long getMyReceivedLikeCount() {
+        User currentUser = authService.getCurrentUser();
+        return heartRepository.countByPost_User_UserId(currentUser.getUserId());
+    }
 }

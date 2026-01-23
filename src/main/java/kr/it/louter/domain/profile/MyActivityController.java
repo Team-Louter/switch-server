@@ -44,4 +44,9 @@ public class MyActivityController {
         Long userId = authService.getCurrentUser().getUserId();
         return heartService.getMyLikedPosts(userId,pageable);
     }
+
+    @GetMapping("/hearts/received")
+    public long getMyReceivedLikeCount() {
+        return heartService.getMyReceivedLikeCount();
+    }
 }

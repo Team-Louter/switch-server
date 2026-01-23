@@ -21,4 +21,7 @@ public interface HeartRepository extends JpaRepository<Heart, Long> {
 
     // 특정 유저가 누른 하트 조회
     Page<Heart> findByUser_UserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
+
+    // 특정 유저가 받은 좋아요 총합
+    long countByPost_User_UserId(Long userId);
 }
