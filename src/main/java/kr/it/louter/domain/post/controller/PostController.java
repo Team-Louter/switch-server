@@ -14,8 +14,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 @RestController
@@ -54,17 +55,21 @@ public class PostController {
         return postService.getPostsByCategoryAndTag(category,tag,pageable);
     }
 
-    @GetMapping("/users/{userId}")
-    public Page<PostResponse> getPostsByUserId(
-            @PathVariable Long userId,
-            @PageableDefault(size = 5, sort = "createdAt", direction = Sort.Direction.DESC)
-            Pageable pageable) {
-        return postService.getPostsByUserId(userId,pageable);
-    }
-
     @GetMapping("/{postId}")
     public PostResponse getPost(@PathVariable Long postId) {
         return postService.getPost(postId);
+    }
+
+    @GetMapping("/search")
+    public Page<PostResponse> searchPosts(
+            @RequestParam String keyword,
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        return postService.searchPostsByKeyword(keyword, pageable);
+    }
+
+    @GetMapping("/hot")
+    public List<PostResponse> getHotPosts() {
+        return postService.getPopularPosts();
     }
 
     @PutMapping("/{postId}")

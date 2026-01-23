@@ -21,6 +21,9 @@ public class PostResponse {
     @NotNull
     private String userName;
 
+    @NotNull
+    private String userProfileImageUrl;
+
     @NotBlank
     private String postTitle;
 
@@ -39,10 +42,19 @@ public class PostResponse {
     @NotNull
     private Integer viewers;
 
+    @NotNull
+    private Integer likeCount;
+
+    @NotNull
+    private Integer commentCount;
+
+    @NotNull
+    private Boolean isHearted;
+
     private PostTag tag;
     private List<PostFileResponse> files;
 
-    public static PostResponse from(Post post) {
+    public static PostResponse from(Post post, int likeCount, int commentCount, Boolean isHearted) {
         List<PostFileResponse> files = post.getFiles()
                 .stream()
                 .map(PostFileResponse::from)
@@ -52,15 +64,23 @@ public class PostResponse {
                 ? post.getAnonymousName()
                 : post.getUser().getUserName();
 
+        String displayProfile = post.getIsAnonymous()
+                ? "/anonymousProfile.png"
+                : post.getUser().getProfileImageUrl();
+
         return PostResponse.builder()
                 .postId(post.getPostId())
                 .userName(displayName)
+                .userProfileImageUrl(displayProfile)
                 .postTitle(post.getPostTitle())
                 .postContent(post.getPostContent())
                 .category(post.getPostCategory())
                 .createdAt(post.getCreatedAt())
                 .isAnonymous(post.getIsAnonymous())
                 .viewers(post.getViewers())
+                .likeCount(likeCount)
+                .commentCount(commentCount)
+                .isHearted(isHearted)
                 .tag(post.getPostTag())
                 .files(files)
                 .build();

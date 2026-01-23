@@ -9,12 +9,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 public interface PostRepository extends JpaRepository<Post, Long> {
     // 특정 유저가 작성한 게시글 조회
-    Page<Post> findByUser_UserId(Long userId, Pageable pageable);
+    Page<Post> findByUser_UserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
 
     // 카테고리 별 게시글 조회
     Page<Post> findByPostCategory(PostCategory postCategory, Pageable pageable);
@@ -30,7 +31,17 @@ public interface PostRepository extends JpaRepository<Post, Long> {
         select p from Post p
         where p.postTitle like concat('%', :keyword, '%')
             or p.postContent like concat('%', :keyword, '%')
-        order by p.postTitle asc
+        order by p.postTitle desc
     """)
-    List<Post> searchByKeyword(@Param("keyword") String keyword);
+    Page<Post> searchByKeyword(@Param("keyword") String keyword, Pageable pageable);
+
+    // 인기글
+    @Query("""
+        select p from Post p
+        left join Heart h on h.post = p
+        where p.createdAt >= :since
+        group by p
+        order by count(h) desc, p.createdAt desc
+    """)
+    List<Post> getPopularPosts(@Param("since") LocalDateTime since, Pageable pageable);
 }
