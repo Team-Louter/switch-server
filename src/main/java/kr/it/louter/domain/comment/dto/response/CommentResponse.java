@@ -18,6 +18,9 @@ public class CommentResponse {
     @NotBlank
     private String userName;
 
+    @NotNull
+    private String userProfileImageUrl;
+
     @NotBlank
     private String content;
 
@@ -38,9 +41,14 @@ public class CommentResponse {
                 ? comment.getAnonymousName()
                 : comment.getUser().getUserName();
 
+        String displayProfile = comment.getIsAnonymous()
+                ? "/anonymousProfile.png"
+                : comment.getUser().getProfileImageUrl();
+
         return CommentResponse.builder()
                 .commentId(comment.getCommentId())
                 .userName(displayName)
+                .userProfileImageUrl(displayProfile)
                 .content(comment.isDeleted() ? "삭제된 댓글입니다." : comment.getContent())
                 .depth(comment.getDepth())
                 .createdAt(comment.getCreatedAt())

@@ -21,6 +21,9 @@ public class PostResponse {
     @NotNull
     private String userName;
 
+    @NotNull
+    private String userProfileImageUrl;
+
     @NotBlank
     private String postTitle;
 
@@ -61,9 +64,14 @@ public class PostResponse {
                 ? post.getAnonymousName()
                 : post.getUser().getUserName();
 
+        String displayProfile = post.getIsAnonymous()
+                ? "/anonymousProfile.png"
+                : post.getUser().getProfileImageUrl();
+
         return PostResponse.builder()
                 .postId(post.getPostId())
                 .userName(displayName)
+                .userProfileImageUrl(displayProfile)
                 .postTitle(post.getPostTitle())
                 .postContent(post.getPostContent())
                 .category(post.getPostCategory())
