@@ -1,4 +1,4 @@
-package kr.it.louter.domain.profile;
+package kr.it.louter.domain.profile.controller;
 
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.comment.dto.response.MyCommentResponse;

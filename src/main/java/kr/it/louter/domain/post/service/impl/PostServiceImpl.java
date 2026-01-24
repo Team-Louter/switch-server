@@ -25,7 +25,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -193,6 +192,13 @@ public class PostServiceImpl implements PostService {
                     return PostResponse.from(post, likeCount, commentCount, isHearted);
                 })
                 .toList();
+    }
+
+    // 특정 유저가 작성한 게시글 개수 조회
+    @Override
+    @Transactional(readOnly = true)
+    public long countMyPosts(Long userId) {
+        return postRepository.countByUser_UserId(userId);
     }
 
     // 게시글 수정
