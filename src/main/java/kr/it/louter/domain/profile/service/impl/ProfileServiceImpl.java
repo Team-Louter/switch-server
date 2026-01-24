@@ -47,9 +47,15 @@ public class ProfileServiceImpl implements ProfileService {
     @Transactional
     public ProfileResponse updateMyProfile(UpdateProfileRequest request) {
         User currentUser = authService.getCurrentUser();
-        currentUser.setUserName(request.getUserName());
-        currentUser.setProfileImageUrl(request.getProfileImageUrl());
-        currentUser.setHakbun(request.getHakbun());
+        if (request.getUserName() != null) {
+            currentUser.setUserName(request.getUserName());
+        }
+        if (request.getProfileImageUrl() != null) {
+            currentUser.setProfileImageUrl(request.getProfileImageUrl());
+        }
+        if (request.getHakbun() != null) {
+            currentUser.setHakbun(request.getHakbun());
+        }
         return ProfileResponse.from(currentUser,
                 postService.countMyPosts(currentUser.getUserId()),
                 commentService.countMyComments(currentUser.getUserId()),
