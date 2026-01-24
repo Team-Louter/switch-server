@@ -5,6 +5,7 @@ import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.comment.service.CommentService;
 import kr.it.louter.domain.heart.service.HeartService;
 import kr.it.louter.domain.post.service.PostService;
+import kr.it.louter.domain.profile.dto.request.UpdateProfileRequest;
 import kr.it.louter.domain.profile.dto.response.ProfileResponse;
 import kr.it.louter.domain.profile.service.ProfileService;
 import lombok.RequiredArgsConstructor;
@@ -39,5 +40,20 @@ public class ProfileServiceImpl implements ProfileService {
                 .likedPostCount(heartService.countMyHearts(userId))
                 .receivedLikeCount(heartService.getMyReceivedLikeCount())
                 .build();
+    }
+
+    // 프로필 수정
+    @Override
+    @Transactional
+    public ProfileResponse updateMyProfile(UpdateProfileRequest request) {
+        User currentUser = authService.getCurrentUser();
+        currentUser.setUserName(request.getUserName());
+        currentUser.setProfileImageUrl(request.getProfileImageUrl());
+        currentUser.setHakbun(request.getHakbun());
+        return ProfileResponse.from(currentUser,
+                postService.countMyPosts(currentUser.getUserId()),
+                commentService.countMyComments(currentUser.getUserId()),
+                heartService.countMyHearts(currentUser.getUserId()),
+                heartService.getMyReceivedLikeCount());
     }
 }
