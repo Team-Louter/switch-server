@@ -1,7 +1,6 @@
 package kr.it.louter.domain.study.service.impl;
 
 import kr.it.louter.domain.auth.entity.User;
-import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.study.dto.request.CreateStudyRequest;
 import kr.it.louter.domain.study.dto.request.UpdateStudyRequest;
@@ -23,7 +22,6 @@ import java.util.List;
 public class StudyServiceImpl implements StudyService {
     private final StudyRepository studyRepository;
     private final AuthService authService;
-    private final UserRepository userRepository;
 
     @Override
     @Transactional
