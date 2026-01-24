@@ -6,6 +6,8 @@ import kr.it.louter.domain.comment.service.CommentService;
 import kr.it.louter.domain.heart.service.HeartService;
 import kr.it.louter.domain.post.dto.response.MyPostResponse;
 import kr.it.louter.domain.post.service.PostService;
+import kr.it.louter.domain.profile.dto.response.ProfileResponse;
+import kr.it.louter.domain.profile.service.ProfileService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,11 +20,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/me")
-public class MyActivityController {
+public class ProfileController {
     private final AuthService authService;
     private final PostService postService;
     private final CommentService commentService;
     private final HeartService heartService;
+    private final ProfileService profileService;
+
+    @GetMapping
+    public ProfileResponse getMyProfile() {
+        return profileService.getMyProfile();
+    }
 
     @GetMapping("/posts")
     public Page<MyPostResponse> getMyPosts(
