@@ -1,4 +1,4 @@
-package kr.it.louter.domain.profile;
+package kr.it.louter.domain.profile.controller;
 
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.comment.dto.response.MyCommentResponse;
@@ -6,23 +6,35 @@ import kr.it.louter.domain.comment.service.CommentService;
 import kr.it.louter.domain.heart.service.HeartService;
 import kr.it.louter.domain.post.dto.response.MyPostResponse;
 import kr.it.louter.domain.post.service.PostService;
+import kr.it.louter.domain.profile.dto.request.UpdateProfileRequest;
+import kr.it.louter.domain.profile.dto.response.ProfileResponse;
+import kr.it.louter.domain.profile.service.ProfileService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/me")
-public class MyActivityController {
+public class ProfileController {
     private final AuthService authService;
     private final PostService postService;
     private final CommentService commentService;
     private final HeartService heartService;
+    private final ProfileService profileService;
+
+    @GetMapping
+    public ProfileResponse getMyProfile() {
+        return profileService.getMyProfile();
+    }
+
+    @PutMapping("/profile")
+    public ProfileResponse updateMyProfile(@RequestBody UpdateProfileRequest request) {
+        return profileService.updateMyProfile(request);
+    }
 
     @GetMapping("/posts")
     public Page<MyPostResponse> getMyPosts(
