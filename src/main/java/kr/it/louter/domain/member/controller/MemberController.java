@@ -20,6 +20,11 @@ public class MemberController {
         return memberService.getMembers(keyword);
     }
 
+    @GetMapping("/{userId}/email")
+    public String getUserEmail(@PathVariable Long userId) {
+        return memberService.getUserEmail(userId);
+    }
+
     @PutMapping("/role")
     public MemberResponse changeRole(@RequestBody ChangeRoleRequest request) {
         return memberService.changeRole(request);

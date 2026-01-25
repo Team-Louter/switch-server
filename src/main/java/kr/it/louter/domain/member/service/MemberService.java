@@ -10,6 +10,9 @@ public interface MemberService {
     // 멤버 목록 조회
     List<MemberResponse> getMembers(String keyword);
 
+    // 이메일 조회
+    String getUserEmail(Long userId);
+
     //역할 변경
     MemberResponse changeRole(ChangeRoleRequest request);
 

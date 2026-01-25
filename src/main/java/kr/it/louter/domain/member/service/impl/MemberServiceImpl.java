@@ -29,6 +29,15 @@ public class MemberServiceImpl implements MemberService {
         return memberRepository.searchMembers(keyword).stream().map(MemberResponse::from).toList();
     }
 
+    // 이메일 조회
+    @Override
+    @Transactional(readOnly = true)
+    public String getUserEmail(Long userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("해당 유저를 찾을 수 없습니다."))
+                .getUserEmail();
+    }
+
     //역할 변경
     @Override
     @Transactional
