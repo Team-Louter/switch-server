@@ -1,5 +1,7 @@
 package kr.it.louter.domain.profile.controller;
 
+import kr.it.louter.domain.auth.dto.request.SendVerificationEmailRequest;
+import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.comment.dto.response.MyCommentResponse;
 import kr.it.louter.domain.comment.service.CommentService;
@@ -14,6 +16,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -60,5 +64,29 @@ public class ProfileController {
     @GetMapping("/hearts/received")
     public long getMyReceivedLikeCount() {
         return heartService.getMyReceivedLikeCount();
+    }
+
+    // 이메일 전송
+    @GetMapping("/withdrawal")
+    public ResponseEntity<String> sendVerificationCode() {
+        try {
+            profileService.sendWithdrawalEmail();
+            return ResponseEntity.ok("전송 완료");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("전송 실패: " + e.getMessage());
+        }
+    }
+
+    // 이메일 인증
+    @GetMapping("/withdrawal/verify")
+    public ResponseEntity<String> verifyCode(
+            @RequestParam String inputCode) {
+        if (profileService.verifyEmail(inputCode)) {
+            profileService.deleteByEmail();
+            return ResponseEntity.ok("인증 성공 및 탈퇴 완료");
+        } else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("인증 실패");
+        }
     }
 }
