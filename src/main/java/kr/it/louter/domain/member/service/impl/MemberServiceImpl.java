@@ -4,6 +4,7 @@ import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.exception.UserNotFoundException;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.member.dto.request.ChangeRoleRequest;
+import kr.it.louter.domain.member.dto.request.QuitMemberRequest;
 import kr.it.louter.domain.member.dto.response.MemberResponse;
 import kr.it.louter.domain.member.repository.MemberRepository;
 import kr.it.louter.domain.member.service.MemberService;
@@ -37,5 +38,13 @@ public class MemberServiceImpl implements MemberService {
         user.setRole(request.getRole());
         userRepository.save(user);
         return MemberResponse.from(user);
+    }
+
+    // 멤버 추방
+    @Override
+    @Transactional
+    public void QuitMembers(QuitMemberRequest request) {
+        List<User> users = userRepository.findAllById(request.getUserIds());
+        userRepository.deleteAll(users);
     }
 }
