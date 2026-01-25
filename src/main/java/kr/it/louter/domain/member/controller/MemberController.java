@@ -1,12 +1,10 @@
 package kr.it.louter.domain.member.controller;
 
+import kr.it.louter.domain.member.dto.request.ChangeRoleRequest;
 import kr.it.louter.domain.member.dto.response.MemberResponse;
 import kr.it.louter.domain.member.service.MemberService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -19,5 +17,10 @@ public class MemberController {
     @GetMapping
     public List<MemberResponse> getMembers(@RequestParam(required = false) String keyword) {
         return memberService.getMembers(keyword);
+    }
+
+    @PutMapping("/role")
+    public MemberResponse changeRole(@RequestBody ChangeRoleRequest request) {
+        return memberService.changeRole(request);
     }
 }
