@@ -24,4 +24,7 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
 
     // 자손 노드 수
     int countByParent_CommentId(Long commentId);
+
+    // 특정 유저가 작성한 댓글 개수 조회
+    long countByUser_UserId(Long userId);
 }

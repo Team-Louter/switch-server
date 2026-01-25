@@ -152,6 +152,13 @@ public class CommentServiceImpl implements CommentService {
                 });
     }
 
+    // 특정 유저가 작성한 게시글 개수 조회
+    @Override
+    @Transactional(readOnly = true)
+    public long countMyComments(Long userId) {
+        return commentRepository.countByUser_UserId(userId);
+    }
+
     // 댓글 수정
     @Override
     @Transactional
