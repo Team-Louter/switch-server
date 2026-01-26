@@ -1,6 +1,10 @@
 package kr.it.louter.domain.profile.service.impl;
 
+import jakarta.mail.internet.MimeMessage;
 import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.auth.exception.MailSendException;
+import kr.it.louter.domain.auth.exception.UserNotFoundException;
+import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.comment.service.CommentService;
 import kr.it.louter.domain.heart.service.HeartService;
@@ -9,8 +13,17 @@ import kr.it.louter.domain.profile.dto.request.UpdateProfileRequest;
 import kr.it.louter.domain.profile.dto.response.ProfileResponse;
 import kr.it.louter.domain.profile.service.ProfileService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.Context;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Random;
 
 @Service
 @RequiredArgsConstructor
@@ -19,6 +32,16 @@ public class ProfileServiceImpl implements ProfileService {
     private final PostService postService;
     private final CommentService commentService;
     private final HeartService heartService;
+    private final UserRepository userRepository;
+    private final JavaMailSender mailSender;
+    private final TemplateEngine templateEngine;
+    private final Map<String, String> codeMap = new HashMap<>();
+
+    private static final String FROM_EMAIL = "teamlouter@gmail.com";
+
+    protected String generateCode() {
+        return String.format("%06d", new Random().nextInt(1000000));
+    }
 
     // 프로필 조회
     @Override
@@ -62,4 +85,57 @@ public class ProfileServiceImpl implements ProfileService {
                 heartService.countMyHearts(currentUser.getUserId()),
                 heartService.getMyReceivedLikeCount());
     }
+
+    // 회원 탈퇴 이메일 인증
+    @Override
+    @Transactional
+    public String sendWithdrawalEmail() {
+        User currentUser = authService.getCurrentUser();
+        String code = generateCode();
+        codeMap.put(currentUser.getUserEmail(), code);
+
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+            helper.setFrom(FROM_EMAIL);
+            helper.setTo(currentUser.getUserEmail());
+            helper.setSubject("Louter 이메일 인증코드 : " + code);
+
+            Context context = new Context();
+            context.setVariable("code", code);
+
+            String html = templateEngine.process("withdrawal", context);
+            helper.setText(html, true);
+
+            helper.addInline(
+                    "image",
+                    new ClassPathResource("static/Louter.png")
+            );
+            mailSender.send(message);
+            return code;
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new MailSendException("전송 중 오류: " + e.getMessage());
+        }
+    }
+
+    // 이메일 인증
+    @Override
+    public Boolean verifyEmail(String inputCode) {
+        User currentUser = authService.getCurrentUser();
+        String savedCode = codeMap.get(currentUser.getUserEmail());
+        return savedCode != null && savedCode.equals(inputCode);
+    }
+
+    // 유저 탈퇴
+    @Override
+    @Transactional
+    public void deleteByEmail() {
+        User currentUser = authService.getCurrentUser();
+        User user = userRepository.findByUserEmail(currentUser.getUserEmail())
+                .orElseThrow(() -> new UserNotFoundException("유저 없음"));
+        userRepository.delete(user);
+    }
+
 }
