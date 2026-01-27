@@ -1,11 +1,13 @@
 package kr.it.louter.domain.auth.entity;
 
 import jakarta.persistence.*;
+import kr.it.louter.domain.schedule.entity.ScheduleUser;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -65,6 +67,9 @@ public class User {
 
     @Column(name = "is_registered", nullable = false)
     private boolean isRegistered = false;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ScheduleUser> scheduleUsers = new ArrayList<>();
 
 
     // 유도 속성. 학번으로 학년, 반, 번호 추출
