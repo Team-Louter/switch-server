@@ -23,7 +23,6 @@ import java.util.List;
 public class StudyServiceImpl implements StudyService {
     private final StudyRepository studyRepository;
     private final AuthService authService;
-    private final UserRepository userRepository;
 
     @Override
     @Transactional

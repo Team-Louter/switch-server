@@ -67,7 +67,7 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-starter-thymeleaf"
 
     // AI
-    implementation 'io.github.flashvayne:chatgpt-spring-boot-starter:1.0.4'
+    implementation 'com.openai:openai:1.+'
 
     // Test
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'

@@ -32,7 +32,7 @@ public class Study {
     @Column(name = "content", length = 1000, nullable = false)
     private String content;
 
-    @Column(name = "ai_summary", length = 400, nullable = false)
+    @Column(name = "ai_summary", length = 400)
     private String aiSummary;
 
     @CreationTimestamp

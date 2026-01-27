@@ -14,6 +14,7 @@ public class StudyResponse {
     private Long studyId;
     private String title;
     private String content;
+    private String aiSummary;
     private LocalDateTime createdAt;
 
     public static StudyResponse from(Study study) {
@@ -21,6 +22,7 @@ public class StudyResponse {
                 .studyId(study.getStudyId())
                 .title(study.getTitle())
                 .content(study.getContent())
+                .aiSummary(study.getAiSummary())
                 .createdAt(study.getCreatedAt())
                 .build();
     }

@@ -3,7 +3,6 @@ package kr.it.louter.domain.study.service;
 import kr.it.louter.domain.study.dto.request.CreateStudyRequest;
 import kr.it.louter.domain.study.dto.request.UpdateStudyRequest;
 import kr.it.louter.domain.study.dto.response.StudyResponse;
-import kr.it.louter.domain.study.entity.Study;
 
 import java.util.List;
 
