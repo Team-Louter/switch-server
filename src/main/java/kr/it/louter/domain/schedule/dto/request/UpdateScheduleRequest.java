@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Getter
 @Setter
@@ -24,4 +25,6 @@ public class UpdateScheduleRequest {
 
     @NotBlank
     private Color color;
+
+    private List<Long> userIds;
 }
