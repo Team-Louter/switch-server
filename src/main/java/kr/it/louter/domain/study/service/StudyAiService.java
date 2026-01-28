@@ -1,4 +1,7 @@
 package kr.it.louter.domain.study.service;
 
-public class StudyAiService {
+import kr.it.louter.domain.study.dto.response.StudyResponse;
+
+public interface StudyAiService {
+    StudyResponse createAiSummary(Long StudyId);
 }
