@@ -31,7 +31,7 @@ public class ScheduleController {
         return scheduleService.getSchedule(scheduleId);
     }
 
-    @PutMapping("{schedulesId}")
+    @PutMapping("/{scheduleId}")
     public ScheduleResponse updateSchedule(
             @PathVariable Long scheduleId,
             @RequestBody UpdateScheduleRequest request) {

@@ -87,7 +87,19 @@ public class ScheduleServiceImpl implements ScheduleService {
         schedule.setEndDate(request.getEndDate());
         schedule.setColor(request.getColor());
 
-        scheduleRepository.save(schedule);
+        schedule.getScheduleUsers().clear();
+        List<User> users = userRepository.findAllById(request.getUserIds());
+        if(users.size() != request.getUserIds().size()) {
+            throw new UserNotFoundException("지정한 담당자 중 존재하지 않는 유저가 있습니다.");
+        }
+        List<ScheduleUser> newScheduleUsers = users.stream()
+                .map(user -> ScheduleUser.builder()
+                        .schedule(schedule)
+                        .user(user)
+                        .build()
+                )
+                .toList();
+        schedule.getScheduleUsers().addAll(newScheduleUsers);
         return ScheduleResponse.from(schedule);
     }
 
