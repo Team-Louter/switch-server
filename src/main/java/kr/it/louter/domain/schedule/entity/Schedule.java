@@ -32,9 +32,12 @@ public class Schedule {
     @Column(name = "end_date", nullable = false)
     private LocalDateTime endDate;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "color", nullable = false)
-    private Color color;
+    @Builder.Default
+    private Color color = Color.YELLOW;
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<ScheduleUser> scheduleUsers = new ArrayList<>();
 }

@@ -1,22 +1,30 @@
 package kr.it.louter.domain.schedule.service.impl;
 
+import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.auth.exception.UserNotFoundException;
+import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.schedule.dto.request.CreateScheduleRequest;
 import kr.it.louter.domain.schedule.dto.request.UpdateScheduleRequest;
 import kr.it.louter.domain.schedule.dto.response.ScheduleResponse;
 import kr.it.louter.domain.schedule.entity.Schedule;
+import kr.it.louter.domain.schedule.entity.ScheduleUser;
 import kr.it.louter.domain.schedule.exception.ScheduleNotFoundException;
 import kr.it.louter.domain.schedule.repository.ScheduleRepository;
+import kr.it.louter.domain.schedule.repository.ScheduleUserRepository;
 import kr.it.louter.domain.schedule.service.ScheduleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class ScheduleServiceImpl implements ScheduleService {
     private final ScheduleRepository scheduleRepository;
+    private final UserRepository userRepository;
+    private final ScheduleUserRepository scheduleUserRepository;
 
     @Override
     @Transactional
@@ -27,9 +35,26 @@ public class ScheduleServiceImpl implements ScheduleService {
                 .startDate(request.getStartDate())
                 .endDate(request.getEndDate())
                 .color(request.getColor())
+                .scheduleUsers(new ArrayList<>())
                 .build();
 
         scheduleRepository.save(schedule);
+
+        List<User> users = userRepository.findAllById(request.getUserIds());
+        if(users.size() != request.getUserIds().size()) {
+            throw new UserNotFoundException("지정한 담당자 중 존재하지 않는 유저가 있습니다.");
+        }
+        List<ScheduleUser> scheduleUsers = users.stream()
+                .map(user -> {
+                    ScheduleUser scheduleUser = ScheduleUser.builder()
+                            .schedule(schedule)
+                            .user(user)
+                            .build();
+                    schedule.getScheduleUsers().add(scheduleUser);
+                    return scheduleUser;
+                })
+                .toList();
+        scheduleUserRepository.saveAll(scheduleUsers);
         return ScheduleResponse.from(schedule);
     }
 
