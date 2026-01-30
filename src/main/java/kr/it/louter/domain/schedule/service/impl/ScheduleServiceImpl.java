@@ -2,12 +2,14 @@ package kr.it.louter.domain.schedule.service.impl;
 
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.exception.UserNotFoundException;
+import kr.it.louter.domain.auth.exception.ValidationException;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.schedule.dto.request.CreateScheduleRequest;
 import kr.it.louter.domain.schedule.dto.request.ScheduleEmailRequest;
 import kr.it.louter.domain.schedule.dto.request.UpdateScheduleRequest;
 import kr.it.louter.domain.schedule.dto.response.ScheduleResponse;
 import kr.it.louter.domain.schedule.entity.Schedule;
+import kr.it.louter.domain.schedule.entity.ScheduleTarget;
 import kr.it.louter.domain.schedule.entity.ScheduleUser;
 import kr.it.louter.domain.schedule.exception.ScheduleNotFoundException;
 import kr.it.louter.domain.schedule.repository.ScheduleRepository;
@@ -51,24 +53,7 @@ public class ScheduleServiceImpl implements ScheduleService {
 
         scheduleRepository.save(schedule);
 
-        Set<User> targetUsers = new HashSet<>();
-
-        // 기수별 선택
-        if (request.getGenerations() != null && !request.getGenerations().isEmpty()) {
-            targetUsers.addAll(
-                    userRepository.findAllByGenerationIn(request.getGenerations())
-            );
-        }
-
-        // 개별 선택
-        if (request.getUserIds() != null && !request.getUserIds().isEmpty()) {
-            List<User> users = userRepository.findAllById(request.getUserIds());
-            if (users.size() != request.getUserIds().size()) {
-                throw new UserNotFoundException("지정한 담당자 중 존재하지 않는 유저가 있습니다.");
-            }
-            targetUsers.addAll(users);
-        }
-
+        Set<User> targetUsers = setTargetUsers(request.getScheduleTarget(), request.getGenerations(), request.getUserIds());
         List<ScheduleUser> scheduleUsers = targetUsers.stream()
                         .map(user -> ScheduleUser.builder()
                                         .schedule(schedule)
@@ -110,23 +95,7 @@ public class ScheduleServiceImpl implements ScheduleService {
         schedule.setColor(request.getColor());
 
         schedule.getScheduleUsers().clear();
-        Set<User> targetUsers = new HashSet<>();
-        // 기수별 선택
-        if (request.getGenerations() != null && !request.getGenerations().isEmpty()) {
-            targetUsers.addAll(
-                    userRepository.findAllByGenerationIn(request.getGenerations())
-            );
-        }
-
-        // 개별 선택
-        if (request.getUserIds() != null && !request.getUserIds().isEmpty()) {
-            List<User> users = userRepository.findAllById(request.getUserIds());
-            if (users.size() != request.getUserIds().size()) {
-                throw new UserNotFoundException("지정한 담당자 중 존재하지 않는 유저가 있습니다.");
-            }
-            targetUsers.addAll(users);
-        }
-
+        Set<User> targetUsers = setTargetUsers(request.getScheduleTarget(), request.getGenerations(), request.getUserIds());
         List<ScheduleUser> newScheduleUsers = targetUsers.stream()
                 .map(user -> ScheduleUser.builder()
                         .schedule(schedule)
@@ -145,6 +114,48 @@ public class ScheduleServiceImpl implements ScheduleService {
                 .orElseThrow(() -> new ScheduleNotFoundException("해당 스케쥴이 존재하지 않습니다."));
         scheduleRepository.deleteById(scheduleId);
     }
+
+    private Set<User> setTargetUsers(ScheduleTarget scheduleTarget,
+                                     List<Integer> generations,
+                                     List<Long> userIds) {
+        Set<User> targetUsers = new HashSet<>();
+        switch (scheduleTarget) {
+            case ALL -> {
+                targetUsers.addAll(userRepository.findAll());
+            }
+            case GENERATION -> {
+                if (generations == null || generations.isEmpty()) {
+                    throw new ValidationException("기수를 선택해주세요");
+                }
+
+                // 기수
+                targetUsers.addAll(
+                        userRepository.findAllByGenerationIn(generations)
+                );
+
+                // 추가 개별 유저
+                if (userIds != null && !userIds.isEmpty()) {
+                    List<User> users = userRepository.findAllById(userIds);
+                    if (users.size() != userIds.size()) {
+                        throw new UserNotFoundException("지정한 담당자 중 존재하지 않는 유저가 있습니다.");
+                    }
+                    targetUsers.addAll(users);
+                }
+            }
+            case PERSONAL -> {
+                if (userIds == null || userIds.isEmpty()) {
+                    throw new ValidationException("담당자를 지정해주세요");
+                }
+                List<User> users = userRepository.findAllById(userIds);
+                if (users.size() != userIds.size()) {
+                    throw new UserNotFoundException("지정한 담당자 중 존재하지 않는 유저가 있습니다.");
+                }
+                targetUsers.addAll(users);
+            }
+        }
+        return targetUsers;
+    }
+
 
     @Override
     public void sendScheduleReminder(ScheduleEmailRequest request) {

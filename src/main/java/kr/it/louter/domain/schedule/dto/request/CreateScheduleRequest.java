@@ -1,7 +1,9 @@
 package kr.it.louter.domain.schedule.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import kr.it.louter.domain.schedule.entity.Color;
+import kr.it.louter.domain.schedule.entity.ScheduleTarget;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -24,6 +26,9 @@ public class CreateScheduleRequest {
 
     @NotBlank
     private Color color;
+
+    @NotNull
+    private ScheduleTarget scheduleTarget;
 
     private List<Integer> generations;
     private List<Long> userIds;
