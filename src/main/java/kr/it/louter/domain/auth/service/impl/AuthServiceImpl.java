@@ -8,6 +8,7 @@ import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.exception.InvalidClubCodeException;
 import kr.it.louter.domain.auth.exception.SocialAccountLoginException;
 import kr.it.louter.domain.auth.exception.UserNotFoundException;
+import kr.it.louter.domain.auth.exception.ValidationException;
 import kr.it.louter.domain.auth.jwt.JwtTokenProvider;
 import kr.it.louter.domain.auth.jwt.JwtUtil;
 import kr.it.louter.domain.auth.repository.UserRepository;
@@ -58,6 +59,7 @@ public class AuthServiceImpl implements AuthService {
 
         User user = User.builder()
                 .hakbun(hakbun)
+                .generation(determineGenerationByHakbun(hakbun))
                 .userName(userName)
                 .userPassword(passwordEncoder.encode(userPassword))
                 .userEmail(userEmail)
@@ -110,6 +112,7 @@ public class AuthServiceImpl implements AuthService {
         }
 
         user.setUserName(request.getUserName());
+        user.setGeneration(determineGenerationByHakbun(request.getHakbun()));
         user.setHakbun(request.getHakbun());
         user.setRegistered(true);
         userRepository.save(user);
@@ -124,5 +127,17 @@ public class AuthServiceImpl implements AuthService {
         }
         return userRepository.findById(userId)
                 .orElseThrow(() -> new AuthenticationException("유효하지 않은 인증 정보입니다."));
+    }
+
+    @Override
+    public int determineGenerationByHakbun(Integer hakbun) {
+        int grade = hakbun / 1000;
+
+        return switch (grade) {
+            case 3 -> 1;
+            case 2 -> 2;
+            case 1 -> 3;
+            default -> throw new ValidationException("잘못된 학번입니다.");
+        };
     }
 }

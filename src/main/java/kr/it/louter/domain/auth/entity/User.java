@@ -48,6 +48,9 @@ public class User {
     @Column(name = "hakbun", nullable = true)
     private Integer hakbun;
 
+    @Column(name = "generation", nullable = false)
+    private Integer generation;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false)
     @Builder.Default

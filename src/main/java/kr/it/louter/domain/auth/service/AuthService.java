@@ -15,4 +15,6 @@ public interface AuthService {
     void extraSignup(Long userId, GoogleExtraRequest request);
 
     User getCurrentUser();
+
+    int determineGenerationByHakbun(Integer hakbun);
 }
