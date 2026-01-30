@@ -75,6 +75,7 @@ public class ScheduleServiceImpl implements ScheduleService {
                                         .user(user)
                                 .build())
                                 .toList();
+        schedule.getScheduleUsers().addAll(scheduleUsers);
         scheduleUserRepository.saveAll(scheduleUsers);
         return ScheduleResponse.from(schedule);
     }
@@ -109,11 +110,24 @@ public class ScheduleServiceImpl implements ScheduleService {
         schedule.setColor(request.getColor());
 
         schedule.getScheduleUsers().clear();
-        List<User> users = userRepository.findAllById(request.getUserIds());
-        if (users.size() != request.getUserIds().size()) {
-            throw new UserNotFoundException("지정한 담당자 중 존재하지 않는 유저가 있습니다.");
+        Set<User> targetUsers = new HashSet<>();
+        // 기수별 선택
+        if (request.getGenerations() != null && !request.getGenerations().isEmpty()) {
+            targetUsers.addAll(
+                    userRepository.findAllByGenerationIn(request.getGenerations())
+            );
         }
-        List<ScheduleUser> newScheduleUsers = users.stream()
+
+        // 개별 선택
+        if (request.getUserIds() != null && !request.getUserIds().isEmpty()) {
+            List<User> users = userRepository.findAllById(request.getUserIds());
+            if (users.size() != request.getUserIds().size()) {
+                throw new UserNotFoundException("지정한 담당자 중 존재하지 않는 유저가 있습니다.");
+            }
+            targetUsers.addAll(users);
+        }
+
+        List<ScheduleUser> newScheduleUsers = targetUsers.stream()
                 .map(user -> ScheduleUser.builder()
                         .schedule(schedule)
                         .user(user)
