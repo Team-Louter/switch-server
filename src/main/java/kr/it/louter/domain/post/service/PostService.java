@@ -38,6 +38,9 @@ public interface PostService {
     // 인기글 조회
     List<PostResponse> getPopularPosts();
 
+    // 특정 유저가 작성한 게시글 개수 조회
+    long countMyPosts(Long userId);
+
     // 게시글 수정
     PostResponse updatePost(Long postId, PostRequest request);
 

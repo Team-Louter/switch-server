@@ -44,4 +44,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
         order by count(h) desc, p.createdAt desc
     """)
     List<Post> getPopularPosts(@Param("since") LocalDateTime since, Pageable pageable);
+
+    // 특정 유저가 작성한 게시글 개수 조회
+    long countByUser_UserId(Long userId);
 }

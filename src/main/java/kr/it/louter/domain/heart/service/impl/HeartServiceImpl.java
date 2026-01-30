@@ -65,4 +65,11 @@ public class HeartServiceImpl implements HeartService {
         User currentUser = authService.getCurrentUser();
         return heartRepository.countByPost_User_UserId(currentUser.getUserId());
     }
+
+    // 특정 유저가 누른 좋아요 개수 조회
+    @Override
+    @Transactional(readOnly = true)
+    public long countMyHearts(Long userId) {
+        return postRepository.countByUser_UserId(userId);
+    }
 }
