@@ -23,7 +23,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 @Slf4j
@@ -49,20 +51,30 @@ public class ScheduleServiceImpl implements ScheduleService {
 
         scheduleRepository.save(schedule);
 
-        List<User> users = userRepository.findAllById(request.getUserIds());
-        if (users.size() != request.getUserIds().size()) {
-            throw new UserNotFoundException("지정한 담당자 중 존재하지 않는 유저가 있습니다.");
+        Set<User> targetUsers = new HashSet<>();
+
+        // 기수별 선택
+        if (request.getGenerations() != null && !request.getGenerations().isEmpty()) {
+            targetUsers.addAll(
+                    userRepository.findAllByGenerationIn(request.getGenerations())
+            );
         }
-        List<ScheduleUser> scheduleUsers = users.stream()
-                .map(user -> {
-                    ScheduleUser scheduleUser = ScheduleUser.builder()
-                            .schedule(schedule)
-                            .user(user)
-                            .build();
-                    schedule.getScheduleUsers().add(scheduleUser);
-                    return scheduleUser;
-                })
-                .toList();
+
+        // 개별 선택
+        if (request.getUserIds() != null && !request.getUserIds().isEmpty()) {
+            List<User> users = userRepository.findAllById(request.getUserIds());
+            if (users.size() != request.getUserIds().size()) {
+                throw new UserNotFoundException("지정한 담당자 중 존재하지 않는 유저가 있습니다.");
+            }
+            targetUsers.addAll(users);
+        }
+
+        List<ScheduleUser> scheduleUsers = targetUsers.stream()
+                        .map(user -> ScheduleUser.builder()
+                                        .schedule(schedule)
+                                        .user(user)
+                                .build())
+                                .toList();
         scheduleUserRepository.saveAll(scheduleUsers);
         return ScheduleResponse.from(schedule);
     }

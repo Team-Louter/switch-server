@@ -26,5 +26,6 @@ public class UpdateScheduleRequest {
     @NotBlank
     private Color color;
 
+    private List<Integer> generations;
     private List<Long> userIds;
 }
