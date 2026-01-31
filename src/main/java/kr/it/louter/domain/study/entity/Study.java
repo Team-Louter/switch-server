@@ -2,6 +2,7 @@ package kr.it.louter.domain.study.entity;
 
 import jakarta.persistence.*;
 import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.study.dto.response.StudyResponse;
 import lombok.*;
 import org.aspectj.weaver.tools.cache.AsynchronousFileCacheBacking;
 import org.hibernate.annotations.CreationTimestamp;
@@ -32,8 +33,8 @@ public class Study {
     @Column(name = "content", length = 1000, nullable = false)
     private String content;
 
-    @Column(name = "ai_summary", length = 400)
-    private String aiSummary;
+    @Column(name = "summary", length = 400)
+    private String summary;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
@@ -42,4 +43,8 @@ public class Study {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    public StudyResponse updateSummary(String summary) {
+        this.summary = summary;
+    }
 }

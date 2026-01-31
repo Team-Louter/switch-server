@@ -67,7 +67,7 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-starter-thymeleaf"
 
     // AI
-    implementation 'com.openai:openai:1.+'
+    implementation 'com.openai:openai-java:0.24.1'
 
     // Test
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'

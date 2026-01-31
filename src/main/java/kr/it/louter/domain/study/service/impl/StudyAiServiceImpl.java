@@ -19,10 +19,13 @@ public class StudyAiServiceImpl implements StudyAiService {
     @Override
     @Transactional
     public StudyResponse createAiSummary(Long studyId) {
+
         Study study = studyRepository.findById(studyId)
                 .orElseThrow(() -> new StudyNotFoundException("해당 학습일지가 존재하지 않습니다"));
 
-        String summary = AiSummaryService.summarize(study.getContent());
+        String summary = aiSummaryService.summarize(study.getContent());
+
+        study.updateSummary(summary);
 
         return StudyResponse.from(study);
     }
