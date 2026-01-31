@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 @Entity
 @Getter
 @Setter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
 @Table(name = "studies")
@@ -33,7 +33,7 @@ public class Study {
     @Column(name = "content", length = 1000, nullable = false)
     private String content;
 
-    @Column(name = "summary", length = 400)
+    @Column(name = "summary", length = 500)
     private String summary;
 
     @CreationTimestamp
@@ -44,7 +44,7 @@ public class Study {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    public StudyResponse updateSummary(String summary) {
+    public void updateSummary(String summary) {
         this.summary = summary;
     }
 }

@@ -4,11 +4,13 @@ import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.study.dto.request.CreateStudyRequest;
 import kr.it.louter.domain.study.dto.request.UpdateStudyRequest;
+import kr.it.louter.domain.study.dto.response.AiSummaryResponse;
 import kr.it.louter.domain.study.dto.response.StudyResponse;
 import kr.it.louter.domain.study.entity.Study;
 import kr.it.louter.domain.study.exception.ForbiddenAccessException;
 import kr.it.louter.domain.study.exception.StudyNotFoundException;
 import kr.it.louter.domain.study.repository.StudyRepository;
+import kr.it.louter.domain.study.service.AiSummaryService;
 import kr.it.louter.domain.study.service.StudyService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,15 +24,20 @@ import java.util.List;
 public class StudyServiceImpl implements StudyService {
     private final StudyRepository studyRepository;
     private final AuthService authService;
+    private final AiSummaryService aiSummaryService;
 
     @Override
     @Transactional
     public StudyResponse createStudy(CreateStudyRequest request) {
         User currentUser = authService.getCurrentUser();
+
+        AiSummaryResponse aiResponse = aiSummaryService.summarizeStudyLog(request.getContent());
+
         Study study = Study.builder()
                 .user(currentUser)
                 .title(request.getTitle())
                 .content(request.getContent())
+                .summary(aiResponse.getSummary())
                 .build();
 
         studyRepository.save(study);
@@ -56,6 +63,12 @@ public class StudyServiceImpl implements StudyService {
         if (!study.getUser().equals(currentUser)) {
             throw new ForbiddenAccessException("권한이 없습니다.");
         }
+        boolean isAuthor = study.getUser().equals(currentUser);
+        boolean isPrivileged = currentUser.getRole().name().equals("MENTOR") || currentUser.getRole().name().equals("LEADER");
+
+        if (!isAuthor && !isPrivileged) {
+            throw new ForbiddenAccessException("권한이 없습니다.");
+        }
         return StudyResponse.from(study);
     }
 
@@ -70,18 +83,26 @@ public class StudyServiceImpl implements StudyService {
             throw new ForbiddenAccessException("권한이 없습니다.");
         }
 
+        AiSummaryResponse aiResponse = aiSummaryService.summarizeStudyLog(request.getContent());
+
         study.setTitle(request.getTitle());
         study.setContent(request.getContent());
+        study.updateSummary(aiResponse.getSummary());
 
-        studyRepository.save(study);
         return StudyResponse.from(study);
     }
 
     @Override
     @Transactional
     public void deleteStudy(Long studyId) {
+        User currentUser = authService.getCurrentUser();
         Study study = studyRepository.findById(studyId)
                 .orElseThrow(() -> new StudyNotFoundException("해당 학습일지가 존재하지 않습니다."));
+
+        if (!study.getUser().equals(currentUser)) {
+            throw new ForbiddenAccessException("권한이 없습니다.");
+        }
+
         studyRepository.deleteById(studyId);
     }
 

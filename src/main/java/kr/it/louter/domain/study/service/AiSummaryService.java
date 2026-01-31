@@ -1,7 +1,9 @@
 package kr.it.louter.domain.study.service;
 
 
+import kr.it.louter.domain.study.dto.response.AiSummaryResponse;
+
 public interface AiSummaryService {
-    String summarize(String content);
+    AiSummaryResponse summarize(String content);
 
 }

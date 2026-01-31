@@ -1,38 +1,41 @@
 package kr.it.louter.domain.study.service.impl;
 
 import com.openai.client.OpenAIClient;
-import com.openai.models.ChatCompletion;
+import com.openai.models.ChatCompletionCreateParams;
+import com.openai.models.ChatCompletionMessageParam;
+import kr.it.louter.domain.study.dto.response.AiSummaryResponse;
 import kr.it.louter.domain.study.service.AiSummaryService;
 import lombok.RequiredArgsConstructor;
-import org.apache.coyote.Response;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 
 @Service
 @RequiredArgsConstructor
 public class AiSummaryServiceImpl implements AiSummaryService {
 
-    private final OpenAIClient openAIClient;
+    private final OpenAIClient client;
+
+    @Value("${openai.model}")
+    private String model;
 
     @Override
-    public String summarize(String content) {
+    public AiSummaryResponse summarizeStudyLog(String content) {
+        ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
+                .model(model)
+                .messages(List.of(
+                        ChatCompletionMessageParam.system("너는 학습일지 요약 전문가야. 내용을 분석해서 핵심만 300자 이하로 요약해줘."),
+                        ChatCompletionMessageParam.user(content)
+                ))
+                .build();
 
-        String prompt = """
-        다음 글을 한국어로 3줄 이내로 요약해줘.
-        핵심만 간단하게 정리해줘.
+        String summary = client.chat().completions().create(params)
+                .choices().get(0).message().content()
+                .orElse("요약본을 생성할 수 없습니다.");
 
-        글:
-        %s
-        """.formatted(content);
-
-        Response response = openAIClient.responses().create(
-                ResponseCreateParams.builder()
-                        .model("gpt-4o-mini")
-                        .input(prompt)
-                        .build()
-        );
-
-        return response.outputText();
+        return new AiSummaryResponse(summary);
     }
 }
 
