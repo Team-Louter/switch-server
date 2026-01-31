@@ -24,4 +24,7 @@ public interface HeartRepository extends JpaRepository<Heart, Long> {
 
     // 특정 유저가 받은 좋아요 총합
     long countByPost_User_UserId(Long userId);
+
+    // 특정 유저가 누른 하트 개수 조회
+    long countByUser_UserId(Long userId);
 }

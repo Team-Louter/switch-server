@@ -28,6 +28,9 @@ public interface CommentService {
     // 특정 유저가 작성한 댓글 조회
     Page<MyCommentResponse> getMyComments(Long userId, Pageable pageable);
 
+    // 특정 유저가 작성한 게시글 개수 조회
+    long countMyComments(Long userId);
+
     // 댓글 수정
     CommentResponse updateComment(Long postId, Long commentId, CommentRequest request);
 

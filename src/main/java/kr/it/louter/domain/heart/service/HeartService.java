@@ -13,4 +13,7 @@ public interface HeartService {
 
     // 특정 유저가 작성한 모든 게시물이 받은 좋아요 수 조회
     long getMyReceivedLikeCount();
+
+    // 특정 유저가 누른 좋아요 개수 조회
+    long countMyHearts(Long userId);
 }
