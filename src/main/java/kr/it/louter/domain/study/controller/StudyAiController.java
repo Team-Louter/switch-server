@@ -1,7 +1,6 @@
 package kr.it.louter.domain.study.controller;
 
 import kr.it.louter.domain.study.dto.response.StudyResponse;
-import kr.it.louter.domain.study.service.StudyAiService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
