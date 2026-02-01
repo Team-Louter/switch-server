@@ -80,6 +80,7 @@ public class User {
             joinColumns = @JoinColumn(name = "user_id")
     )
     @Enumerated(EnumType.STRING)
+    @Builder.Default
     @Column(name = "major")
     private List<Major> majors = new ArrayList<>();
 

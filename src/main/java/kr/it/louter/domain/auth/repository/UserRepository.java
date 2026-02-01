@@ -3,6 +3,7 @@ package kr.it.louter.domain.auth.repository;
 import kr.it.louter.domain.auth.entity.Provider;
 import kr.it.louter.domain.auth.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -20,4 +21,13 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     // 기수로 조회
     List<User> findAllByGenerationIn(List<Integer> generations);
+
+    // 전공 함께 조회
+    @Query("""
+    select u from User u
+    left join fetch u.majors
+    where u.userId = :userId
+    """)
+    Optional<User> findByIdWithMajors(Long userId);
+
 }

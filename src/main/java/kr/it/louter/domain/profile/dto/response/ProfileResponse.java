@@ -1,8 +1,11 @@
 package kr.it.louter.domain.profile.dto.response;
 
+import kr.it.louter.domain.auth.entity.Major;
 import kr.it.louter.domain.auth.entity.User;
 import lombok.Builder;
 import lombok.Getter;
+
+import java.util.List;
 
 @Getter
 @Builder
@@ -14,6 +17,7 @@ public class ProfileResponse {
     private Integer classRoom;
     private Integer number;
     private String profileImageUrl;
+    private List<Major> majors;
 
     private Long postCount;
     private Long commentCount;
@@ -29,6 +33,7 @@ public class ProfileResponse {
                 .classRoom(user.getClassRoom())
                 .number(user.getNumber())
                 .profileImageUrl(user.getProfileImageUrl())
+                .majors(user.getMajors())
                 .postCount(postCount)
                 .commentCount(commentCount)
                 .likedPostCount(likePostCount)

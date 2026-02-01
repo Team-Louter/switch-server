@@ -58,6 +58,7 @@ public class ProfileServiceImpl implements ProfileService {
                 .classRoom(currentUser.getClassRoom())
                 .number(currentUser.getNumber())
                 .profileImageUrl(currentUser.getProfileImageUrl())
+                .majors(currentUser.getMajors())
                 .postCount(postService.countMyPosts(userId))
                 .commentCount(commentService.countMyComments(userId))
                 .likedPostCount(heartService.countMyHearts(userId))
@@ -79,6 +80,17 @@ public class ProfileServiceImpl implements ProfileService {
         if (request.getHakbun() != null) {
             currentUser.setHakbun(request.getHakbun());
         }
+        if (request.getMajors() != null) {
+            currentUser.getMajors().clear();
+            currentUser.getMajors().addAll(request.getMajors());
+        }
+        if (request.getGithubUrl() != null) {
+            currentUser.setGithubUrl(request.getGithubUrl());
+        }
+        if (request.getLinkedinUrl() != null) {
+            currentUser.setLinkedinUrl(request.getLinkedinUrl());
+        }
+
         return ProfileResponse.from(currentUser,
                 postService.countMyPosts(currentUser.getUserId()),
                 commentService.countMyComments(currentUser.getUserId()),
