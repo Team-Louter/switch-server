@@ -1,17 +1,20 @@
 package kr.it.louter.domain.study.config;
 
 import com.openai.client.OpenAIClient;
-import lombok.Builder;
+import com.openai.client.okhttp.OpenAIOkHttpClient;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class OpenAiConfig {
+    @Value("${openai.api-key}")
+    private String apiKey;
 
     @Bean
     public OpenAIClient openAIClient() {
-        return OpenAIClient.builder()
-                .apiKey(System.getenv("OPENAI_API_KEY"))
+        return OpenAIOkHttpClient.builder()
+                .apiKey(apiKey)
                 .build();
     }
 }
