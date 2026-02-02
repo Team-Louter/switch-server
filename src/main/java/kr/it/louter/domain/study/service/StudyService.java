@@ -7,13 +7,13 @@ import kr.it.louter.domain.study.dto.response.StudyResponse;
 import java.util.List;
 
 public interface StudyService {
-    void createStudy(CreateStudyRequest request);
+    StudyResponse createStudy(CreateStudyRequest request);
 
     List<StudyResponse> getStudies();
 
     StudyResponse getStudy(Long studyId);
 
-    void updateStudy(Long studyId, UpdateStudyRequest request);
+    StudyResponse updateStudy(Long studyId, UpdateStudyRequest request);
 
     void deleteStudy(Long studyId);
 

@@ -3,7 +3,6 @@ package kr.it.louter.domain.study.entity;
 import jakarta.persistence.*;
 import kr.it.louter.domain.auth.entity.User;
 import lombok.*;
-import org.aspectj.weaver.tools.cache.AsynchronousFileCacheBacking;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -12,7 +11,7 @@ import java.time.LocalDateTime;
 @Entity
 @Getter
 @Setter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
 @Table(name = "studies")
@@ -32,6 +31,9 @@ public class Study {
     @Column(name = "content", length = 1000, nullable = false)
     private String content;
 
+    @Column(name = "summary", length = 500)
+    private String summary;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
@@ -39,4 +41,8 @@ public class Study {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    public void updateSummary(String summary) {
+        this.summary = summary;
+    }
 }

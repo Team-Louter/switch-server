@@ -7,6 +7,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class UpdateStudyRequest {
+
     @NotBlank
     private String title;
 
