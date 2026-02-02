@@ -17,6 +17,7 @@ import java.util.List;
 public class MentoringMember {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "member_id")
     private Long memberId;
 
     @ManyToMany

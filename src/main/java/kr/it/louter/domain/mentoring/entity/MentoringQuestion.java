@@ -20,6 +20,7 @@ import java.util.List;
 public class MentoringQuestion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "question_id")
     private Long questionId;
 
     @ManyToOne

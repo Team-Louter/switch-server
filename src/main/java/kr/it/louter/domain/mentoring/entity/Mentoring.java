@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 public class Mentoring {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "mentoring_id")
     private Long mentoringId;
 
     @CreationTimestamp
