@@ -74,6 +74,22 @@ public class User {
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ScheduleUser> scheduleUsers = new ArrayList<>();
 
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(
+            name = "user_majors",
+            joinColumns = @JoinColumn(name = "user_id")
+    )
+    @Enumerated(EnumType.STRING)
+    @Builder.Default
+    @Column(name = "major")
+    private List<Major> majors = new ArrayList<>();
+
+    @Column(name = "github_url")
+    private String githubUrl;
+
+    @Column(name = "linkedin_url")
+    private String linkedinUrl;
+
 
     // 유도 속성. 학번으로 학년, 반, 번호 추출
     @Transient

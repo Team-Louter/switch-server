@@ -1,4 +1,4 @@
-package kr.it.louter.domain.member.repository;
+package kr.it.louter.domain.admin.repository;
 
 import kr.it.louter.domain.auth.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
