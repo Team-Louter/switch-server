@@ -18,6 +18,8 @@ public class ProfileResponse {
     private Integer number;
     private String profileImageUrl;
     private List<Major> majors;
+    private String githubUrl;
+    private String linkedinUrl;
 
     private Long postCount;
     private Long commentCount;
@@ -34,6 +36,8 @@ public class ProfileResponse {
                 .number(user.getNumber())
                 .profileImageUrl(user.getProfileImageUrl())
                 .majors(user.getMajors())
+                .githubUrl(user.getGithubUrl())
+                .linkedinUrl(user.getLinkedinUrl())
                 .postCount(postCount)
                 .commentCount(commentCount)
                 .likedPostCount(likePostCount)

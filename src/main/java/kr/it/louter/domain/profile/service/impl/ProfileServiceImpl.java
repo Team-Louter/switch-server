@@ -60,6 +60,8 @@ public class ProfileServiceImpl implements ProfileService {
                 .number(currentUser.getNumber())
                 .profileImageUrl(currentUser.getProfileImageUrl())
                 .majors(currentUser.getMajors())
+                .githubUrl(currentUser.getGithubUrl())
+                .linkedinUrl(currentUser.getLinkedinUrl())
                 .postCount(postService.countMyPosts(userId))
                 .commentCount(commentService.countMyComments(userId))
                 .likedPostCount(heartService.countMyHearts(userId))
