@@ -8,8 +8,6 @@ import lombok.Setter;
 @Getter
 @Setter
 public class UpdateStudyRequest {
-    @NotNull
-    private Long studyId;
 
     @NotBlank
     private String title;
