@@ -20,11 +20,11 @@ public class MentoringMember {
     @Column(name = "member_id")
     private Long memberId;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinColumn(name = "mentoring_id")
     private List<Mentoring> mentoring;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "mentee_id")
     private User user;
 
