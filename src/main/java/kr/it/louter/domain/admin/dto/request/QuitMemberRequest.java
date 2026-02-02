@@ -1,4 +1,4 @@
-package kr.it.louter.domain.member.dto.request;
+package kr.it.louter.domain.admin.dto.request;
 
 import lombok.Getter;
 import lombok.Setter;

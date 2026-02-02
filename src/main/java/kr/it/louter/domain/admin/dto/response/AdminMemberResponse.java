@@ -1,4 +1,4 @@
-package kr.it.louter.domain.member.dto.response;
+package kr.it.louter.domain.admin.dto.response;
 
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
@@ -7,7 +7,7 @@ import lombok.Getter;
 
 @Getter
 @Builder
-public class MemberResponse {
+public class AdminMemberResponse {
     private Long userId;
     private String userName;
     private Integer grade;
@@ -16,8 +16,8 @@ public class MemberResponse {
     private Role role;
     private String userEmail;
 
-    public static MemberResponse from(User user) {
-        return MemberResponse.builder()
+    public static AdminMemberResponse from(User user) {
+        return AdminMemberResponse.builder()
                 .userId(user.getUserId())
                 .userName(user.getUserName())
                 .grade(user.getGrade())

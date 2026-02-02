@@ -1,4 +1,4 @@
-package kr.it.louter.domain.member.dto.request;
+package kr.it.louter.domain.admin.dto.request;
 
 import jakarta.validation.constraints.NotNull;
 import kr.it.louter.domain.auth.entity.Role;
