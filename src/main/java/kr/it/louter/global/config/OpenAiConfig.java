@@ -1,4 +1,4 @@
-package kr.it.louter.domain.study.config;
+package kr.it.louter.global.config;
 
 import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;

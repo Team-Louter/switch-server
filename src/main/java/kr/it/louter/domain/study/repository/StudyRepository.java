@@ -10,5 +10,4 @@ import java.util.jar.JarFile;
 public interface StudyRepository extends JpaRepository<Study, Long> {
     List<Study> findByUser(User user);
 
-    Long studyId(Long studyId);
 }
