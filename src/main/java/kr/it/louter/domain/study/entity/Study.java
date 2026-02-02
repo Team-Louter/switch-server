@@ -2,9 +2,7 @@ package kr.it.louter.domain.study.entity;
 
 import jakarta.persistence.*;
 import kr.it.louter.domain.auth.entity.User;
-import kr.it.louter.domain.study.dto.response.StudyResponse;
 import lombok.*;
-import org.aspectj.weaver.tools.cache.AsynchronousFileCacheBacking;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 

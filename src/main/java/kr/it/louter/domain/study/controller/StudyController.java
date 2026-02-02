@@ -3,11 +3,8 @@ package kr.it.louter.domain.study.controller;
 import kr.it.louter.domain.study.dto.request.CreateStudyRequest;
 import kr.it.louter.domain.study.dto.request.UpdateStudyRequest;
 import kr.it.louter.domain.study.dto.response.StudyResponse;
-import kr.it.louter.domain.study.entity.Study;
-import kr.it.louter.domain.study.repository.StudyRepository;
 import kr.it.louter.domain.study.service.StudyService;
 import lombok.RequiredArgsConstructor;
-import net.minidev.json.JSONUtil;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

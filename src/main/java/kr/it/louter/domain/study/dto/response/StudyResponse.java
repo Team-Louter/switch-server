@@ -1,11 +1,9 @@
 package kr.it.louter.domain.study.dto.response;
 
 import kr.it.louter.domain.study.entity.Study;
-import kr.it.louter.domain.study.repository.StudyRepository;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
-import lombok.Setter;
 
 import java.time.LocalDateTime;
 
