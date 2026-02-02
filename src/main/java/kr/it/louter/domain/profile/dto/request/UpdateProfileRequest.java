@@ -14,6 +14,6 @@ public class UpdateProfileRequest {
     private Integer hakbun;
 
     private List<Major> majors;
-    private String githubUrl;
-    private String linkedinUrl;
+    private String githubId;
+    private String linkedinId;
 }
