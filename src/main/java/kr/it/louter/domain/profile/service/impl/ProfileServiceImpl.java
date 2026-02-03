@@ -12,6 +12,7 @@ import kr.it.louter.domain.post.service.PostService;
 import kr.it.louter.domain.profile.dto.request.UpdateProfileRequest;
 import kr.it.louter.domain.profile.dto.response.ProfileResponse;
 import kr.it.louter.domain.profile.service.ProfileService;
+import kr.it.louter.global.constant.SocialUrlConstants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -58,6 +59,9 @@ public class ProfileServiceImpl implements ProfileService {
                 .classRoom(currentUser.getClassRoom())
                 .number(currentUser.getNumber())
                 .profileImageUrl(currentUser.getProfileImageUrl())
+                .majors(currentUser.getMajors())
+                .githubUrl(currentUser.getGithubUrl())
+                .linkedinUrl(currentUser.getLinkedinUrl())
                 .postCount(postService.countMyPosts(userId))
                 .commentCount(commentService.countMyComments(userId))
                 .likedPostCount(heartService.countMyHearts(userId))
@@ -79,6 +83,29 @@ public class ProfileServiceImpl implements ProfileService {
         if (request.getHakbun() != null) {
             currentUser.setHakbun(request.getHakbun());
         }
+        if (request.getMajors() != null) {
+            currentUser.getMajors().clear();
+            currentUser.getMajors().addAll(request.getMajors());
+        }
+        if (request.getGithubId() != null) {
+            if (request.getGithubId().isBlank()) {
+                currentUser.setGithubUrl(null);
+            } else {
+                currentUser.setGithubUrl(
+                        SocialUrlConstants.GITHUB + request.getGithubId().trim()
+                );
+            }
+        }
+        if (request.getLinkedinId() != null) {
+            if (request.getLinkedinId().isBlank()) {
+                currentUser.setLinkedinUrl(null);
+            } else {
+                currentUser.setLinkedinUrl(
+                        SocialUrlConstants.LINKEDIN + request.getLinkedinId().trim()
+                );
+            }
+        }
+
         return ProfileResponse.from(currentUser,
                 postService.countMyPosts(currentUser.getUserId()),
                 commentService.countMyComments(currentUser.getUserId()),

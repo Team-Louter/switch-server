@@ -125,7 +125,7 @@ public class AuthServiceImpl implements AuthService {
         if (userId == null) {
             throw new AuthenticationException("로그인이 필요합니다.");
         }
-        return userRepository.findById(userId)
+        return userRepository.findByIdWithMajors(userId)
                 .orElseThrow(() -> new AuthenticationException("유효하지 않은 인증 정보입니다."));
     }
 
