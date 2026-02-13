@@ -3,6 +3,8 @@ package kr.it.louter.global.config;
 import kr.it.louter.domain.auth.jwt.JwtAuthenticationFilter;
 import kr.it.louter.domain.auth.jwt.JwtFilter;
 import kr.it.louter.domain.auth.jwt.JwtTokenProvider;
+import kr.it.louter.domain.auth.jwt.JwtUtil;
+import kr.it.louter.domain.auth.service.RedisService;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -25,6 +27,11 @@ public class JwtConfig {
     }
 
     @Bean
+    public JwtUtil jwtUtil() {
+        return new JwtUtil(secret, expiration);
+    }
+
+    @Bean
     public JwtAuthenticationFilter jwtAuthenticationFilter() {
         return new JwtAuthenticationFilter(secret, expiration);
     }
@@ -32,8 +39,9 @@ public class JwtConfig {
     @Bean
     public JwtFilter jwtFilter(
             JwtAuthenticationFilter jwtAuthenticationFilter,
-            JwtTokenProvider jwtTokenProvider
+            JwtTokenProvider jwtTokenProvider,
+            RedisService redisService
     ) {
-        return new JwtFilter(jwtAuthenticationFilter, jwtTokenProvider);
+        return new JwtFilter(jwtAuthenticationFilter, jwtTokenProvider, redisService);
     }
 }
