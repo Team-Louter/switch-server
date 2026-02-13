@@ -7,7 +7,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class UpdateMentoringQuestionRequest {
+public class UpdateQuestionRequest {
     @NotBlank
     private Status status;
 
