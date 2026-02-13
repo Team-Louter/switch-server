@@ -1,6 +1,7 @@
 package kr.it.louter.domain.mentoring.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import kr.it.louter.domain.mentoring.entity.Status;
 import lombok.Getter;
 import lombok.Setter;
@@ -8,7 +9,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class CreateQuestionRequest {
-    @NotBlank
+    @NotNull
     private Status status;
 
     @NotBlank
