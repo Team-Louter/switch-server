@@ -1,7 +1,6 @@
 package kr.it.louter.domain.mentoring.entity;
 
 import jakarta.persistence.*;
-import kr.it.louter.domain.post.entity.Post;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 

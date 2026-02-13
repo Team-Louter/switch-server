@@ -5,8 +5,6 @@ import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import lombok.*;
 
-import java.util.List;
-
 @Entity
 @Getter
 @Setter
@@ -25,6 +23,10 @@ public class MentoringMember {
     private Mentoring mentoring;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "mentee_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", nullable = false)
+    private Role role;
 }
