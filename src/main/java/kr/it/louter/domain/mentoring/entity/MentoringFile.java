@@ -3,6 +3,7 @@ package kr.it.louter.domain.mentoring.entity;
 import jakarta.persistence.*;
 import kr.it.louter.domain.post.entity.Post;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
@@ -19,7 +20,12 @@ public class MentoringFile {
     @Column(name = "file_id")
     private Long fileId;
 
-    private
+    @Enumerated(EnumType.STRING)
+    @Column(name = "target_type", nullable = false)
+    private Target targetType;
+
+    @Column(name = "target_id", nullable = false)
+    private Long targetId;
 
     @Column(name = "file_url", nullable = false, length = 2000)
     private String fileUrl;
@@ -31,12 +37,10 @@ public class MentoringFile {
     private String fileType;
 
     @Column(name = "file_size", nullable = false)
-    private Long size;
+    private Long fileSize;
 
+    @CreationTimestamp
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "post_id")
-    private Post post;
 }

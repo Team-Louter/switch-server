@@ -23,18 +23,21 @@ public class MentoringQuestion {
     @Column(name = "question_id")
     private Long questionId;
 
-    @ManyToOne
-    @JoinColumn(name = "mentoring_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "mentoring_id", nullable = false)
     private Mentoring mentoring;
 
-    @ManyToOne
-    @JoinColumn(name = "user_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     @Builder.Default
     private Status status = Status.PAUSED;
+
+    @Column(name = "title", nullable = false, length = 20)
+    private String title;
 
     @Column(name = "content", nullable = false, length = 700)
     private String content;
