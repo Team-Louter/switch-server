@@ -81,6 +81,23 @@ public class JwtTokenProvider extends JwtUtil{
         return false;
     }
 
+    public long getExpiration(String token) {
+        try {
+            Claims claims = Jwts.parserBuilder()
+                    .setSigningKey(key)
+                    .build()
+                    .parseClaimsJws(token)
+                    .getBody();
+
+            long expirationTime = claims.getExpiration().getTime();
+            long currentTime = new Date().getTime();
+
+            return Math.max(0, expirationTime - currentTime);
+        } catch (JwtException e) {
+            return 0;
+        }
+    }
+
     public Long getRefreshTokenExpiration() {
         return refreshTokenExpiration;
     }
