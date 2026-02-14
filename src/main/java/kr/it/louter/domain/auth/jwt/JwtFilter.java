@@ -5,10 +5,9 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import kr.it.louter.domain.auth.service.RedisService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -18,8 +17,9 @@ import java.util.List;
 
 @RequiredArgsConstructor
 public class JwtFilter extends OncePerRequestFilter {
-    private final JwtAuthenticationFilter jwtAuth;
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final JwtTokenProvider jwtTokenProvider;
+    private final RedisService redisService;
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
@@ -37,64 +37,55 @@ public class JwtFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        if (request.getMethod().equals("OPTIONS")) {
-            filterChain.doFilter(request, response);
-            return;
+        String token = extractToken(request);
+
+        if (token != null) {
+            if (redisService.isBlacklisted(token)) {
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write(
+                        "{\"error\": \"Token has been logged out\", \"message\": \"이미 로그아웃된 토큰입니다.\"}"
+                );
+                return;
+            }
+
+            try {
+                jwtAuthenticationFilter.validateToken(token);
+
+                Long userId = jwtAuthenticationFilter.userIdFromToken(token);
+                String role = jwtAuthenticationFilter.roleFromToken(token);
+
+                UsernamePasswordAuthenticationToken authentication =
+                        new UsernamePasswordAuthenticationToken(
+                                userId.toString(),
+                                null,
+                                List.of(new SimpleGrantedAuthority(role))
+                        );
+
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+
+            } catch (Exception e) {
+                //
+            }
         }
 
-        String authHeader = request.getHeader("Authorization");
-        String token = null;
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            token = authHeader.substring(7).trim();
+        filterChain.doFilter(request, response);
+    }
+
+    private String extractToken(HttpServletRequest request) {
+        String bearerToken = request.getHeader("Authorization");
+        if (bearerToken != null && bearerToken.startsWith("Bearer ")) {
+            return bearerToken.substring(7);
         }
 
-        if (token == null) {
-            Cookie[] cookies = request.getCookies();
-            if (cookies != null) {
-                for (Cookie cookie : cookies) {
-                    if ("token".equals(cookie.getName())) {
-                        token = cookie.getValue();
-                        break;
-                    }
+        Cookie[] cookies = request.getCookies();
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if ("access_token".equals(cookie.getName())) {
+                    return cookie.getValue();
                 }
             }
         }
-//        if (token != null) {
-//            try{
-//                jwtAuth.validateToken(token);
-//                Long userId = jwtAuth.userIdFromToken(token);
-//                String role = jwtTokenProvider.getRole(token);
-//                Authentication authentication = new UsernamePasswordAuthenticationToken(userId, null, Collections.emptyList());
-//                SecurityContextHolder.getContext().setAuthentication(authentication);
-//            } catch(Exception e){
-//                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-//                response.setContentType("application/json;charset=UTF-8");
-//                response.getWriter().write("{\"error\": \"Unauthorized\", \"message\": \"Invalid JWT token\"}");
-//                return;
-//            }
-//        }
-        if (token == null) {
-            filterChain.doFilter(request, response);
-            return;
-        }
-        try {
-            jwtAuth.validateToken(token);
-            Long userId = jwtAuth.userIdFromToken(token);
-            String role = jwtTokenProvider.getRole(token);
-
-            GrantedAuthority authority =
-                    new SimpleGrantedAuthority("ROLE_" + role);
-
-            Authentication authentication =
-                    new UsernamePasswordAuthenticationToken(
-                            userId,
-                            null,
-                            List.of(authority)
-                    );
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-        } catch (Exception e) {
-            SecurityContextHolder.clearContext();
-        }
-        filterChain.doFilter(request, response);
+        return null;
     }
 }

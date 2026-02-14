@@ -7,7 +7,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import kr.it.louter.domain.auth.data.CustomOAuth2User;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.jwt.JwtTokenProvider;
+import kr.it.louter.domain.auth.service.RedisService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
@@ -18,6 +20,7 @@ import java.io.IOException;
 @RequiredArgsConstructor
 public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
     private final JwtTokenProvider jwtTokenProvider;
+    private final RedisService redisService;
 
     @Override
     public void onAuthenticationSuccess(
@@ -27,22 +30,37 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
     ) throws IOException {
         CustomOAuth2User principal = (CustomOAuth2User) authentication.getPrincipal();
         User user = principal.getUser();
+        String accessToken = jwtTokenProvider.generateAccessToken(user.getUserId(), user.getRole().name());
+        String refreshToken = jwtTokenProvider.generateRefreshToken(user.getUserId());
 
-        String token = jwtTokenProvider.generateToken(user.getUserId(), user.getRole().name());
+        String rtKey = "RefreshToken:" + user.getUserId();
+        redisService.setRefreshToken(
+                rtKey,
+                refreshToken,
+                jwtTokenProvider.getRefreshTokenExpiration()
+        );
 
-        Cookie cookie = new Cookie("token", token);
-        cookie.setPath("/");
-        cookie.setHttpOnly(true);
-        cookie.setMaxAge(60 * 60); // 1시간
-
-        // 배포 시 true로 변경
-        cookie.setSecure(false);
-        response.addCookie(cookie);
+        ResponseCookie accessTokenCookie = ResponseCookie.from("access_token", accessToken)
+                .httpOnly(true)
+                .secure(false) // 배포 시 true 변경
+                .path("/")
+                .maxAge(60 * 60)
+                .sameSite("Lax")
+                .build();
+        ResponseCookie refreshTokenCookie = ResponseCookie.from("refresh_token", refreshToken)
+                .httpOnly(true)
+                .secure(false) // 배포 시 true 변경
+                .path("/")
+                .maxAge(7 * 24 * 60 * 60)
+                .sameSite("Lax")
+                .build();
+        response.addHeader("Set-Cookie", accessTokenCookie.toString());
+        response.addHeader("Set-Cookie", refreshTokenCookie.toString());
 
         if (!user.isRegistered()) {
-            response.sendRedirect("/extra-signup?token=" + token);
+            response.sendRedirect("/extra-signup?token=" + accessToken);
         } else {
-            response.sendRedirect("/main?token=" + token);
+            response.sendRedirect("/main?token=" + accessToken);
         }
     }
 }

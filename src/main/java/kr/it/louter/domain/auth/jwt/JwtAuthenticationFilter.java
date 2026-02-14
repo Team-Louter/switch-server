@@ -33,4 +33,13 @@ public class JwtAuthenticationFilter extends JwtUtil{
             throw new IllegalArgumentException(e.getMessage());
         }
     }
+
+    public String roleFromToken(String token) {
+        Claims claims = Jwts.parserBuilder()
+                .setSigningKey(key)
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+        return claims.get("role", String.class);
+    }
 }
