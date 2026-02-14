@@ -5,10 +5,16 @@ import kr.it.louter.domain.auth.dto.request.LoginRequest;
 import kr.it.louter.domain.auth.dto.request.SignupRequest;
 import kr.it.louter.domain.auth.entity.User;
 
+import java.util.Map;
+
 public interface AuthService {
     void signup(SignupRequest signupRequest);
 
-    String login(LoginRequest loginRequest);
+    Map<String, String> login(LoginRequest loginRequest);
+
+    void logout(String accessToken);
+
+    String refreshAccessToken(String refreshToken);
 
     User getUser(String userEmail);
 

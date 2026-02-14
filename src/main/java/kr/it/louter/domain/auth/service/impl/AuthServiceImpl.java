@@ -5,14 +5,12 @@ import kr.it.louter.domain.auth.dto.request.LoginRequest;
 import kr.it.louter.domain.auth.dto.request.SignupRequest;
 import kr.it.louter.domain.auth.entity.Provider;
 import kr.it.louter.domain.auth.entity.User;
-import kr.it.louter.domain.auth.exception.InvalidClubCodeException;
-import kr.it.louter.domain.auth.exception.SocialAccountLoginException;
-import kr.it.louter.domain.auth.exception.UserNotFoundException;
-import kr.it.louter.domain.auth.exception.ValidationException;
+import kr.it.louter.domain.auth.exception.*;
 import kr.it.louter.domain.auth.jwt.JwtTokenProvider;
 import kr.it.louter.domain.auth.jwt.JwtUtil;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
+import kr.it.louter.domain.auth.service.RedisService;
 import kr.it.louter.domain.auth.service.ValidationService;
 import kr.it.louter.global.exception.AuthenticationException;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +19,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Value;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -34,6 +34,7 @@ public class AuthServiceImpl implements AuthService {
     private final JwtTokenProvider jwtTokenProvider;
     private final ValidationService validationService;
     private final JwtUtil jwtUtil;
+    private final RedisService redisService;
 
     @Override
     @Transactional
@@ -72,7 +73,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional
-    public String login(LoginRequest loginRequest) {
+    public Map<String, String> login(LoginRequest loginRequest) {
         validationService.checkNull(loginRequest);
 
         String userEmail = loginRequest.getUserEmail();
@@ -92,7 +93,43 @@ public class AuthServiceImpl implements AuthService {
             throw new UserNotFoundException("유저 조회 실패");
         }
 
-        return jwtTokenProvider.generateToken(user.getUserId(), user.getRole().name());
+        String accessToken = jwtTokenProvider.generateAccessToken(user.getUserId(), user.getRole().name());
+        String refreshToken = jwtTokenProvider.generateRefreshToken(user.getUserId());
+
+        String rtKey = "RefreshToken:" + user.getUserId();
+        redisService.setRefreshToken(rtKey, refreshToken, jwtTokenProvider.getRefreshTokenExpiration());
+        Map<String, String> tokens = new HashMap<>();
+        tokens.put("access_token", accessToken);
+        tokens.put("refresh_token", refreshToken);
+
+        return tokens;
+    }
+
+    @Override
+    @Transactional
+    public void logout(String accessToken) {
+        Long userId = jwtTokenProvider.getUserIdFromToken(accessToken);
+        String rtKey = "RefreshToken:" + userId;
+        long remainingTime = jwtTokenProvider.getExpiration(accessToken);
+        if (remainingTime > 0) {
+            redisService.addToBlacklist(accessToken, remainingTime);
+        }
+    }
+
+    @Override
+    public String refreshAccessToken(String refreshToken) {
+        if (!jwtTokenProvider.validateToken(refreshToken)) {
+            throw new InvalidTokenException("유효하지 않은 Refresh Token입니다.");
+        }
+        Long userId = jwtTokenProvider.getUserIdFromToken(refreshToken);
+        String rtKey = "RefreshToken:" + userId;
+        String storedToken = redisService.getRefreshToken(rtKey);
+        if (storedToken == null || !storedToken.equals(refreshToken)) {
+            throw new InvalidTokenException("RefreshToken이 일치하지 않습니다.");
+        }
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("유저를 찾을 수 없습니다."));
+        return jwtTokenProvider.generateAccessToken(user.getUserId(), user.getRole().name());
     }
 
     @Override

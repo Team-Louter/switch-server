@@ -12,6 +12,8 @@ import kr.it.louter.domain.auth.exception.UserNotFoundException;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.auth.service.EmailService;
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.Response;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -37,19 +39,74 @@ public class AuthController {
     // 로그인
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest loginRequest, HttpServletResponse response) {
-        String token = authService.login(loginRequest);
+        Map<String, String> tokens = authService.login(loginRequest);
+        String accessToken = tokens.get("access_token");
+        String refreshToken = tokens.get("refresh_token");
+
         User user = authService.getUser(loginRequest.getUserEmail());
 
-        ResponseCookie cookie = ResponseCookie.from("token", token)
+        ResponseCookie accessTokenCookie = ResponseCookie.from("access_token", accessToken)
                 .httpOnly(true)
                 .secure(true)
                 .path("/")
-                .maxAge(24 * 60 * 60)
+                .maxAge(60 * 60)
                 .sameSite("None")
                 .build();
 
-        response.setHeader(org.springframework.http.HttpHeaders.SET_COOKIE, cookie.toString());
-        return ResponseEntity.ok(LoginResponse.from(user, token));
+        ResponseCookie refreshTokenCookie = ResponseCookie.from("refresh_token", refreshToken)
+                .httpOnly(true)
+                .secure(true)
+                .path("/")
+                .maxAge(7 * 24 * 60 * 60)
+                .sameSite("None")
+                .build();
+
+        response.addHeader(HttpHeaders.SET_COOKIE, accessTokenCookie.toString());
+        response.addHeader(HttpHeaders.SET_COOKIE, refreshTokenCookie.toString());
+        return ResponseEntity.ok(LoginResponse.from(user, accessToken));
+    }
+
+    // 로그아웃
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(@CookieValue(value = "access_token", required = false) String accessToken,
+                                       HttpServletResponse response) {
+        if (accessToken != null && !accessToken.isEmpty()) {
+            authService.logout(accessToken);
+        }
+        ResponseCookie deleteAccessToken = ResponseCookie.from("access_token", "")
+                .httpOnly(true)
+                .secure(true)
+                .path("/")
+                .maxAge(0)
+                .sameSite("None")
+                .build();
+
+        ResponseCookie deleteRefreshToken = ResponseCookie.from("refresh_token", "")
+                .httpOnly(true)
+                .secure(true)
+                .path("/")
+                .maxAge(0)
+                .sameSite("None")
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, deleteAccessToken.toString());
+        response.addHeader(HttpHeaders.SET_COOKIE, deleteRefreshToken.toString());
+        return ResponseEntity.ok(Map.of("message", "로그아웃 성공"));
+    }
+
+    // AccessToken 재발급
+    @PostMapping("/refresh")
+    public ResponseEntity<?> refresh(@CookieValue(value = "refresh_token") String refreshToken,
+                                     HttpServletResponse response) {
+        String newAccessToken = authService.refreshAccessToken(refreshToken);
+        ResponseCookie accessTokenCookie = ResponseCookie.from("access_token", newAccessToken)
+                .httpOnly(true)
+                .secure(true)
+                .path("/")
+                .maxAge(60 * 60)
+                .sameSite("None")
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, accessTokenCookie.toString());
+        return ResponseEntity.ok(Map.of("message", "토큰 재발급 성공", "access_token", newAccessToken));
     }
 
     // Google OAuth 추가 회원 가입
