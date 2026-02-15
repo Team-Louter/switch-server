@@ -6,6 +6,7 @@ import kr.it.louter.domain.mentoring.dto.response.MessageResponse;
 import kr.it.louter.domain.mentoring.entity.MentoringMessage;
 import kr.it.louter.domain.mentoring.exception.MentoringMessageNotFoundException;
 import kr.it.louter.domain.mentoring.repository.MentoringMessageRepository;
+import kr.it.louter.domain.mentoring.service.MentoringMessageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,7 +15,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class MentoringMessageServiceImpl {
+public class MentoringMessageServiceImpl implements MentoringMessageService {
     private final MentoringMessageRepository mentoringMessageRepository;
 
     @Override
