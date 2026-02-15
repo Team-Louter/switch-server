@@ -25,7 +25,7 @@ public class MentoringQuestionController {
         return mentoringQuestionService.getQuestions();
     }
 
-    @GetMapping("/{qustionId}")
+    @GetMapping("/{questionId}")
     public QuestionResponse getQuestion(@PathVariable Long questionId) {
         return mentoringQuestionService.getQuestion(questionId);
     }
