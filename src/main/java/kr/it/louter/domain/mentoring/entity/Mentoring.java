@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Builder
-@Table(name = "mentorings")
+@Table(name = "mentoring")
 public class Mentoring {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
