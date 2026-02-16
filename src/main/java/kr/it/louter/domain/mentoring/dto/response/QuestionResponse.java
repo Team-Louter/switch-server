@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Getter
 @Builder
@@ -16,9 +17,10 @@ public class QuestionResponse {
     private Status status;
     private String title;
     private String content;
+    private List<String> fileUrls;
     private LocalDateTime createdAt;
 
-    public static QuestionResponse from(MentoringQuestion question) {
+    public static QuestionResponse from(MentoringQuestion question, List<String> fileUrls) {
         return QuestionResponse.builder()
                 .questionId(question.getQuestionId())
                 .mentoringId(question.getMentoring().getMentoringId())
@@ -26,6 +28,7 @@ public class QuestionResponse {
                 .status(question.getStatus())
                 .title(question.getTitle())
                 .content(question.getContent())
+                .fileUrls(fileUrls)
                 .createdAt(question.getCreatedAt())
                 .build();
     }
