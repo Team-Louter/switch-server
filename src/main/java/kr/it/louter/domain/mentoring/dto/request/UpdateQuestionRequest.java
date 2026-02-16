@@ -4,6 +4,8 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.List;
+
 @Getter
 @Setter
 public class UpdateQuestionRequest {
@@ -12,4 +14,6 @@ public class UpdateQuestionRequest {
 
     @NotBlank
     private String content;
+
+    private List<String> fileUrls;
 }
