@@ -67,6 +67,6 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
         MentoringQuestion question = mentoringQuestionRepository.findById(questionId)
                 .orElseThrow(() -> new MentoringQuestionNotFoundException("해당 질문을 찾을 수 없습니다."));
 
-        mentoringQuestionRepository.save(question);
+        mentoringQuestionRepository.delete(question);
     }
 }

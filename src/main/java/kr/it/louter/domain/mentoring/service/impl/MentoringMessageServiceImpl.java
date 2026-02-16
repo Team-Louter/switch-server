@@ -62,6 +62,6 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
         MentoringMessage message = mentoringMessageRepository.findById(messageId)
                 .orElseThrow(() -> new MentoringMessageNotFoundException("해당 멘토링 메세지를 찾을 수 없습니다."));
 
-        mentoringMessageRepository.save(message);
+        mentoringMessageRepository.delete(message);
     }
 }
