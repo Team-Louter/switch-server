@@ -6,6 +6,7 @@ import kr.it.louter.domain.mentoring.dto.response.QuestionResponse;
 import kr.it.louter.domain.mentoring.service.MentoringQuestionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -13,11 +14,14 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/mentoring/questions")
 public class MentoringQuestionController {
+
     private final MentoringQuestionService mentoringQuestionService;
 
     @PostMapping
-    public QuestionResponse createQuestion(@RequestBody CreateQuestionRequest request) {
-        return mentoringQuestionService.createQuestion(request);
+    public QuestionResponse createQuestion(
+            @RequestBody CreateQuestionRequest request,
+            @RequestPart List<MultipartFile> files) {
+        return mentoringQuestionService.createQuestion(request, files);
     }
 
     @GetMapping
