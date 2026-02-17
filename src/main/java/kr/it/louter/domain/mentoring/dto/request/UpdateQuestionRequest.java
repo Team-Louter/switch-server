@@ -14,6 +14,4 @@ public class UpdateQuestionRequest {
 
     @NotBlank
     private String content;
-
-    private List<String> fileUrls;
 }

@@ -11,6 +11,4 @@ import java.util.List;
 public class UpdateMessageRequest {
     @NotBlank
     private String content;
-
-    private List<String> fileUrls;
 }

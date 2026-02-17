@@ -21,6 +21,4 @@ public class CreateQuestionRequest {
 
     @NotBlank
     private String content;
-
-    private List<String> fileUrls;
 }
