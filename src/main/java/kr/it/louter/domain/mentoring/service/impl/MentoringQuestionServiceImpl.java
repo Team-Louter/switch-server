@@ -8,8 +8,7 @@ import kr.it.louter.domain.file.service.impl.FileServiceImpl;
 import kr.it.louter.domain.mentoring.dto.request.CreateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.response.QuestionResponse;
-import kr.it.louter.domain.mentoring.entity.Mentoring;
-import kr.it.louter.domain.mentoring.entity.MentoringQuestion;
+import kr.it.louter.domain.mentoring.entity.*;
 import kr.it.louter.domain.mentoring.exception.MentoringNotFoundException;
 import kr.it.louter.domain.mentoring.exception.MentoringQuestionNotFoundException;
 import kr.it.louter.domain.mentoring.repository.MentoringFileRepository;
@@ -19,7 +18,9 @@ import kr.it.louter.domain.mentoring.service.MentoringQuestionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -35,7 +36,7 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
 
     @Override
     @Transactional
-    public QuestionResponse createQuestion(CreateQuestionRequest request) {
+    public QuestionResponse createQuestion(CreateQuestionRequest request, List<MultipartFile> files) {
 
         Mentoring mentoring = mentoringRepository.findById(request.getMentoringId())
                 .orElseThrow(() -> new MentoringNotFoundException("해당 멘토링 방을 찾을 수 없습니다."));
@@ -46,12 +47,33 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
         MentoringQuestion question = MentoringQuestion.builder()
                 .mentoring(mentoring)
                 .user(user)
+                .status(Status.PAUSED)
                 .title(request.getTitle())
                 .content(request.getContent())
                 .build();
 
         mentoringQuestionRepository.save(question);
-        return QuestionResponse.from(question);
+
+        List<String> fileUrls = new ArrayList<>();
+        if (files != null && !files.isEmpty()) {
+            for (MultipartFile file : files) {
+                String storedFileName = fileService.storeFile(file);
+                String fileUrl = "/api/files/download/" + storedFileName;
+
+                MentoringFile mentoringFile = MentoringFile.builder()
+                        .targetType(Target.QUESTION)
+                        .targetId(question.getQuestionId())
+                        .fileUrl(fileUrl)
+                        .fileName(file.getOriginalFilename())
+                        .fileType(file.getContentType())
+                        .fileSize(file.getSize())
+                        .build();
+
+                mentoringFileRepository.save(mentoringFile);
+                fileUrls.add(fileUrl);
+            }
+        }
+        return QuestionResponse.from(question, fileUrls);
     }
 
     @Override
@@ -59,7 +81,14 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
     public List<QuestionResponse> getQuestions() {
         return mentoringQuestionRepository.findAll()
                 .stream()
-                .map(QuestionResponse::from)
+                .map(question -> {
+                    List<String> urls = mentoringFileRepository
+                            .findAllByTargetTypeAndTargetId(Target.QUESTION, question.getQuestionId())
+                            .stream()
+                            .map(MentoringFile::getFileUrl)
+                            .toList();
+                    return QuestionResponse.from(question, urls);
+                })
                 .toList();
     }
 
@@ -69,7 +98,12 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
         MentoringQuestion question = mentoringQuestionRepository.findById(questionId)
                 .orElseThrow(() -> new MentoringQuestionNotFoundException("해당 질문을 찾을 수 없습니다."));
 
-        return QuestionResponse.from(question);
+        List<String> urls = mentoringFileRepository.findAllByTargetTypeAndTargetId(Target.QUESTION, questionId)
+                .stream()
+                .map(MentoringFile::getFileUrl)
+                .toList();
+
+        return QuestionResponse.from(question, urls);
     }
 
     @Override
@@ -81,7 +115,12 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
         question.setTitle(request.getTitle());
         question.setContent(request.getContent());
 
-        return QuestionResponse.from(question);
+        List<String> urls = mentoringFileRepository.findAllByTargetTypeAndTargetId(Target.QUESTION, questionId)
+                .stream()
+                .map(MentoringFile::getFileUrl)
+                .toList();
+
+        return QuestionResponse.from(question, urls);
     }
 
     @Override
@@ -89,6 +128,8 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
     public void deleteQuestion(Long questionId) {
         MentoringQuestion question = mentoringQuestionRepository.findById(questionId)
                 .orElseThrow(() -> new MentoringQuestionNotFoundException("해당 질문을 찾을 수 없습니다."));
+
+        mentoringFileRepository.deleteAllByTargetTypeAndTargetId(Target.QUESTION, questionId);
 
         mentoringQuestionRepository.delete(question);
     }
