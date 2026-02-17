@@ -3,6 +3,8 @@ package kr.it.louter.domain.mentoring.service.impl;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.exception.UserNotFoundException;
 import kr.it.louter.domain.auth.repository.UserRepository;
+import kr.it.louter.domain.file.service.FileService;
+import kr.it.louter.domain.file.service.impl.FileServiceImpl;
 import kr.it.louter.domain.mentoring.dto.request.CreateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.response.QuestionResponse;
@@ -10,6 +12,7 @@ import kr.it.louter.domain.mentoring.entity.Mentoring;
 import kr.it.louter.domain.mentoring.entity.MentoringQuestion;
 import kr.it.louter.domain.mentoring.exception.MentoringNotFoundException;
 import kr.it.louter.domain.mentoring.exception.MentoringQuestionNotFoundException;
+import kr.it.louter.domain.mentoring.repository.MentoringFileRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringQuestionRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringRepository;
 import kr.it.louter.domain.mentoring.service.MentoringQuestionService;
@@ -26,6 +29,8 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
     private final MentoringQuestionRepository mentoringQuestionRepository;
     private final MentoringRepository mentoringRepository;
     private final UserRepository userRepository;
+    private final MentoringFileRepository mentoringFileRepository;
+    private final FileService fileService;
 
 
     @Override
