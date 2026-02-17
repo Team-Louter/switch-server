@@ -6,6 +6,7 @@ import kr.it.louter.domain.mentoring.dto.response.MessageResponse;
 import kr.it.louter.domain.mentoring.service.MentoringMessageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -16,8 +17,10 @@ public class MentoringMessageController {
     private final MentoringMessageService mentoringMessageService;
 
     @PostMapping
-    public MessageResponse createMessage(@RequestBody CreateMessageRequest request) {
-        return mentoringMessageService.createMessage(request);
+    public MessageResponse createMessage(
+            @RequestBody CreateMessageRequest request,
+            @RequestPart List<MultipartFile> files) {
+        return mentoringMessageService.createMessage(request, files);
     }
 
     @GetMapping
