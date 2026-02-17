@@ -4,7 +4,6 @@ import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.exception.UserNotFoundException;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.file.service.FileService;
-import kr.it.louter.domain.file.service.impl.FileServiceImpl;
 import kr.it.louter.domain.mentoring.dto.request.CreateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.response.QuestionResponse;
