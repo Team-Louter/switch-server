@@ -39,6 +39,8 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
                 .orElseThrow(() -> new UserNotFoundException("해당 유저를 찾을 수 없습니다."));
 
         MentoringQuestion question = MentoringQuestion.builder()
+                .mentoring(mentoring)
+                .user(user)
                 .title(request.getTitle())
                 .content(request.getContent())
                 .build();
