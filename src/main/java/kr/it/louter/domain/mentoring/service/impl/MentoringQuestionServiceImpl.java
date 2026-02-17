@@ -1,14 +1,17 @@
 package kr.it.louter.domain.mentoring.service.impl;
 
 import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.auth.exception.UserNotFoundException;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.mentoring.dto.request.CreateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.response.QuestionResponse;
 import kr.it.louter.domain.mentoring.entity.Mentoring;
 import kr.it.louter.domain.mentoring.entity.MentoringQuestion;
+import kr.it.louter.domain.mentoring.exception.MentoringNotFoundException;
 import kr.it.louter.domain.mentoring.exception.MentoringQuestionNotFoundException;
 import kr.it.louter.domain.mentoring.repository.MentoringQuestionRepository;
+import kr.it.louter.domain.mentoring.repository.MentoringRepository;
 import kr.it.louter.domain.mentoring.service.MentoringQuestionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,12 +24,20 @@ import java.util.List;
 public class MentoringQuestionServiceImpl implements MentoringQuestionService {
 
     private final MentoringQuestionRepository mentoringQuestionRepository;
+    private final MentoringRepository mentoringRepository;
     private final UserRepository userRepository;
 
 
     @Override
     @Transactional
     public QuestionResponse createQuestion(CreateQuestionRequest request) {
+
+        Mentoring mentoring = mentoringRepository.findById(request.getMentoringId())
+                .orElseThrow(() -> new MentoringNotFoundException("해당 멘토링 방을 찾을 수 없습니다."));
+
+        User user = userRepository.findByUserId(request.getUserId())
+                .orElseThrow(() -> new UserNotFoundException("해당 유저를 찾을 수 없습니다."));
+
         MentoringQuestion question = MentoringQuestion.builder()
                 .title(request.getTitle())
                 .content(request.getContent())
