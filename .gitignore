@@ -38,5 +38,3 @@ out/
 
 .env
 .env.*
-application-dev.yml
-application-prod.yml
