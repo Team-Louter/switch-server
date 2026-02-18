@@ -51,6 +51,9 @@ public class PostResponse {
     @NotNull
     private Boolean isHearted;
 
+    @NotNull
+    private Boolean pinned;
+
     private PostTag tag;
     private List<PostFileResponse> files;
 
@@ -81,6 +84,7 @@ public class PostResponse {
                 .likeCount(likeCount)
                 .commentCount(commentCount)
                 .isHearted(isHearted)
+                .pinned(post.getPinned())
                 .tag(post.getPostTag())
                 .files(files)
                 .build();
