@@ -29,7 +29,7 @@ public class FileController {
         }
 
         String fileDownloadUri = ServletUriComponentsBuilder.fromCurrentContextPath()
-                .path("/api/files/download/")
+                .path("/files/download/")
                 .path(fileName)
                 .toUriString();
 
