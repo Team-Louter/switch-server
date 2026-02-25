@@ -54,7 +54,8 @@ public class SecurityConfig {
                                 "/oauth2/**",
                                 "/login/oauth2/**",
                                 "/oauth-test",
-                                "/extra-signup").permitAll()
+                                "/extra-signup",
+                                "/files/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/api-docs").permitAll()
                         .anyRequest().authenticated()
                 )

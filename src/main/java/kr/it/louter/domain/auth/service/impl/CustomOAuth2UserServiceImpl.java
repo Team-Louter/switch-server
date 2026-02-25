@@ -17,7 +17,7 @@ import java.util.Map;
 @Service
 public class CustomOAuth2UserServiceImpl extends DefaultOAuth2UserService implements CustomOAuth2UserService {
     private final UserRepository userRepository;
-    String defaultProfileImg = "http://louter.site/api/files/download/bdec6388-b336-48a1-94bd-b348313354b4_Default-Profile-Img.png";
+    String defaultProfileImg = "http://louter.site/files/download/bdec6388-b336-48a1-94bd-b348313354b4_Default-Profile-Img.png";
 
     public CustomOAuth2UserServiceImpl(UserRepository userRepository) {
         this.userRepository = userRepository;
