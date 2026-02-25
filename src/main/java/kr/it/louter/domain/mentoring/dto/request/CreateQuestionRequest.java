@@ -11,9 +11,6 @@ public class CreateQuestionRequest {
     @NotNull
     private Long mentoringId;
 
-    @NotNull
-    private Long userId;
-
     @NotBlank
     private String title;
 

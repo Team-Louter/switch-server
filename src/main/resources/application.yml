@@ -1,16 +1,11 @@
 spring:
   application:
     name: louter
-  datasource:
-    url: jdbc:mysql://localhost:3306/louter?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
-    username: root
-    password: ${DB_PASSWORD}
-    driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      ddl-auto: ${HIBERNATE_DDL_AUTO:validate}
+    show-sql: ${SHOW_SQL:false}
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
@@ -38,22 +33,14 @@ spring:
             client-secret: ${GOOGLE_CLIENT_SECRET}
             scope:
               - email
-            redirect-uri: "http://localhost:8080/login/oauth2/code/google"
-
-  data:
-    redis:
-      host: localhost
-      port: 6379
-
-server:
-  port: 8080
+            redirect-uri: ${GOOGLE_REDIRECT_URI}
 
 jwt:
   secret: ${JWT_SECRET}
   expiration: 60000000
 
 file:
-  upload-dir: ${user.home}/apps/collab/files
+  upload-dir: ${FILE_UPLOAD_DIR:${user.home}/apps/louter/files}
 
 club:
   signup-code: ${CLUB_CODE}

@@ -11,9 +11,6 @@ public class CreateMessageRequest {
     @NotNull
     private Long questionId;
 
-    @NotNull
-    private Long userId;
-
     @NotBlank
     private String content;
 }

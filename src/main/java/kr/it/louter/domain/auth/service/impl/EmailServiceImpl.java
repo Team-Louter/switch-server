@@ -4,6 +4,7 @@ import jakarta.mail.internet.MimeMessage;
 import kr.it.louter.domain.auth.dto.request.SendVerificationEmailRequest;
 import kr.it.louter.domain.auth.exception.MailSendException;
 import kr.it.louter.domain.auth.service.EmailService;
+import kr.it.louter.domain.auth.service.RedisService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -21,9 +22,11 @@ import java.util.Random;
 public class EmailServiceImpl implements EmailService {
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
-    private final Map<String, String> codeMap = new HashMap<>();
+    private final RedisService redisService;
 
     private static final String FROM_EMAIL = "teamlouter@gmail.com";
+    private static final long EMAIL_CODE_TTL = 5 * 60 * 1000L;
+    private static final String EMAIL_CODE_PREFIX = "email:verify:";
 
     protected String generateCode() {
         return String.format("%06d", new Random().nextInt(1000000));
@@ -32,7 +35,7 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public String sendVerificationEmail(SendVerificationEmailRequest request) {
         String code = generateCode();
-        codeMap.put(request.getUserEmail(), code);
+        redisService.setRefreshToken(EMAIL_CODE_PREFIX + request.getUserEmail(), code, EMAIL_CODE_TTL);
 
         try {
             MimeMessage message = mailSender.createMimeMessage();
@@ -62,7 +65,14 @@ public class EmailServiceImpl implements EmailService {
 
     @Override
     public Boolean verifyEmail(String email, String inputCode) {
-        String savedCode = codeMap.get(email);
-        return savedCode != null && savedCode.equals(inputCode);
+        String savedCode = redisService.getRefreshToken(EMAIL_CODE_PREFIX + email);
+        if (savedCode == null) {
+            return false;
+        }
+        boolean isMatch = savedCode.equals(inputCode);
+        if (isMatch) {
+            redisService.deleteRefreshToken(EMAIL_CODE_PREFIX + email);
+        }
+        return isMatch;
     }
 }

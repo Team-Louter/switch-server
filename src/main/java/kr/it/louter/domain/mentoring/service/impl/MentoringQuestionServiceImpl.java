@@ -11,6 +11,7 @@ import kr.it.louter.domain.mentoring.entity.*;
 import kr.it.louter.domain.mentoring.exception.MentoringNotFoundException;
 import kr.it.louter.domain.mentoring.exception.MentoringQuestionNotFoundException;
 import kr.it.louter.domain.mentoring.repository.MentoringFileRepository;
+import kr.it.louter.domain.mentoring.repository.MentoringMessageRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringQuestionRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringRepository;
 import kr.it.louter.domain.mentoring.service.MentoringQuestionService;
@@ -31,6 +32,7 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
     private final UserRepository userRepository;
     private final MentoringFileRepository mentoringFileRepository;
     private final FileService fileService;
+    private final MentoringMessageRepository mentoringMessageRepository;
 
 
     @Override
@@ -40,13 +42,9 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
         Mentoring mentoring = mentoringRepository.findById(request.getMentoringId())
                 .orElseThrow(() -> new MentoringNotFoundException("해당 멘토링 방을 찾을 수 없습니다."));
 
-        User user = userRepository.findByUserId(request.getUserId())
-                .orElseThrow(() -> new UserNotFoundException("해당 유저를 찾을 수 없습니다."));
 
         MentoringQuestion question = MentoringQuestion.builder()
                 .mentoring(mentoring)
-                .user(user)
-                .status(Status.PAUSED)
                 .title(request.getTitle())
                 .content(request.getContent())
                 .build();
@@ -127,6 +125,8 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
     public void deleteQuestion(Long questionId) {
         MentoringQuestion question = mentoringQuestionRepository.findById(questionId)
                 .orElseThrow(() -> new MentoringQuestionNotFoundException("해당 질문을 찾을 수 없습니다."));
+
+        mentoringMessageRepository.deleteAllByQuestion(question);
 
         mentoringFileRepository.deleteAllByTargetTypeAndTargetId(Target.QUESTION, questionId);
 
