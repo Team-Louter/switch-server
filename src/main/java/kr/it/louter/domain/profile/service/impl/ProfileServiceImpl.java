@@ -6,6 +6,7 @@ import kr.it.louter.domain.auth.exception.MailSendException;
 import kr.it.louter.domain.auth.exception.UserNotFoundException;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
+import kr.it.louter.domain.auth.service.RedisService;
 import kr.it.louter.domain.comment.service.CommentService;
 import kr.it.louter.domain.heart.service.HeartService;
 import kr.it.louter.domain.post.service.PostService;
@@ -36,9 +37,11 @@ public class ProfileServiceImpl implements ProfileService {
     private final UserRepository userRepository;
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
-    private final Map<String, String> codeMap = new HashMap<>();
+    private final RedisService redisService;
 
     private static final String FROM_EMAIL = "teamlouter@gmail.com";
+    private static final long EMAIL_CODE_TTL = 5 * 60 * 1000L;
+    private static final String WITHDRAWAL_CODE_PREFIX = "email:withdrawal:";
 
     protected String generateCode() {
         return String.format("%06d", new Random().nextInt(1000000));
@@ -119,7 +122,7 @@ public class ProfileServiceImpl implements ProfileService {
     public String sendWithdrawalEmail() {
         User currentUser = authService.getCurrentUser();
         String code = generateCode();
-        codeMap.put(currentUser.getUserEmail(), code);
+        redisService.setRefreshToken(WITHDRAWAL_CODE_PREFIX + currentUser.getUserEmail(), code, EMAIL_CODE_TTL);
 
         try {
             MimeMessage message = mailSender.createMimeMessage();
@@ -151,8 +154,15 @@ public class ProfileServiceImpl implements ProfileService {
     @Override
     public Boolean verifyEmail(String inputCode) {
         User currentUser = authService.getCurrentUser();
-        String savedCode = codeMap.get(currentUser.getUserEmail());
-        return savedCode != null && savedCode.equals(inputCode);
+        String savedCode = redisService.getRefreshToken(WITHDRAWAL_CODE_PREFIX + currentUser.getUserEmail());
+        if (savedCode == null) {
+            return false;
+        }
+        boolean isMatch = savedCode.equals(inputCode);
+        if (isMatch) {
+            redisService.deleteRefreshToken(WITHDRAWAL_CODE_PREFIX + currentUser.getUserEmail());
+        }
+        return isMatch;
     }
 
     // 유저 탈퇴
