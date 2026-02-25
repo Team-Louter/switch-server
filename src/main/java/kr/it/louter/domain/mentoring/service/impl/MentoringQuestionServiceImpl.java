@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -29,7 +30,6 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
 
     private final MentoringQuestionRepository mentoringQuestionRepository;
     private final MentoringRepository mentoringRepository;
-    private final UserRepository userRepository;
     private final MentoringFileRepository mentoringFileRepository;
     private final FileService fileService;
     private final MentoringMessageRepository mentoringMessageRepository;
@@ -37,7 +37,7 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
 
     @Override
     @Transactional
-    public QuestionResponse createQuestion(CreateQuestionRequest request, List<MultipartFile> files) {
+    public QuestionResponse createQuestion(CreateQuestionRequest request, List<MultipartFile> files, User user) {
 
         Mentoring mentoring = mentoringRepository.findById(request.getMentoringId())
                 .orElseThrow(() -> new MentoringNotFoundException("해당 멘토링 방을 찾을 수 없습니다."));
@@ -131,5 +131,12 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
         mentoringFileRepository.deleteAllByTargetTypeAndTargetId(Target.QUESTION, questionId);
 
         mentoringQuestionRepository.delete(question);
+    }
+
+    @Override
+    public void updateStatus(Long questionId, Status status) {
+        MentoringQuestion question = mentoringQuestionRepository.findById(questionId)
+                .orElseThrow(() -> new MentoringQuestionNotFoundException("질문 없음"));
+        question.setStatus(status);
     }
 }

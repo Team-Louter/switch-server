@@ -1,10 +1,16 @@
 package kr.it.louter.domain.mentoring.controller;
 
+import jakarta.validation.Valid;
+import kr.it.louter.domain.auth.data.CustomOAuth2User;
+import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.mentoring.dto.request.CreateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.response.QuestionResponse;
+import kr.it.louter.domain.mentoring.entity.Status;
 import kr.it.louter.domain.mentoring.service.MentoringQuestionService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -19,9 +25,20 @@ public class MentoringQuestionController {
 
     @PostMapping
     public QuestionResponse createQuestion(
-            @RequestBody CreateQuestionRequest request,
-            @RequestPart List<MultipartFile> files) {
-        return mentoringQuestionService.createQuestion(request, files);
+            @RequestPart("request") @Valid CreateQuestionRequest request,
+            @RequestPart(value = "files", required = false) List<MultipartFile> files,
+            @AuthenticationPrincipal CustomOAuth2User customOAuth2User
+    ) {
+        return mentoringQuestionService.createQuestion(request, files, customOAuth2User.getUser());
+    }
+
+    @PatchMapping("/{questionId}/status")
+    public ResponseEntity<Void> updateStatus(
+            @PathVariable Long questionId,
+            @RequestParam Status status
+    ) {
+        mentoringQuestionService.updateStatus(questionId, status);
+        return ResponseEntity.ok().build();
     }
 
     @GetMapping
