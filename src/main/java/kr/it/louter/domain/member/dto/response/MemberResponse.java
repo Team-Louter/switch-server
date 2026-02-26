@@ -1,4 +1,4 @@
-package kr.it.louter.domain.main.dto.response;
+package kr.it.louter.domain.member.dto.response;
 
 import kr.it.louter.domain.auth.entity.Major;
 import kr.it.louter.domain.auth.entity.Role;
@@ -10,7 +10,7 @@ import java.util.List;
 
 @Getter
 @Builder
-public class MainMemberResponse {
+public class MemberResponse {
     private Long userId;
     private String userName;
     private String profileImageUrl;
@@ -19,9 +19,14 @@ public class MainMemberResponse {
     private Integer generation;
     private String githubUrl;
     private String linkedinUrl;
+    private Integer hakbun;
+    private Integer grade;
+    private Integer classRoom;
+    private Integer number;
+    private String userEmail;
 
-    public static MainMemberResponse from(User user) {
-        return MainMemberResponse.builder()
+    public static MemberResponse from(User user) {
+        return MemberResponse.builder()
                 .userId(user.getUserId())
                 .userName(user.getUserName())
                 .profileImageUrl(user.getProfileImageUrl())
@@ -30,6 +35,10 @@ public class MainMemberResponse {
                 .generation(user.getGeneration())
                 .githubUrl(user.getGithubUrl())
                 .linkedinUrl(user.getLinkedinUrl())
+                .hakbun(user.getHakbun())
+                .grade(user.getGrade())
+                .classRoom(user.getClassRoom())
+                .number(user.getNumber())
                 .build();
     }
 }

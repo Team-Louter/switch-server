@@ -5,10 +5,11 @@ import kr.it.louter.domain.auth.exception.UserNotFoundException;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.admin.dto.request.ChangeRoleRequest;
 import kr.it.louter.domain.admin.dto.request.QuitMemberRequest;
-import kr.it.louter.domain.admin.dto.response.AdminMemberResponse;
-import kr.it.louter.domain.admin.repository.MemberRepository;
-import kr.it.louter.domain.admin.service.MemberService;
+import kr.it.louter.domain.admin.dto.response.AdminResponse;
+import kr.it.louter.domain.admin.repository.AdminRepository;
+import kr.it.louter.domain.admin.service.AdminService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,15 +17,16 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class MemberServiceImpl implements MemberService {
-    private final MemberRepository memberRepository;
+@PreAuthorize("hasRole('LEADER')")
+public class AdminServiceImpl implements AdminService {
+    private final AdminRepository adminRepository;
     private final UserRepository userRepository;
 
     // 멤버 목록 조회
     @Override
     @Transactional(readOnly = true)
-    public List<AdminMemberResponse> getMembers(String keyword) {
-        return memberRepository.searchMembers(keyword).stream().map(AdminMemberResponse::from).toList();
+    public List<AdminResponse> getMembers(String keyword) {
+        return adminRepository.searchMembers(keyword).stream().map(AdminResponse::from).toList();
     }
 
     // 이메일 조회
@@ -39,12 +41,12 @@ public class MemberServiceImpl implements MemberService {
     //역할 변경
     @Override
     @Transactional
-    public AdminMemberResponse changeRole(ChangeRoleRequest request) {
+    public AdminResponse changeRole(ChangeRoleRequest request) {
         User user = userRepository.findById(request.getUserId())
                 .orElseThrow(() -> new UserNotFoundException("해당 유저를 찾을 수 없습니다."));
         user.setRole(request.getRole());
         userRepository.save(user);
-        return AdminMemberResponse.from(user);
+        return AdminResponse.from(user);
     }
 
     // 멤버 추방
