@@ -9,7 +9,6 @@ import kr.it.louter.domain.admin.dto.response.AdminMemberResponse;
 import kr.it.louter.domain.admin.repository.MemberRepository;
 import kr.it.louter.domain.admin.service.MemberService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,7 +16,6 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('LEADER')")
 public class MemberServiceImpl implements MemberService {
     private final MemberRepository memberRepository;
     private final UserRepository userRepository;
