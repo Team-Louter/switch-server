@@ -4,6 +4,7 @@ import kr.it.louter.domain.auth.dto.request.GoogleExtraRequest;
 import kr.it.louter.domain.auth.dto.request.LoginRequest;
 import kr.it.louter.domain.auth.dto.request.SignupRequest;
 import kr.it.louter.domain.auth.entity.Provider;
+import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.exception.*;
 import kr.it.louter.domain.auth.jwt.JwtTokenProvider;
@@ -46,6 +47,8 @@ public class AuthServiceImpl implements AuthService {
         }
 
         Integer hakbun = signupRequest.getHakbun();
+        int grade = hakbun / 1000;
+        Role role = (grade == 1) ? Role.MENTEE : Role.MENTOR;
         String userName = signupRequest.getUserName();
         String userPassword = signupRequest.getUserPassword();
         String confirmPassword = signupRequest.getConfirmPassword();
@@ -60,6 +63,7 @@ public class AuthServiceImpl implements AuthService {
 
         User user = User.builder()
                 .hakbun(hakbun)
+                .role(role)
                 .generation(determineGenerationByHakbun(hakbun))
                 .userName(userName)
                 .userPassword(passwordEncoder.encode(userPassword))
@@ -148,9 +152,12 @@ public class AuthServiceImpl implements AuthService {
             throw new InvalidClubCodeException("동아리 코드가 일치하지 않습니다.");
         }
 
+        int grade = request.getHakbun() / 1000;
+        Role role = (grade == 1) ? Role.MENTEE : Role.MENTOR;
         user.setUserName(request.getUserName());
         user.setGeneration(determineGenerationByHakbun(request.getHakbun()));
         user.setHakbun(request.getHakbun());
+        user.setRole(role);
         user.setRegistered(true);
         userRepository.save(user);
     }
