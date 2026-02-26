@@ -8,7 +8,47 @@ spring:
     hibernate:
       ddl-auto: create-drop
     database-platform: org.hibernate.dialect.H2Dialect
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  sql:
+    init:
+      mode: never
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: test@gmail.com
+    password: test
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: test
+            client-secret: test
+            redirect-uri: http://localhost/login/oauth2/code/google
   data:
     redis:
       host: localhost
       port: 6379
+
+jwt:
+  secret: "qwertyuiopasdfghjklzxcvbnmqazwsxedcrfvtgbyhnujmikol"
+  expiration: 60000000
+
+file:
+  upload-dir: /tmp/louter/files
+
+club:
+  signup-code: test
+
+openai:
+  api-key: test
+  model: gpt-4o
