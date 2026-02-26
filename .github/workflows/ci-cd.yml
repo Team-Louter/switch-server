@@ -73,5 +73,5 @@ jobs:
           script: |
             cd ~/louter
             docker pull ehdus/louter:latest
-            docker compose up -d --no-deps app
+            docker-compose up -d --no-deps app
             docker image prune -f
