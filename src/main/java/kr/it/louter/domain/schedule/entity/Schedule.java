@@ -35,7 +35,7 @@ public class Schedule {
     @Enumerated(EnumType.STRING)
     @Column(name = "color", nullable = false)
     @Builder.Default
-    private Color color = Color.YELLOW;
+    private Color color = Color.GOLD;
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
