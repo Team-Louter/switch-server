@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface MemberRepository extends JpaRepository<User, Long> {
+public interface AdminRepository extends JpaRepository<User, Long> {
     @Query("""
         select u from User u
         where (:keyword is null
