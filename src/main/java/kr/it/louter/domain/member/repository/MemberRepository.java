@@ -1,4 +1,4 @@
-package kr.it.louter.domain.main.repository;
+package kr.it.louter.domain.member.repository;
 
 import kr.it.louter.domain.auth.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -9,11 +9,14 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface MainRepository extends JpaRepository<User, Long> {
+public interface MemberRepository extends JpaRepository<User, Long> {
     @Query("""
     select u from User u
     left join fetch u.majors
     where (:generation is null or u.generation = :generation)
+      and (:keyword is null
+        or u.userName like concat('%', :keyword, '%')
+        or cast(u.hakbun as string) like concat('%', :keyword, '%'))
     order by
         u.generation asc,
         case
@@ -23,8 +26,9 @@ public interface MainRepository extends JpaRepository<User, Long> {
             else 4
         end,
         u.hakbun asc
-    """)
-    List<User> findMembersOrderByGenerationAndRoleAndHakbun(
-            @Param("generation") Integer generation
+""")
+    List<User> findMembers(
+            @Param("generation") Integer generation,
+            @Param("keyword") String keyword
     );
 }

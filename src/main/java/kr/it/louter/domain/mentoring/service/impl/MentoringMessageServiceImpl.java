@@ -1,7 +1,5 @@
 package kr.it.louter.domain.mentoring.service.impl;
 
-import kr.it.louter.domain.auth.entity.User;
-import kr.it.louter.domain.auth.exception.UserNotFoundException;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.mentoring.dto.request.CreateMessageRequest;
@@ -30,7 +28,6 @@ import java.util.List;
 public class MentoringMessageServiceImpl implements MentoringMessageService {
     private final MentoringMessageRepository mentoringMessageRepository;
     private final MentoringQuestionRepository mentoringQuestionRepository;
-    private final UserRepository userRepository;
     private final MentoringFileRepository mentoringFileRepository;
     private final FileService fileService;
 

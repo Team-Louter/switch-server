@@ -68,7 +68,7 @@ public class PostResponse {
                 : post.getUser().getUserName();
 
         String displayProfile = post.getIsAnonymous()
-                ? "/anonymousProfile.png"
+                ? "http://louter.site/files/download/50285a18-1ce2-44de-bcd9-ccd4ebcaff89_anonymousProfile.png"
                 : post.getUser().getProfileImageUrl();
 
         return PostResponse.builder()

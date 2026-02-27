@@ -7,7 +7,7 @@ import lombok.Getter;
 
 @Getter
 @Builder
-public class AdminMemberResponse {
+public class AdminResponse {
     private Long userId;
     private String userName;
     private Integer grade;
@@ -16,8 +16,8 @@ public class AdminMemberResponse {
     private Role role;
     private String userEmail;
 
-    public static AdminMemberResponse from(User user) {
-        return AdminMemberResponse.builder()
+    public static AdminResponse from(User user) {
+        return AdminResponse.builder()
                 .userId(user.getUserId())
                 .userName(user.getUserName())
                 .grade(user.getGrade())
