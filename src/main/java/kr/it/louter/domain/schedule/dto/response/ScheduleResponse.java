@@ -12,6 +12,7 @@ import java.util.List;
 @Getter
 @Builder
 public class ScheduleResponse {
+    private Long scheduleId;
     private String title;
     private String content;
     private LocalDateTime startDate;
@@ -21,6 +22,7 @@ public class ScheduleResponse {
 
     public static ScheduleResponse from(Schedule schedule) {
         return ScheduleResponse.builder()
+                .scheduleId(schedule.getScheduleId())
                 .title(schedule.getTitle())
                 .content(schedule.getContent())
                 .startDate(schedule.getStartDate())
