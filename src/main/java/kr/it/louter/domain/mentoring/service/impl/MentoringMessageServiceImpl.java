@@ -41,12 +41,8 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
         MentoringQuestion question = mentoringQuestionRepository.findById(request.getQuestionId())
                 .orElseThrow(() -> new MentoringQuestionNotFoundException("질문을 찾을 수 없습니다."));
 
-        User user = userRepository.findByUserId(request.getUserId())
-                .orElseThrow(() -> new UserNotFoundException("유저를 찾을 수 없습니다."));
-
         MentoringMessage message = MentoringMessage.builder()
                 .question(question)
-                .user(user)
                 .content(request.getContent())
                 .build();
 

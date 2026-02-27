@@ -20,6 +20,9 @@ public class Mentoring {
     @Column(name = "mentoring_id")
     private Long mentoringId;
 
+    @Column(name = "mentoring_name", nullable = false, length = 50)
+    private String mentoringName;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
