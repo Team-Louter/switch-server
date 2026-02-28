@@ -39,6 +39,11 @@ spring:
               - email
             redirect-uri: ${GOOGLE_REDIRECT_URI}
 
+  servlet:
+    multipart:
+      max-file-size: 500MB
+      max-request-size: 500MB
+
 jwt:
   secret: ${JWT_SECRET}
   expiration: 60000000

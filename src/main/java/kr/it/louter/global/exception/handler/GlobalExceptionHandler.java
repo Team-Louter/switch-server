@@ -2,14 +2,17 @@ package kr.it.louter.global.exception.handler;
 
 import kr.it.louter.global.exception.*;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.lang.IllegalArgumentException;
 import java.util.Map;
 
 @RestControllerAdvice
+@RequestMapping(produces = MediaType.APPLICATION_JSON_VALUE)
 public class GlobalExceptionHandler {
     @ExceptionHandler(NoAuthorityException.class)
     public ResponseEntity<Object> handleNoAuthority(NoAuthorityException e) {
