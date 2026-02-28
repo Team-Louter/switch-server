@@ -15,6 +15,8 @@ public interface MentoringQuestionService {
 
     List<QuestionResponse> getQuestions();
 
+    List<QuestionResponse> getQuestionsByMentee(Long mentoringId, Long userId);
+
     QuestionResponse getQuestion(Long questionId);
 
     QuestionResponse updateQuestion(Long questionId, UpdateQuestionRequest request);

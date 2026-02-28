@@ -134,9 +134,28 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
     }
 
     @Override
+    @Transactional
     public void updateStatus(Long questionId, Status status) {
         MentoringQuestion question = mentoringQuestionRepository.findById(questionId)
                 .orElseThrow(() -> new MentoringQuestionNotFoundException("질문 없음"));
         question.setStatus(status);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<QuestionResponse> getQuestionsByMentee(Long mentoringId, Long userId) {
+        return mentoringQuestionRepository
+                .findAllByMentoring_MentoringIdAndUser_UserId(mentoringId, userId)
+                .stream()
+                .map(question -> {
+                    List<String> urls = mentoringFileRepository
+                            .findAllByTargetTypeAndTargetId(Target.QUESTION, question.getQuestionId())
+                            .stream()
+                            .map(MentoringFile::getFileUrl)
+                            .toList();
+
+                    return QuestionResponse.from(question, urls);
+                })
+                .toList();
     }
 }
