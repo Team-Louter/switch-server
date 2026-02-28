@@ -50,7 +50,7 @@ public class FileServiceImpl implements FileService {
                 throw new InvalidFileException("업로드할 수 없는 파일 형식입니다.");
             }
 
-            String newFileName = UUID.randomUUID().toString() + "_" + fileName;
+            String newFileName = UUID.randomUUID().toString() + "." + fileExtension;
             Path targetLocation = this.fileStorageLocation.resolve(newFileName);
             Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
 
