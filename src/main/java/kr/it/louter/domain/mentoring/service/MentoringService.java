@@ -5,6 +5,7 @@ import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.mentoring.dto.request.CreateMentoringRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateMentoringRequest;
 import kr.it.louter.domain.mentoring.dto.response.MentoringResponse;
+import kr.it.louter.domain.mentoring.entity.MentoringMember;
 
 import java.util.List;
 
@@ -13,7 +14,7 @@ public interface MentoringService {
 
     List<MentoringResponse> getMentorings(User currentUser);
 
-    List<MentoringResponse> getMembers(Long mentoringId, Role role);
+    List<MentoringMember> getMembers(Long mentoringId, Role role);
 
     MentoringResponse updateMentoringName(Long mentoringId, UpdateMentoringRequest request);
 
