@@ -19,6 +19,5 @@ public class CreateMentoringRequest {
     @NotNull
     private Role role;
 
-    private List<Long> mentorIds = new ArrayList<>();
-    private List<Long> menteeIds = new ArrayList<>();
+    private List<Long> memberIds = new ArrayList<>();
 }

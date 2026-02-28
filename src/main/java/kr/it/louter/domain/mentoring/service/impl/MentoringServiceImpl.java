@@ -1,5 +1,6 @@
 package kr.it.louter.domain.mentoring.service.impl;
 
+import com.openai.errors.UnauthorizedException;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.repository.UserRepository;
@@ -12,6 +13,7 @@ import kr.it.louter.domain.mentoring.exception.MentoringNotFoundException;
 import kr.it.louter.domain.mentoring.repository.MentoringMemberRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringRepository;
 import kr.it.louter.domain.mentoring.service.MentoringService;
+import kr.it.louter.domain.post.exception.ForbiddenAccessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,11 +35,14 @@ public class MentoringServiceImpl implements MentoringService {
     @Transactional
     public MentoringResponse createMentoring(CreateMentoringRequest request, User currentUser) {
 
-        List<User> mentors = userRepository.findAllById(request.getMentorIds());
-        List<User> mentees = userRepository.findAllById(request.getMenteeIds());
+        if (currentUser.getRole() == Role.MENTEE) {
+            throw new ForbiddenAccessException("멘토만 방을 생성할 수 있습니다.");
+        }
+
+        List<User> invitedUsers = userRepository.findAllById(request.getMemberIds());
 
         // 이름 미입력시 자동 생성
-        String name = resolveName(request.getMentoringName(), currentUser, mentors, mentees);
+        String name = resolveName(request.getMentoringName(), currentUser, invitedUsers);
 
         Mentoring mentoring = Mentoring.builder()
                 .mentoringName(name)
@@ -45,7 +50,9 @@ public class MentoringServiceImpl implements MentoringService {
 
         mentoringRepository.save(mentoring);
 
-        saveMember(mentoring, currentUser, request.getRole());
+        saveMember(mentoring, currentUser, convertToMentoringRole(currentUser.getRole()));
+
+        invitedUsers.forEach(u -> saveMember(mentoring, u, convertToMentoringRole(u.getRole())));
 
         return MentoringResponse.from(mentoring);
     }
@@ -85,7 +92,7 @@ public class MentoringServiceImpl implements MentoringService {
     // 멤버 내보내기
     @Override
     @Transactional
-    public void deleteMember(Long mentoringId, Long userId) {
+    public void deleteMember(Long mentoringId, Long userId, User currentUser) {
         Mentoring mentoring = mentoringRepository.findById(mentoringId)
                 .orElseThrow(() -> new MentoringNotFoundException("해당 멘토링 방을 찾을 수 없습니다."));
 
@@ -115,20 +122,24 @@ public class MentoringServiceImpl implements MentoringService {
     }
 
     // 방 이름 결정
-    private String resolveName(String requestedName, User currentUser, List<User> mentors, List<User> mentees) {
-        List<User> allOthers = new ArrayList<>();
-        allOthers.addAll(mentors);
-        allOthers.addAll(mentees);
-        allOthers.removeIf(u -> u.getUserId().equals(currentUser.getUserId()));
-
-        // 1:1이면 상대방 이름
-        if (allOthers.size() == 1) {
-            return allOthers.get(0).getUserName();
+    private String resolveName(String requestedName, User currentUser, List<User> invitedUsers) {
+        if (requestedName != null && !requestedName.isBlank()) {
+            return requestedName;
         }
 
-        // 여러명이면 이름 나열
-        return allOthers.stream()
+        // 1:1 > 상대방 이름 / 여러명 > 이름 나열 (ex. 김가영, 김나영, 김다영 ...)
+        if (invitedUsers.size() == 1) {
+            return invitedUsers.get(0).getUserName();
+        }
+        return invitedUsers.stream()
                 .map(User::getUserName)
                 .collect(Collectors.joining(", "));
+    }
+
+    private Role convertToMentoringRole(Role role) {
+        return switch (role) {
+            case LEADER, MENTOR -> Role.MENTOR;
+            case MENTEE -> Role.MENTEE;
+        };
     }
 }

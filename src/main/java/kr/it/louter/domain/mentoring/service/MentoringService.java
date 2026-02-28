@@ -18,7 +18,7 @@ public interface MentoringService {
 
     MentoringResponse updateMentoringName(Long mentoringId, UpdateMentoringRequest request);
 
-    void deleteMember(Long mentoringId, Long userId);
+    void deleteMember(Long mentoringId, Long userId, User currentUser);
 
     void deleteMentoring(Long mentoringId);
 }
