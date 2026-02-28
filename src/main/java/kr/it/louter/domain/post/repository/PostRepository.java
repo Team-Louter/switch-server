@@ -6,6 +6,7 @@ import kr.it.louter.domain.post.entity.PostTag;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -47,4 +48,9 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     // 특정 유저가 작성한 게시글 개수 조회
     long countByUser_UserId(Long userId);
+
+    // 조회수 증가 로직
+    @Modifying
+    @Query("UPDATE Post p SET p.viewers = p.viewers + 1 WHERE p.postId = :postId")
+    void increaseViewers(@Param("postId") Long postId);
 }

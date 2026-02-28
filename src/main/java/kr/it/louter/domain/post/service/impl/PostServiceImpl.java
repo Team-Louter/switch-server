@@ -87,7 +87,7 @@ public class PostServiceImpl implements PostService {
                                 .toList();
         post.setFiles(postFiles);
         postRepository.save(post);
-        return PostResponse.from(post, 0, 0, false);
+        return PostResponse.from(post, 0, 0, false, post.getViewers());
     }
 
     // 게시글 전체 조회
@@ -100,7 +100,7 @@ public class PostServiceImpl implements PostService {
                     int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount = commentRepository.countByPost_PostId(post.getPostId());
                     boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
-                    return PostResponse.from(post, likeCount, commentCount, isHearted);
+                    return PostResponse.from(post, likeCount, commentCount, isHearted, post.getViewers());
                         });
     }
 
@@ -114,7 +114,7 @@ public class PostServiceImpl implements PostService {
                     int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount = commentRepository.countByPost_PostId(post.getPostId());
                     boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
-                    return PostResponse.from(post, likeCount, commentCount, isHearted);
+                    return PostResponse.from(post, likeCount, commentCount, isHearted, post.getViewers());
                 });
     }
 
@@ -131,7 +131,7 @@ public class PostServiceImpl implements PostService {
                     int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount = commentRepository.countByPost_PostId(post.getPostId());
                     boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
-                    return PostResponse.from(post, likeCount, commentCount, isHearted);
+                    return PostResponse.from(post, likeCount, commentCount, isHearted, post.getViewers());
                 });
     }
 
@@ -151,7 +151,7 @@ public class PostServiceImpl implements PostService {
 
     // 하나의 게시글 상세 조회
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public PostResponse getPost(Long postId) {
         User currentUser = authService.getCurrentUser();
         Post post = postRepository.findByPostId(postId)
@@ -159,8 +159,8 @@ public class PostServiceImpl implements PostService {
         int likeCount = heartRepository.countByPost_PostId(postId);
         int commentCount = commentRepository.countByPost_PostId(postId);
         boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), postId);
-        post.increaseViewers();
-        return PostResponse.from(post, likeCount, commentCount, isHearted);
+        postRepository.increaseViewers(postId);
+        return PostResponse.from(post, likeCount, commentCount, isHearted, post.getViewers()+1);
     }
 
     // 게시글 검색
@@ -173,7 +173,7 @@ public class PostServiceImpl implements PostService {
                     int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount = commentRepository.countByPost_PostId(post.getPostId());
                     boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
-                    return PostResponse.from(post, likeCount, commentCount, isHearted);
+                    return PostResponse.from(post, likeCount, commentCount, isHearted, post.getViewers());
                 });
     }
 
@@ -189,7 +189,7 @@ public class PostServiceImpl implements PostService {
                     int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount = commentRepository.countByPost_PostId(post.getPostId());
                     boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
-                    return PostResponse.from(post, likeCount, commentCount, isHearted);
+                    return PostResponse.from(post, likeCount, commentCount, isHearted, post.getViewers());
                 })
                 .toList();
     }
@@ -254,7 +254,7 @@ public class PostServiceImpl implements PostService {
         int likeCount = heartRepository.countByPost_PostId(post.getPostId());
         int commentCount = commentRepository.countByPost_PostId(post.getPostId());
         boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
-        return PostResponse.from(post, likeCount, commentCount, isHearted);
+        return PostResponse.from(post, likeCount, commentCount, isHearted, post.getViewers());
     }
 
     // 게시글 삭제
