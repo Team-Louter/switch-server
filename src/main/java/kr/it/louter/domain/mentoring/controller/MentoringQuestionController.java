@@ -46,6 +46,13 @@ public class MentoringQuestionController {
         return mentoringQuestionService.getQuestions();
     }
 
+    @GetMapping("/{mentoringId}/mentees/{userId}/questions")
+    public List<QuestionResponse> getQuestionsByMentee(
+            @PathVariable Long mentoringId,
+            @PathVariable Long userId) {
+        return mentoringQuestionService.getQuestionsByMentee(mentoringId, userId);
+    }
+
     @GetMapping("/{questionId}")
     public QuestionResponse getQuestion(@PathVariable Long questionId) {
         return mentoringQuestionService.getQuestion(questionId);
