@@ -20,7 +20,7 @@ public class ScheduleReminderScheduler {
     private final ScheduleRepository scheduleRepository;
     private final ScheduleService scheduleService;
 
-    @Scheduled(cron = "0 0 17 * * *")
+    @Scheduled(cron = "0 0 17 * * *", zone = "Asia/Seoul")
     @Transactional(readOnly = true)
     public void sendScheduleReminder() {
         log.info("일정 알림 시작");
