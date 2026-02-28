@@ -3,7 +3,6 @@ package kr.it.louter.domain.mentoring.controller;
 import jakarta.validation.Valid;
 import kr.it.louter.domain.auth.data.CustomOAuth2User;
 import kr.it.louter.domain.auth.entity.Role;
-import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.mentoring.dto.request.CreateMentoringRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateMentoringRequest;
 import kr.it.louter.domain.mentoring.dto.response.MentoringResponse;

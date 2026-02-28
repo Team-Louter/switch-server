@@ -28,6 +28,7 @@ public class MentoringServiceImpl implements MentoringService {
     private final MentoringMemberRepository mentoringMemberRepository;
     private final UserRepository userRepository;
 
+    // 멘토링 방 생성 및 멤버 등록
     @Override
     @Transactional
     public MentoringResponse createMentoring(CreateMentoringRequest request, User currentUser) {
@@ -35,6 +36,7 @@ public class MentoringServiceImpl implements MentoringService {
         List<User> mentors = userRepository.findAllById(request.getMentorIds());
         List<User> mentees = userRepository.findAllById(request.getMenteeIds());
 
+        // 이름 미입력시 자동 생성
         String name = resolveName(request.getMentoringName(), currentUser, mentors, mentees);
 
         Mentoring mentoring = Mentoring.builder()
@@ -48,6 +50,7 @@ public class MentoringServiceImpl implements MentoringService {
         return MentoringResponse.from(mentoring);
     }
 
+    // 내가 속한 멘토링 방 목록 조회
     @Override
     @Transactional(readOnly = true)
     public List<MentoringResponse> getMentorings(User currentUser) {
@@ -57,6 +60,7 @@ public class MentoringServiceImpl implements MentoringService {
                 .toList();
     }
 
+    // 멘토링 방 멤버 조회(mentor, mentee 구분)
     @Override
     @Transactional(readOnly = true)
     public List<MentoringMember> getMembers(Long mentoringId, Role role) {
@@ -66,6 +70,7 @@ public class MentoringServiceImpl implements MentoringService {
         return mentoringMemberRepository.findAllByMentoringAndRole(mentoring, role);
     }
 
+    // 멘토링 방 이름 수정
     @Override
     @Transactional
     public MentoringResponse updateMentoringName(Long mentoringId, UpdateMentoringRequest request) {
@@ -77,6 +82,7 @@ public class MentoringServiceImpl implements MentoringService {
         return MentoringResponse.from(mentoring);
     }
 
+    // 멤버 내보내기
     @Override
     @Transactional
     public void deleteMember(Long mentoringId, Long userId) {
@@ -86,6 +92,7 @@ public class MentoringServiceImpl implements MentoringService {
         mentoringMemberRepository.deleteByMentoringAndUser_UserId(mentoring, userId);
     }
 
+    // 멘토링 방 삭제 (멤버 전체 삭제 후 방 삭제)
     @Override
     @Transactional
     public void deleteMentoring(Long mentoringId) {
@@ -107,16 +114,19 @@ public class MentoringServiceImpl implements MentoringService {
                 .build();
     }
 
+    // 방 이름 결정
     private String resolveName(String requestedName, User currentUser, List<User> mentors, List<User> mentees) {
         List<User> allOthers = new ArrayList<>();
         allOthers.addAll(mentors);
         allOthers.addAll(mentees);
         allOthers.removeIf(u -> u.getUserId().equals(currentUser.getUserId()));
 
+        // 1:1이면 상대방 이름
         if (allOthers.size() == 1) {
             return allOthers.get(0).getUserName();
         }
 
+        // 여러명이면 이름 나열
         return allOthers.stream()
                 .map(User::getUserName)
                 .collect(Collectors.joining(", "));

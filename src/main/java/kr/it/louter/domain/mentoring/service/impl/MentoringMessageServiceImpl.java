@@ -31,6 +31,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
     private final MentoringFileRepository mentoringFileRepository;
     private final FileService fileService;
 
+    // 메세지 생 및 파일 저장
     @Override
     @Transactional
     public MessageResponse createMessage(CreateMessageRequest request, List<MultipartFile> files){
@@ -68,6 +69,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
         return MessageResponse.from(message, fileUrls);
     }
 
+    // 전체 메세지 조회
     @Override
     @Transactional(readOnly = true)
     public List<MessageResponse> getMessages() {
@@ -83,6 +85,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
                 .toList();
     }
 
+    // 메세지 개별 조회
     @Override
     @Transactional(readOnly = true)
     public MessageResponse getMessage(Long messageId) {
@@ -95,6 +98,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
         return MessageResponse.from(message, urls);
     }
 
+    // 메세지 내용 수정 (파일 수정 불가)
     @Override
     @Transactional
     public MessageResponse updateMessage(Long messageId, UpdateMessageRequest request) {
@@ -112,6 +116,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
         return MessageResponse.from(message, urls);
     }
 
+    // 메세지 삭제
     @Override
     @Transactional
     public void deleteMessage(Long messageId) {
