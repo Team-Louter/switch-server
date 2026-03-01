@@ -16,4 +16,5 @@ public interface MentoringMemberRepository extends JpaRepository<MentoringMember
     List<MentoringMember> findAllByMentoringAndRole(Mentoring mentoring, Role role);
     Optional<MentoringMember> findByMentoringAndUser(Mentoring mentoring, User user);
     void deleteByMentoringAndUser_UserId(Mentoring mentoring, Long userId);
+    List<MentoringMember> findAllByMentoring(Mentoring mentoring);
 }

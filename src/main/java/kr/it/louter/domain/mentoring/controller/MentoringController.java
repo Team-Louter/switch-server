@@ -3,8 +3,7 @@ package kr.it.louter.domain.mentoring.controller;
 import jakarta.validation.Valid;
 import kr.it.louter.domain.auth.data.CustomOAuth2User;
 import kr.it.louter.domain.auth.entity.Role;
-import kr.it.louter.domain.mentoring.dto.request.CreateMentoringRequest;
-import kr.it.louter.domain.mentoring.dto.request.UpdateMentoringRequest;
+import kr.it.louter.domain.mentoring.dto.request.MentoringRequest;
 import kr.it.louter.domain.mentoring.dto.response.MentoringResponse;
 import kr.it.louter.domain.mentoring.entity.MentoringMember;
 import kr.it.louter.domain.mentoring.service.MentoringService;
@@ -24,10 +23,11 @@ public class MentoringController {
 
     @PostMapping
     public MentoringResponse createMentoring(
-            @RequestBody @Valid CreateMentoringRequest request,
+            @RequestBody @Valid MentoringRequest request,
             @AuthenticationPrincipal CustomOAuth2User customOAuth2User) {
         return mentoringService.createMentoring(request, customOAuth2User.getUser());
     }
+
 
     @GetMapping
     public List<MentoringResponse> getMentorings(@AuthenticationPrincipal CustomOAuth2User customOAuth2User) {
@@ -42,19 +42,11 @@ public class MentoringController {
     }
 
     @PutMapping("/{mentoringId}")
-    public MentoringResponse updateMentoringName(
+    public MentoringResponse updateMentoring(
             @PathVariable Long mentoringId,
-            @RequestBody @Valid UpdateMentoringRequest request) {
-        return mentoringService.updateMentoringName(mentoringId, request);
-    }
-
-    @DeleteMapping("/{mentoringId}/members/{userId}")
-    public ResponseEntity<Void> deleteMember(
-            @PathVariable Long mentoringId,
-            @PathVariable Long userId,
+            @RequestBody @Valid MentoringRequest request,
             @AuthenticationPrincipal CustomOAuth2User customOAuth2User) {
-        mentoringService.deleteMember(mentoringId, userId, customOAuth2User.getUser());
-        return ResponseEntity.noContent().build();
+        return mentoringService.updateMentoring(mentoringId, request, customOAuth2User.getUser());
     }
 
     @DeleteMapping("/{mentoringId}")

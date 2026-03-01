@@ -1,11 +1,9 @@
 package kr.it.louter.domain.mentoring.service.impl;
 
-import com.openai.errors.UnauthorizedException;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.repository.UserRepository;
-import kr.it.louter.domain.mentoring.dto.request.CreateMentoringRequest;
-import kr.it.louter.domain.mentoring.dto.request.UpdateMentoringRequest;
+import kr.it.louter.domain.mentoring.dto.request.MentoringRequest;
 import kr.it.louter.domain.mentoring.dto.response.MentoringResponse;
 import kr.it.louter.domain.mentoring.entity.Mentoring;
 import kr.it.louter.domain.mentoring.entity.MentoringMember;
@@ -18,7 +16,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -33,7 +30,7 @@ public class MentoringServiceImpl implements MentoringService {
     // 멘토링 방 생성 및 멤버 등록
     @Override
     @Transactional
-    public MentoringResponse createMentoring(CreateMentoringRequest request, User currentUser) {
+    public MentoringResponse createMentoring(MentoringRequest request, User currentUser) {
 
         if (currentUser.getRole() == Role.MENTEE) {
             throw new ForbiddenAccessException("멘토만 방을 생성할 수 있습니다.");
@@ -80,23 +77,44 @@ public class MentoringServiceImpl implements MentoringService {
     // 멘토링 방 이름 수정
     @Override
     @Transactional
-    public MentoringResponse updateMentoringName(Long mentoringId, UpdateMentoringRequest request) {
+    public MentoringResponse updateMentoring(Long mentoringId, MentoringRequest request, User currentUser) {
+
+        if (currentUser.getRole() == Role.MENTEE) {
+            throw new ForbiddenAccessException("멘토만 방을 수정할 수 있습니다.");
+        }
+
         Mentoring mentoring = mentoringRepository.findById(mentoringId)
                 .orElseThrow(() -> new MentoringNotFoundException("해당 멘토링 방을 찾을 수 없습니다."));
+
+        if (request.getMentoringName() != null && !request.getMentoringName().isBlank()) {
+            mentoring.setMentoringName(request.getMentoringName());
+        }
+
+        // 현재 멤버 조회
+        List<MentoringMember> currentMembers = mentoringMemberRepository.findAllByMentoring((mentoring));
+        List<Long> currentMemberIds = currentMembers.stream()
+                .map(m -> m.getUser().getUserId())
+                .toList();
+
+        // 멤버 추가
+        List<Long> toAdd = request.getMemberIds().stream()
+                .filter(id -> !currentMemberIds.contains(id))
+                .toList();
+
+        // 멤버 삭제
+        List<Long> toDelete = currentMemberIds.stream()
+                .filter(id -> !request.getMemberIds().contains(id))
+                .toList();
+
+        userRepository.findAllById(toAdd)
+                .forEach(u -> saveMember(mentoring, u, convertToMentoringRole(u.getRole())));
+
+        toDelete.forEach(userId ->
+                mentoringMemberRepository.deleteByMentoringAndUser_UserId(mentoring, userId));
 
         mentoring.setMentoringName(request.getMentoringName());
 
         return MentoringResponse.from(mentoring);
-    }
-
-    // 멤버 내보내기
-    @Override
-    @Transactional
-    public void deleteMember(Long mentoringId, Long userId, User currentUser) {
-        Mentoring mentoring = mentoringRepository.findById(mentoringId)
-                .orElseThrow(() -> new MentoringNotFoundException("해당 멘토링 방을 찾을 수 없습니다."));
-
-        mentoringMemberRepository.deleteByMentoringAndUser_UserId(mentoring, userId);
     }
 
     // 멘토링 방 삭제 (멤버 전체 삭제 후 방 삭제)
