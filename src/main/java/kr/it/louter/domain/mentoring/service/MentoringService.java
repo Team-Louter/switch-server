@@ -15,7 +15,7 @@ public interface MentoringService {
 
     List<MentoringMember> getMembers(Long mentoringId, Role role);
 
-    MentoringResponse updateMentoring(Long mentoringId, UpdateMentoringRequest request, User currentUser);
+    MentoringResponse updateMentoring(Long mentoringId, MentoringRequest request, User currentUser);
 
     void deleteMentoring(Long mentoringId);
 }

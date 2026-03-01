@@ -44,7 +44,7 @@ public class MentoringController {
     @PutMapping("/{mentoringId}")
     public MentoringResponse updateMentoring(
             @PathVariable Long mentoringId,
-            @RequestBody @Valid UpdateMentoringRequest request,
+            @RequestBody @Valid MentoringRequest request,
             @AuthenticationPrincipal CustomOAuth2User customOAuth2User) {
         return mentoringService.updateMentoring(mentoringId, request, customOAuth2User.getUser());
     }

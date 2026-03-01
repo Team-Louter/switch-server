@@ -77,7 +77,7 @@ public class MentoringServiceImpl implements MentoringService {
     // 멘토링 방 이름 수정
     @Override
     @Transactional
-    public MentoringResponse updateMentoring(Long mentoringId, UpdateMentoringRequest request, User currentUser) {
+    public MentoringResponse updateMentoring(Long mentoringId, MentoringRequest request, User currentUser) {
 
         if (currentUser.getRole() == Role.MENTEE) {
             throw new ForbiddenAccessException("멘토만 방을 수정할 수 있습니다.");
