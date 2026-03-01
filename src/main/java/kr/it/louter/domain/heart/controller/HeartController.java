@@ -5,6 +5,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/posts/{postId}/heart")
@@ -12,8 +14,8 @@ public class HeartController {
     private final HeartService heartService;
 
     @PostMapping
-    public ResponseEntity<Void> likeOrUnlikePost(@PathVariable Long postId) {
-        heartService.likeOrUnlikePost(postId);
-        return ResponseEntity.ok().build();
+    public ResponseEntity<?> likeOrUnlikePost(@PathVariable Long postId) {
+        boolean liked = heartService.likeOrUnlikePost(postId);
+        return ResponseEntity.ok(Map.of("liked", liked));
     }
 }
