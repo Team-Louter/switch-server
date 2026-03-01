@@ -3,6 +3,7 @@ package kr.it.louter.domain.mentoring.service.impl;
 import com.openai.errors.UnauthorizedException;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.auth.exception.UserNotFoundException;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.mentoring.dto.request.CreateMentoringRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateMentoringRequest;
@@ -55,6 +56,27 @@ public class MentoringServiceImpl implements MentoringService {
         invitedUsers.forEach(u -> saveMember(mentoring, u, convertToMentoringRole(u.getRole())));
 
         return MentoringResponse.from(mentoring);
+    }
+
+    @Override
+    @Transactional
+    public void addMember(Long mentoringid, Long userId, User currentUser) {
+
+        if (currentUser.getRole() == Role.MENTEE) {
+            throw new ForbiddenAccessException("멘토만 멤버를 추가 할 수 있습니다.");
+        }
+
+        Mentoring mentoring = mentoringRepository.findById(mentoringid)
+                .orElseThrow(() -> new MentoringNotFoundException("해당 멘토링 방을 찾을 수 없습니다."));
+
+        User user = userRepository.findByUserId(userId)
+                .orElseThrow(() -> new UserNotFoundException("해당 유저를 찾을 수 없습니다."));
+
+        if (mentoringMemberRepository.findByMentoringAndUser(mentoring, user).isPresent()) {
+            throw new IllegalStateException("이미 해당 멘토링 방에 등록되어 있습니다.");
+        }
+
+        saveMember(mentoring, user, convertToMentoringRole(user.getRole()));
     }
 
     // 내가 속한 멘토링 방 목록 조회
