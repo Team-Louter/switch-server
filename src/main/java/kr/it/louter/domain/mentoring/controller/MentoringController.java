@@ -3,8 +3,7 @@ package kr.it.louter.domain.mentoring.controller;
 import jakarta.validation.Valid;
 import kr.it.louter.domain.auth.data.CustomOAuth2User;
 import kr.it.louter.domain.auth.entity.Role;
-import kr.it.louter.domain.mentoring.dto.request.CreateMentoringRequest;
-import kr.it.louter.domain.mentoring.dto.request.UpdateMentoringRequest;
+import kr.it.louter.domain.mentoring.dto.request.MentoringRequest;
 import kr.it.louter.domain.mentoring.dto.response.MentoringResponse;
 import kr.it.louter.domain.mentoring.entity.MentoringMember;
 import kr.it.louter.domain.mentoring.service.MentoringService;
@@ -24,7 +23,7 @@ public class MentoringController {
 
     @PostMapping
     public MentoringResponse createMentoring(
-            @RequestBody @Valid CreateMentoringRequest request,
+            @RequestBody @Valid MentoringRequest request,
             @AuthenticationPrincipal CustomOAuth2User customOAuth2User) {
         return mentoringService.createMentoring(request, customOAuth2User.getUser());
     }

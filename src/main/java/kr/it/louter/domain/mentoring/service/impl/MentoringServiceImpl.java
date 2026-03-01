@@ -1,12 +1,9 @@
 package kr.it.louter.domain.mentoring.service.impl;
 
-import com.openai.errors.UnauthorizedException;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
-import kr.it.louter.domain.auth.exception.UserNotFoundException;
 import kr.it.louter.domain.auth.repository.UserRepository;
-import kr.it.louter.domain.mentoring.dto.request.CreateMentoringRequest;
-import kr.it.louter.domain.mentoring.dto.request.UpdateMentoringRequest;
+import kr.it.louter.domain.mentoring.dto.request.MentoringRequest;
 import kr.it.louter.domain.mentoring.dto.response.MentoringResponse;
 import kr.it.louter.domain.mentoring.entity.Mentoring;
 import kr.it.louter.domain.mentoring.entity.MentoringMember;
@@ -19,7 +16,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -34,7 +30,7 @@ public class MentoringServiceImpl implements MentoringService {
     // 멘토링 방 생성 및 멤버 등록
     @Override
     @Transactional
-    public MentoringResponse createMentoring(CreateMentoringRequest request, User currentUser) {
+    public MentoringResponse createMentoring(MentoringRequest request, User currentUser) {
 
         if (currentUser.getRole() == Role.MENTEE) {
             throw new ForbiddenAccessException("멘토만 방을 생성할 수 있습니다.");
