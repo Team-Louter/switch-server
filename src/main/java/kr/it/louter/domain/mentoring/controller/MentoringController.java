@@ -29,6 +29,16 @@ public class MentoringController {
         return mentoringService.createMentoring(request, customOAuth2User.getUser());
     }
 
+    @PostMapping("/{mentoringId}/members/{userId}")
+    public ResponseEntity<Void> addMember (
+            @PathVariable @Valid Long mentoringId,
+            @PathVariable @Valid Long userId,
+            @AuthenticationPrincipal CustomOAuth2User customOAuth2User
+    ) {
+        mentoringService.addMember(mentoringId, userId, customOAuth2User.getUser());
+        return ResponseEntity.ok().build();
+    }
+
     @GetMapping
     public List<MentoringResponse> getMentorings(@AuthenticationPrincipal CustomOAuth2User customOAuth2User) {
         return mentoringService.getMentorings(customOAuth2User.getUser());
