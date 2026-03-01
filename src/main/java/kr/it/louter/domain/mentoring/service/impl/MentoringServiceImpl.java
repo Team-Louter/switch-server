@@ -12,7 +12,6 @@ import kr.it.louter.domain.mentoring.exception.MentoringNotFoundException;
 import kr.it.louter.domain.mentoring.repository.MentoringMemberRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringRepository;
 import kr.it.louter.domain.mentoring.service.MentoringService;
-import kr.it.louter.domain.post.exception.ForbiddenAccessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,10 +33,6 @@ public class MentoringServiceImpl implements MentoringService {
     @Transactional
     public MentoringResponse createMentoring(MentoringRequest request) {
         User currentUser = authService.getCurrentUser();
-
-        if (currentUser.getRole() == Role.MENTEE) {
-            throw new ForbiddenAccessException("멘토만 방을 생성할 수 있습니다.");
-        }
 
         List<User> invitedUsers = userRepository.findAllById(request.getMemberIds());
 
@@ -83,10 +78,6 @@ public class MentoringServiceImpl implements MentoringService {
     @Transactional
     public MentoringResponse updateMentoring(Long mentoringId, MentoringRequest request) {
         User currentUser = authService.getCurrentUser();
-
-        if (currentUser.getRole() == Role.MENTEE) {
-            throw new ForbiddenAccessException("멘토만 방을 수정할 수 있습니다.");
-        }
 
         Mentoring mentoring = mentoringRepository.findById(mentoringId)
                 .orElseThrow(() -> new MentoringNotFoundException("해당 멘토링 방을 찾을 수 없습니다."));
