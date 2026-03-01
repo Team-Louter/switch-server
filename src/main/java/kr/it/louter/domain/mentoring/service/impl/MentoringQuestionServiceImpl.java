@@ -1,6 +1,7 @@
 package kr.it.louter.domain.mentoring.service.impl;
 
 import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.mentoring.dto.request.CreateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateQuestionRequest;
@@ -30,18 +31,20 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
     private final MentoringFileRepository mentoringFileRepository;
     private final FileService fileService;
     private final MentoringMessageRepository mentoringMessageRepository;
-
+    private final AuthService authService;
 
     // 질문 생성 및 파일 첨부
     @Override
     @Transactional
-    public QuestionResponse createQuestion(CreateQuestionRequest request, List<MultipartFile> files, User user) {
+    public QuestionResponse createQuestion(CreateQuestionRequest request, List<MultipartFile> files) {
+        User user = authService.getCurrentUser();
 
         Mentoring mentoring = mentoringRepository.findById(request.getMentoringId())
                 .orElseThrow(() -> new MentoringNotFoundException("해당 멘토링 방을 찾을 수 없습니다."));
 
         MentoringQuestion question = MentoringQuestion.builder()
                 .mentoring(mentoring)
+                .user(user)
                 .title(request.getTitle())
                 .content(request.getContent())
                 .build();
