@@ -12,13 +12,11 @@ import java.util.List;
 public interface MentoringService {
     MentoringResponse createMentoring(CreateMentoringRequest request, User currentUser);
 
-    void addMember(Long mentoringId, Long userId, User currentUser);
-
     List<MentoringResponse> getMentorings(User currentUser);
 
     List<MentoringMember> getMembers(Long mentoringId, Role role);
 
-    MentoringResponse updateMentoringName(Long mentoringId, UpdateMentoringRequest request);
+    MentoringResponse updateMentoring(Long mentoringId, UpdateMentoringRequest request, User currentUser);
 
     void deleteMember(Long mentoringId, Long userId, User currentUser);
 

@@ -58,27 +58,6 @@ public class MentoringServiceImpl implements MentoringService {
         return MentoringResponse.from(mentoring);
     }
 
-    @Override
-    @Transactional
-    public void addMember(Long mentoringid, Long userId, User currentUser) {
-
-        if (currentUser.getRole() == Role.MENTEE) {
-            throw new ForbiddenAccessException("멘토만 멤버를 추가 할 수 있습니다.");
-        }
-
-        Mentoring mentoring = mentoringRepository.findById(mentoringid)
-                .orElseThrow(() -> new MentoringNotFoundException("해당 멘토링 방을 찾을 수 없습니다."));
-
-        User user = userRepository.findByUserId(userId)
-                .orElseThrow(() -> new UserNotFoundException("해당 유저를 찾을 수 없습니다."));
-
-        if (mentoringMemberRepository.findByMentoringAndUser(mentoring, user).isPresent()) {
-            throw new IllegalStateException("이미 해당 멘토링 방에 등록되어 있습니다.");
-        }
-
-        saveMember(mentoring, user, convertToMentoringRole(user.getRole()));
-    }
-
     // 내가 속한 멘토링 방 목록 조회
     @Override
     @Transactional(readOnly = true)
@@ -102,9 +81,41 @@ public class MentoringServiceImpl implements MentoringService {
     // 멘토링 방 이름 수정
     @Override
     @Transactional
-    public MentoringResponse updateMentoringName(Long mentoringId, UpdateMentoringRequest request) {
+    public MentoringResponse updateMentoring(Long mentoringId, UpdateMentoringRequest request, User currentUser) {
+
+        if (currentUser.getRole() == Role.MENTEE) {
+            throw new ForbiddenAccessException("멘토만 방을 수정할 수 있습니다.");
+        }
+
         Mentoring mentoring = mentoringRepository.findById(mentoringId)
                 .orElseThrow(() -> new MentoringNotFoundException("해당 멘토링 방을 찾을 수 없습니다."));
+
+        if (request.getMentoringName() != null && !request.getMentoringName().isBlank()) {
+            mentoring.setMentoringName(request.getMentoringName());
+        }
+
+        // 현재 멤버 조회
+        List<MentoringMember> currentMembers = mentoringMemberRepository.findAllByMentoring((mentoring));
+
+        List<Long> currentMemberIds = currentMembers.stream()
+                .map(m -> m.getUser().getUserId())
+                .toList();
+
+        // 멤버 추가
+        List<Long> toAdd = request.getMemberIds().stream()
+                .filter(id -> !currentMemberIds.contains(id))
+                .toList();
+
+        // 멤버 삭제
+        List<Long> toDelete = currentMemberIds.stream()
+                .filter(id -> !request.getMemberIds().contains(id))
+                .toList();
+
+        userRepository.findAllById(toAdd)
+                .forEach(u -> saveMember(mentoring, u, convertToMentoringRole(u.getRole())));
+
+        toDelete.forEach(userId ->
+                mentoringMemberRepository.deleteByMentoringAndUser_UserId(mentoring, userId));
 
         mentoring.setMentoringName(request.getMentoringName());
 
