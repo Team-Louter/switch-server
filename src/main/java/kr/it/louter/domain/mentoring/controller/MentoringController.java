@@ -50,15 +50,6 @@ public class MentoringController {
         return mentoringService.updateMentoring(mentoringId, request, customOAuth2User.getUser());
     }
 
-    @DeleteMapping("/{mentoringId}/members/{userId}")
-    public ResponseEntity<Void> deleteMember(
-            @PathVariable Long mentoringId,
-            @PathVariable Long userId,
-            @AuthenticationPrincipal CustomOAuth2User customOAuth2User) {
-        mentoringService.deleteMember(mentoringId, userId, customOAuth2User.getUser());
-        return ResponseEntity.noContent().build();
-    }
-
     @DeleteMapping("/{mentoringId}")
     public ResponseEntity<Void> deleteMentoring(@PathVariable Long mentoringId) {
         mentoringService.deleteMentoring(mentoringId);

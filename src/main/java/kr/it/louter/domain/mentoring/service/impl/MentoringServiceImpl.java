@@ -96,7 +96,6 @@ public class MentoringServiceImpl implements MentoringService {
 
         // 현재 멤버 조회
         List<MentoringMember> currentMembers = mentoringMemberRepository.findAllByMentoring((mentoring));
-
         List<Long> currentMemberIds = currentMembers.stream()
                 .map(m -> m.getUser().getUserId())
                 .toList();
@@ -120,16 +119,6 @@ public class MentoringServiceImpl implements MentoringService {
         mentoring.setMentoringName(request.getMentoringName());
 
         return MentoringResponse.from(mentoring);
-    }
-
-    // 멤버 내보내기
-    @Override
-    @Transactional
-    public void deleteMember(Long mentoringId, Long userId, User currentUser) {
-        Mentoring mentoring = mentoringRepository.findById(mentoringId)
-                .orElseThrow(() -> new MentoringNotFoundException("해당 멘토링 방을 찾을 수 없습니다."));
-
-        mentoringMemberRepository.deleteByMentoringAndUser_UserId(mentoring, userId);
     }
 
     // 멘토링 방 삭제 (멤버 전체 삭제 후 방 삭제)
