@@ -111,7 +111,7 @@ public class CommentServiceImpl implements CommentService {
                 .build();
 
         commentRepository.save(comment);
-        return CommentResponse.from(comment);
+        return CommentResponse.from(comment, commentRepository.countByParent_CommentId(comment.getCommentId()));
     }
 
     // 루트 댓글만 조회
@@ -120,7 +120,10 @@ public class CommentServiceImpl implements CommentService {
     public List<CommentResponse> getRootComment(Long postId) {
         return commentRepository.findByPost_PostIdAndParentIsNullOrderByCreatedAtAsc(postId)
                 .stream()
-                .map(CommentResponse::from)
+                .map(comment -> CommentResponse.from(
+                        comment,
+                        commentRepository.countByParent_CommentId(comment.getCommentId())
+                ))
                 .toList();
     }
 
@@ -135,7 +138,10 @@ public class CommentServiceImpl implements CommentService {
         }
         return commentRepository.findByParent_CommentIdOrderByCreatedAtAsc(parentId)
                 .stream()
-                .map(CommentResponse::from)
+                .map(comment -> CommentResponse.from(
+                        comment,
+                        commentRepository.countByParent_CommentId(comment.getCommentId())
+                ))
                 .toList();
     }
 
@@ -188,7 +194,7 @@ public class CommentServiceImpl implements CommentService {
         }
         comment.setUpdatedAt(LocalDateTime.now());
 
-        return CommentResponse.from(comment);
+        return CommentResponse.from(comment, commentRepository.countByParent_CommentId(comment.getCommentId()));
     }
 
     // 댓글 삭제
