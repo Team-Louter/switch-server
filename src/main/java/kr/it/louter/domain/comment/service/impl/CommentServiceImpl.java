@@ -3,7 +3,8 @@ package kr.it.louter.domain.comment.service.impl;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
-import kr.it.louter.domain.comment.dto.request.CommentRequest;
+import kr.it.louter.domain.comment.dto.request.CreateCommentRequest;
+import kr.it.louter.domain.comment.dto.request.UpdateCommentRequest;
 import kr.it.louter.domain.comment.dto.response.CommentResponse;
 import kr.it.louter.domain.comment.dto.response.MyCommentResponse;
 import kr.it.louter.domain.comment.entity.AnonymousCommentMapping;
@@ -84,7 +85,7 @@ public class CommentServiceImpl implements CommentService {
     // 댓글 생성
     @Override
     @Transactional
-    public CommentResponse createComment(Long postId, CommentRequest request) {
+    public CommentResponse createComment(Long postId, CreateCommentRequest request) {
         User currentUser = authService.getCurrentUser();
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new PostNotFoundException("해당 게시글을 찾을 수 없습니다."));
@@ -168,7 +169,7 @@ public class CommentServiceImpl implements CommentService {
     // 댓글 수정
     @Override
     @Transactional
-    public CommentResponse updateComment(Long postId, Long commentId, CommentRequest request) {
+    public CommentResponse updateComment(Long postId, Long commentId, UpdateCommentRequest request) {
         User currentUser = authService.getCurrentUser();
 
         Post post = postRepository.findById(postId)
@@ -185,13 +186,6 @@ public class CommentServiceImpl implements CommentService {
             throw new InvalidCommentException("삭제된 댓글은 수정할 수 없습니다.");
         }
         comment.setContent(request.getContent());
-        comment.setIsAnonymous(request.getIsAnonymous());
-
-        if (request.getIsAnonymous()) {
-            comment.setAnonymousName(getOrCreateAnonymousCommentNickname(post, currentUser));
-        } else {
-            comment.setAnonymousName(null);
-        }
         comment.setUpdatedAt(LocalDateTime.now());
 
         return CommentResponse.from(comment, commentRepository.countByParent_CommentId(comment.getCommentId()));
