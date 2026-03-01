@@ -36,7 +36,14 @@ public class CommentResponse {
     @NotNull
     private Boolean deleted;
 
+    @NotNull
+    private Integer replyCount;
+
     public static CommentResponse from(Comment comment) {
+        return from(comment, 0);
+    }
+
+    public static CommentResponse from(Comment comment, int replyCount) {
         String displayName = comment.getIsAnonymous()
                 ? comment.getAnonymousName()
                 : comment.getUser().getUserName();
@@ -54,6 +61,7 @@ public class CommentResponse {
                 .createdAt(comment.getCreatedAt())
                 .isAnonymous(comment.getIsAnonymous())
                 .deleted(comment.isDeleted())
+                .replyCount(replyCount)
                 .build();
     }
 }
