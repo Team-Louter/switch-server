@@ -6,7 +6,7 @@ import org.springframework.data.domain.Pageable;
 
 public interface HeartService {
     // 하트 토글
-    void likeOrUnlikePost(Long postId);
+    boolean likeOrUnlikePost(Long postId);
 
     // 특정 유저가 좋아요 누른 게시글 조회
     Page<MyPostResponse> getMyLikedPosts(Long userId, Pageable pageable);

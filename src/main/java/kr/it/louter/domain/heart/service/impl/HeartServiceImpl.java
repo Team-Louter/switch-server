@@ -29,18 +29,20 @@ public class HeartServiceImpl implements HeartService {
     // 하트 토글
     @Override
     @Transactional
-    public void likeOrUnlikePost(Long postId) {
+    public boolean likeOrUnlikePost(Long postId) {
         User currentUser = authService.getCurrentUser();
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new PostNotFoundException("게시글이 존재하지 않습니다."));
 
-        heartRepository.findByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId())
-                .ifPresentOrElse(
-                        heartRepository::delete,
-                        () -> heartRepository.save(
-                                new Heart(null, LocalDateTime.now(), post, currentUser)
-                        )
-                );
+        return heartRepository.findByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId())
+                .map(heart -> {
+                    heartRepository.delete(heart);
+                    return false;
+                })
+                .orElseGet(() -> {
+                    heartRepository.save(new Heart(null, LocalDateTime.now(), post, currentUser));
+                    return true;
+                });
     }
 
     // 특정 유저가 좋아요 누른 게시글 조회
