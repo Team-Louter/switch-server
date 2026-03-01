@@ -1,7 +1,8 @@
 package kr.it.louter.domain.comment.controller;
 
 import jakarta.validation.Valid;
-import kr.it.louter.domain.comment.dto.request.CommentRequest;
+import kr.it.louter.domain.comment.dto.request.CreateCommentRequest;
+import kr.it.louter.domain.comment.dto.request.UpdateCommentRequest;
 import kr.it.louter.domain.comment.dto.response.CommentResponse;
 import kr.it.louter.domain.comment.service.CommentService;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +18,7 @@ public class CommentController {
 
     @PostMapping
     public CommentResponse createComment(
-            @PathVariable Long postId, @Valid @RequestBody CommentRequest commentRequest) {
+            @PathVariable Long postId, @Valid @RequestBody CreateCommentRequest commentRequest) {
         return commentService.createComment(postId, commentRequest);
     }
 
@@ -34,7 +35,7 @@ public class CommentController {
     @PutMapping("/{commentId}")
     public CommentResponse updateComment(
             @PathVariable Long postId, @PathVariable Long commentId,
-            @Valid @RequestBody CommentRequest commentRequest) {
+            @Valid @RequestBody UpdateCommentRequest commentRequest) {
         return commentService.updateComment(postId, commentId, commentRequest);
     }
 

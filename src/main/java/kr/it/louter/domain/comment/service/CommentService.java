@@ -1,10 +1,12 @@
 package kr.it.louter.domain.comment.service;
 
 import kr.it.louter.domain.auth.entity.User;
-import kr.it.louter.domain.comment.dto.request.CommentRequest;
+import kr.it.louter.domain.comment.dto.request.CreateCommentRequest;
+import kr.it.louter.domain.comment.dto.request.UpdateCommentRequest;
 import kr.it.louter.domain.comment.dto.response.CommentResponse;
 import kr.it.louter.domain.comment.dto.response.MyCommentResponse;
 import kr.it.louter.domain.post.entity.Post;
+import org.hibernate.sql.Update;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -17,7 +19,7 @@ public interface CommentService {
     String getOrCreateAnonymousCommentNickname(Post post, User user);
 
     // 댓글 생성
-    CommentResponse createComment(Long postId, CommentRequest request);
+    CommentResponse createComment(Long postId, CreateCommentRequest request);
 
     // 부모 댓글만 조회
     List<CommentResponse> getRootComment(Long postId);
@@ -32,7 +34,7 @@ public interface CommentService {
     long countMyComments(Long userId);
 
     // 댓글 수정
-    CommentResponse updateComment(Long postId, Long commentId, CommentRequest request);
+    CommentResponse updateComment(Long postId, Long commentId, UpdateCommentRequest request);
 
     // 댓글 삭제
     void deleteComment(Long postId, Long commentId);
