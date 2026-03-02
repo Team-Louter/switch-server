@@ -1,7 +1,6 @@
 package kr.it.louter.domain.mentoring.controller;
 
 import jakarta.validation.Valid;
-import kr.it.louter.domain.auth.data.CustomOAuth2User;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.mentoring.dto.request.MentoringRequest;
 import kr.it.louter.domain.mentoring.dto.response.MentoringResponse;
@@ -9,7 +8,6 @@ import kr.it.louter.domain.mentoring.entity.MentoringMember;
 import kr.it.louter.domain.mentoring.service.MentoringService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,15 +21,14 @@ public class MentoringController {
 
     @PostMapping
     public MentoringResponse createMentoring(
-            @RequestBody @Valid MentoringRequest request,
-            @AuthenticationPrincipal CustomOAuth2User customOAuth2User) {
-        return mentoringService.createMentoring(request, customOAuth2User.getUser());
+            @RequestBody @Valid MentoringRequest request) {
+        return mentoringService.createMentoring(request);
     }
 
 
     @GetMapping
-    public List<MentoringResponse> getMentorings(@AuthenticationPrincipal CustomOAuth2User customOAuth2User) {
-        return mentoringService.getMentorings(customOAuth2User.getUser());
+    public List<MentoringResponse> getMentorings() {
+        return mentoringService.getMentorings();
     }
 
     @GetMapping("/{mentoringId}/members")
@@ -44,9 +41,8 @@ public class MentoringController {
     @PutMapping("/{mentoringId}")
     public MentoringResponse updateMentoring(
             @PathVariable Long mentoringId,
-            @RequestBody @Valid MentoringRequest request,
-            @AuthenticationPrincipal CustomOAuth2User customOAuth2User) {
-        return mentoringService.updateMentoring(mentoringId, request, customOAuth2User.getUser());
+            @RequestBody @Valid MentoringRequest request) {
+        return mentoringService.updateMentoring(mentoringId, request);
     }
 
     @DeleteMapping("/{mentoringId}")

@@ -6,6 +6,7 @@ import kr.it.louter.domain.auth.jwt.JwtFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -57,6 +58,18 @@ public class SecurityConfig {
                                 "/extra-signup",
                                 "/files/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/api-docs").permitAll()
+
+                        // LEADER
+                        .requestMatchers("/admin/**").hasRole("LEADER")
+
+                        // LEADER & MENTOR
+                        .requestMatchers(HttpMethod.GET, "/studies").hasAnyRole("LEADER", "MENTOR")
+                        .requestMatchers(HttpMethod.PUT, "/posts/{postId}/pin").hasAnyRole("LEADER", "MENTOR")
+                        .requestMatchers(HttpMethod.POST, "/mentoring").hasAnyRole("LEADER", "MENTOR")
+                        .requestMatchers(HttpMethod.PUT, "/mentoring/{mentoringId}").hasAnyRole("LEADER", "MENTOR")
+
+                        // MENTEE
+                        .requestMatchers(HttpMethod.POST, "/studies").hasAnyRole("MENTEE")
                         .anyRequest().authenticated()
                 )
                 .oauth2Login(oauth2 -> oauth2
@@ -73,6 +86,11 @@ public class SecurityConfig {
                             response.setContentType("application/json");
                             response.getWriter().write("{\"error\": \"Unauthorized\", \"message\": \"Authentication required\"}");
                         })
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                            response.setContentType("application/json;charset=UTF-8");
+                            response.getWriter().write("{\"success\": false, \"error_name\": \"AccessDeniedException\", \"message\": \"접근 권한이 없습니다.\"}");
+                        })
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
@@ -82,7 +100,6 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // 프론트엔드 주소 허용 (예: localhost:3000, localhost:8080 등)
         configuration.setAllowedOriginPatterns(List.of("*"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));

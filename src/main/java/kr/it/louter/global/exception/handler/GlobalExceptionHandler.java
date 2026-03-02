@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.lang.IllegalArgumentException;
+import java.nio.file.AccessDeniedException;
 import java.util.Map;
 
 @RestControllerAdvice
@@ -43,6 +44,17 @@ public class GlobalExceptionHandler {
                 "error_name", "IllegalArgumentException",
                 "message", e.getMessage()
         ));
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Object> handleAccessDenied(AccessDeniedException e) {
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)    // 403
+                .body(Map.of(
+                        "success", false,
+                        "error_name", "AccessDeniedException",
+                        "message", "접근 권한이 없습니다."
+                ));
     }
 
     @ExceptionHandler(NotFoundException.class)

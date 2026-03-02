@@ -9,13 +9,13 @@ import kr.it.louter.domain.mentoring.entity.MentoringMember;
 import java.util.List;
 
 public interface MentoringService {
-    MentoringResponse createMentoring(MentoringRequest request, User currentUser);
+    MentoringResponse createMentoring(MentoringRequest request);
 
-    List<MentoringResponse> getMentorings(User currentUser);
+    List<MentoringResponse> getMentorings();
 
     List<MentoringMember> getMembers(Long mentoringId, Role role);
 
-    MentoringResponse updateMentoring(Long mentoringId, MentoringRequest request, User currentUser);
+    MentoringResponse updateMentoring(Long mentoringId, MentoringRequest request);
 
     void deleteMentoring(Long mentoringId);
 }

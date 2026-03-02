@@ -3,6 +3,7 @@ package kr.it.louter.domain.mentoring.service.impl;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.repository.UserRepository;
+import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.mentoring.dto.request.MentoringRequest;
 import kr.it.louter.domain.mentoring.dto.response.MentoringResponse;
 import kr.it.louter.domain.mentoring.entity.Mentoring;
@@ -11,7 +12,6 @@ import kr.it.louter.domain.mentoring.exception.MentoringNotFoundException;
 import kr.it.louter.domain.mentoring.repository.MentoringMemberRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringRepository;
 import kr.it.louter.domain.mentoring.service.MentoringService;
-import kr.it.louter.domain.post.exception.ForbiddenAccessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,15 +26,13 @@ public class MentoringServiceImpl implements MentoringService {
     private final MentoringRepository mentoringRepository;
     private final MentoringMemberRepository mentoringMemberRepository;
     private final UserRepository userRepository;
+    private final AuthService authService;
 
     // 멘토링 방 생성 및 멤버 등록
     @Override
     @Transactional
-    public MentoringResponse createMentoring(MentoringRequest request, User currentUser) {
-
-        if (currentUser.getRole() == Role.MENTEE) {
-            throw new ForbiddenAccessException("멘토만 방을 생성할 수 있습니다.");
-        }
+    public MentoringResponse createMentoring(MentoringRequest request) {
+        User currentUser = authService.getCurrentUser();
 
         List<User> invitedUsers = userRepository.findAllById(request.getMemberIds());
 
@@ -57,7 +55,8 @@ public class MentoringServiceImpl implements MentoringService {
     // 내가 속한 멘토링 방 목록 조회
     @Override
     @Transactional(readOnly = true)
-    public List<MentoringResponse> getMentorings(User currentUser) {
+    public List<MentoringResponse> getMentorings() {
+        User currentUser = authService.getCurrentUser();
         return mentoringRepository.findAll()
                 .stream()
                 .map(MentoringResponse::from)
@@ -77,11 +76,8 @@ public class MentoringServiceImpl implements MentoringService {
     // 멘토링 방 이름 수정
     @Override
     @Transactional
-    public MentoringResponse updateMentoring(Long mentoringId, MentoringRequest request, User currentUser) {
-
-        if (currentUser.getRole() == Role.MENTEE) {
-            throw new ForbiddenAccessException("멘토만 방을 수정할 수 있습니다.");
-        }
+    public MentoringResponse updateMentoring(Long mentoringId, MentoringRequest request) {
+        User currentUser = authService.getCurrentUser();
 
         Mentoring mentoring = mentoringRepository.findById(mentoringId)
                 .orElseThrow(() -> new MentoringNotFoundException("해당 멘토링 방을 찾을 수 없습니다."));

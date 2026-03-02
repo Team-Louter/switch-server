@@ -275,7 +275,6 @@ public class PostServiceImpl implements PostService {
 
     // 고정
     @Override
-    @PreAuthorize("hasAnyRole('MENTOR', 'LEADER')")
     @Transactional
     public void setPin(Long postId, boolean pinned) {
         Post post = postRepository.findByPostId(postId)

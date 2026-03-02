@@ -45,7 +45,6 @@ public class StudyServiceImpl implements StudyService {
     }
 
     @Override
-    @PreAuthorize("hasAnyRole('MENTOR', 'LEADER')")
     @Transactional(readOnly = true)
     public List<StudyResponse> getStudies() {
         return studyRepository.findAll().stream()
