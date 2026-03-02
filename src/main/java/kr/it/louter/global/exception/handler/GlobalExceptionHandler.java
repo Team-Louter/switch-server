@@ -13,12 +13,12 @@ import java.nio.file.AccessDeniedException;
 import java.util.Map;
 
 @RestControllerAdvice
-@RequestMapping(produces = MediaType.APPLICATION_JSON_VALUE)
 public class GlobalExceptionHandler {
     @ExceptionHandler(NoAuthorityException.class)
     public ResponseEntity<Object> handleNoAuthority(NoAuthorityException e) {
         return ResponseEntity
                 .status(HttpStatus.FORBIDDEN)    // 401
+                .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of(
                         "success", false,
                         "error_name", "NoAuthorityException",
@@ -30,6 +30,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Object> handleAlreadyUsing(AlreadyUsingException e) {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)    // 409
+                .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of(
                         "success", false,
                         "error_name", "AlreadyUsingIdException",
@@ -39,7 +40,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Object> handleIllegalArgs(IllegalArgumentException e) {
-        return ResponseEntity.badRequest().body(Map.of(
+        return ResponseEntity.badRequest()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of(
                 "success", false,
                 "error_name", "IllegalArgumentException",
                 "message", e.getMessage()
@@ -50,6 +53,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Object> handleAccessDenied(AccessDeniedException e) {
         return ResponseEntity
                 .status(HttpStatus.FORBIDDEN)    // 403
+                .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of(
                         "success", false,
                         "error_name", "AccessDeniedException",
@@ -61,6 +65,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Object> handleNotFound(NotFoundException e) {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)   // 404
+                .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of(
                         "success", false,
                         "error_name", "NotFoundException",
@@ -70,7 +75,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<Object> handleBusiness(BusinessException e) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of(
                 "success", false,
                 "error_name", e.getClass().getSimpleName(),
                 "message", e.getMessage()
@@ -79,7 +86,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Object> handleUnknown(Exception e) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of(
                 "success", false,
                 "error_name", "InternalServerError",
                 "message", "서버 오류가 발생했습니다."
