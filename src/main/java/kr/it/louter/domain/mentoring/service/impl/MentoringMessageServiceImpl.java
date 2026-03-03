@@ -1,6 +1,5 @@
 package kr.it.louter.domain.mentoring.service.impl;
 
-import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.mentoring.dto.request.CreateMessageRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateMessageRequest;
