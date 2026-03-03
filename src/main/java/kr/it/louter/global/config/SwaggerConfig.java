@@ -28,7 +28,7 @@ public class SwaggerConfig {
         return new OpenAPI()
                 .servers(List.of(
                         new Server().url("http://localhost:8080").description("Local"),
-                        new Server().url("https://louter.site").description("Production")
+                        new Server().url("https://api.louter.site").description("Production")
                 ))
                 .components(new Components().addSecuritySchemes(HttpHeaders.AUTHORIZATION, securityScheme))
                 .addSecurityItem(securityRequirement)
