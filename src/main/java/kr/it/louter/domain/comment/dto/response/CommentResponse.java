@@ -49,7 +49,7 @@ public class CommentResponse {
                 : comment.getUser().getUserName();
 
         String displayProfile = comment.getIsAnonymous()
-                ? "https://louter.site/files/download/5d69b69d-9e8b-4f65-a425-ed135cf162ab.png"
+                ? "https://api.louter.site/files/download/13693bd1-8eb0-4b74-a0cc-eb6d3d55d65a.png"
                 : comment.getUser().getProfileImageUrl();
 
         return CommentResponse.builder()
