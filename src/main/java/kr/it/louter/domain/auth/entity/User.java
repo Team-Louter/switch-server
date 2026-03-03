@@ -48,7 +48,7 @@ public class User {
     @Column(name = "hakbun", nullable = true)
     private Integer hakbun;
 
-    @Column(name = "generation", nullable = false)
+    @Column(name = "generation", nullable = true)
     private Integer generation;
 
     @Enumerated(EnumType.STRING)
