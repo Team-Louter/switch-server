@@ -21,6 +21,7 @@ import java.io.IOException;
 public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
     private final JwtTokenProvider jwtTokenProvider;
     private final RedisService redisService;
+    private static final String FRONTEND_URL = "https://www.louter.site";
 
     @Override
     public void onAuthenticationSuccess(
@@ -42,25 +43,25 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
 
         ResponseCookie accessTokenCookie = ResponseCookie.from("access_token", accessToken)
                 .httpOnly(true)
-                .secure(false) // 배포 시 true 변경
+                .secure(true)
                 .path("/")
                 .maxAge(60 * 60)
-                .sameSite("Lax")
+                .sameSite("None")
                 .build();
         ResponseCookie refreshTokenCookie = ResponseCookie.from("refresh_token", refreshToken)
                 .httpOnly(true)
-                .secure(false) // 배포 시 true 변경
+                .secure(true)
                 .path("/")
                 .maxAge(7 * 24 * 60 * 60)
-                .sameSite("Lax")
+                .sameSite("None")
                 .build();
         response.addHeader("Set-Cookie", accessTokenCookie.toString());
         response.addHeader("Set-Cookie", refreshTokenCookie.toString());
 
         if (!user.isRegistered()) {
-            response.sendRedirect("/extra-signup?token=" + accessToken);
+            response.sendRedirect(FRONTEND_URL + "/extra-signup?token=" + accessToken);
         } else {
-            response.sendRedirect("/main?token=" + accessToken);
+            response.sendRedirect(FRONTEND_URL + "/main?token=" + accessToken);
         }
     }
 }
