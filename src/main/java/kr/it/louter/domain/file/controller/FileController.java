@@ -1,5 +1,6 @@
 package kr.it.louter.domain.file.controller;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import kr.it.louter.domain.file.service.FileService;
@@ -20,6 +21,9 @@ import java.util.Map;
 public class FileController {
     private final FileService fileService;
 
+    @Value("${app.backend-url}")
+    private String backendUrl;
+
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Map<String, String>> uploadFile(@RequestPart("file") MultipartFile file) {
         String fileName = fileService.storeFile(file);
@@ -28,11 +32,7 @@ public class FileController {
             throw new RuntimeException("File name is null");
         }
 
-        String fileDownloadUri = ServletUriComponentsBuilder.fromCurrentContextPath()
-                .scheme("https")
-                .path("/files/download/")
-                .path(fileName)
-                .toUriString();
+        String fileDownloadUri = backendUrl + "/files/download/" + fileName;
 
         return ResponseEntity.ok(Map.of("url", fileDownloadUri));
     }
