@@ -57,3 +57,6 @@ club:
 openai:
   api-key: ${OPENAI_API_KEY}
   model: gpt-4o
+
+app:
+  backend-url: https://api.louter.site
