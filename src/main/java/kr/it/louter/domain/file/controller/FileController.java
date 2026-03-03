@@ -29,6 +29,7 @@ public class FileController {
         }
 
         String fileDownloadUri = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .scheme("https")
                 .path("/files/download/")
                 .path(fileName)
                 .toUriString();
