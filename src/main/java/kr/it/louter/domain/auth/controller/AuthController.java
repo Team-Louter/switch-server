@@ -2,10 +2,7 @@ package kr.it.louter.domain.auth.controller;
 
 import jakarta.servlet.http.HttpServletResponse;
 import kr.it.louter.domain.auth.data.CustomOAuth2User;
-import kr.it.louter.domain.auth.dto.request.GoogleExtraRequest;
-import kr.it.louter.domain.auth.dto.request.LoginRequest;
-import kr.it.louter.domain.auth.dto.request.SendVerificationEmailRequest;
-import kr.it.louter.domain.auth.dto.request.SignupRequest;
+import kr.it.louter.domain.auth.dto.request.*;
 import kr.it.louter.domain.auth.dto.response.LoginResponse;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.exception.UserNotFoundException;
@@ -148,5 +145,12 @@ public class AuthController {
         } else {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("인증 실패");
         }
+    }
+
+    // 이메일 찾기
+    @PostMapping("/find-email")
+    public ResponseEntity<Map<String, String>> findEmail(@RequestBody FindEmailRequest request) {
+        String email = authService.findEmail(request.getUserName(), request.getHakbun());
+        return ResponseEntity.ok(Map.of("email", email));
     }
 }

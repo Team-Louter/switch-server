@@ -23,4 +23,6 @@ public interface AuthService {
     User getCurrentUser();
 
     int determineGenerationByHakbun(Integer hakbun);
+
+    String findEmail(String userName, Integer hakbun);
 }
