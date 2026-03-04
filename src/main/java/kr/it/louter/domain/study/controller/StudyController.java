@@ -5,6 +5,7 @@ import kr.it.louter.domain.study.dto.request.UpdateStudyRequest;
 import kr.it.louter.domain.study.dto.response.StudyResponse;
 import kr.it.louter.domain.study.service.StudyService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,6 +26,10 @@ public class StudyController {
         return studyService.getStudies();
     }
 
+    @GetMapping("/me")
+    public List<StudyResponse> getMyStudies() {
+        return studyService.getMyStudies();
+    }
     @GetMapping("/{studyId}")
     public StudyResponse getStudy(@PathVariable Long studyId) {
         return studyService.getStudy(studyId);
