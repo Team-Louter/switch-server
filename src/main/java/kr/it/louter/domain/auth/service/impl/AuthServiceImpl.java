@@ -13,6 +13,7 @@ import kr.it.louter.domain.auth.jwt.JwtUtil;
 import kr.it.louter.domain.auth.repository.NicknameRepository;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
+import kr.it.louter.domain.auth.service.EmailService;
 import kr.it.louter.domain.auth.service.RedisService;
 import kr.it.louter.domain.auth.service.ValidationService;
 import kr.it.louter.global.exception.AuthenticationException;
@@ -198,6 +199,17 @@ public class AuthServiceImpl implements AuthService {
             default -> throw new ValidationException("잘못된 학번입니다.");
         };
     }
+
+    @Override
+    public String findUserEmail(String userName, Integer hakbun) {
+        User user = userRepository.findByUserNameAndHakbun(userName, hakbun)
+                .orElseThrow(() -> new UserNotFoundException("일치하는 사용자 정보가 없습니다."));
+        if (user.getUserProvider() != Provider.SELF) {
+            throw new SocialAccountLoginException("소셜 로그인 사용자입니다.");
+        }
+        return user.getUserEmail();
+    }
+
 
     @Transactional
     protected List<String> assignNicknames() {
