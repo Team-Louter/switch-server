@@ -25,6 +25,12 @@ public class Study {
     @JoinColumn(name = "user_id")
     private User user;
 
+    @Column(name = "month", nullable = false)
+    private Integer month;
+
+    @Column(name = "week_number", nullable = false)
+    private Integer weekNumber;
+
     @Column(name = "title", length = 30, nullable = false)
     private String title;
 
