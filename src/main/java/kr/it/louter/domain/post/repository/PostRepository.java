@@ -42,7 +42,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
         left join Heart h on h.post = p
         where p.createdAt >= :since
         group by p
-        order by count(h) desc, p.createdAt desc
+        order by count(h) desc, p.viewers desc, p.createdAt desc
     """)
     List<Post> getPopularPosts(@Param("since") LocalDateTime since, Pageable pageable);
 
