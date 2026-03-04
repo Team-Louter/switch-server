@@ -153,4 +153,17 @@ public class AuthController {
         String email = authService.findEmail(request.getUserName(), request.getHakbun());
         return ResponseEntity.ok(Map.of("email", email));
     }
+
+    @PostMapping("/find-password")
+    public ResponseEntity<Void> findPassword(@RequestBody FindPasswordRequest request) {
+        authService.findPassword(request.getUserEmail());
+        return ResponseEntity.ok().build();
+    }
+
+    // 비밀번호 초기화
+    @PostMapping("/reset-password")
+    public ResponseEntity<Void> resetPassword(@RequestBody ResetPasswordRequest request) {
+        authService.resetPassword(request);
+        return ResponseEntity.ok().build();
+    }
 }

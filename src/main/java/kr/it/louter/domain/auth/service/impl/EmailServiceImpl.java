@@ -13,8 +13,6 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Random;
 
 @Service
@@ -74,5 +72,28 @@ public class EmailServiceImpl implements EmailService {
             redisService.deleteRefreshToken(EMAIL_CODE_PREFIX + email);
         }
         return isMatch;
+    }
+
+    @Override
+    public void sendPasswordResetEmail(String userEmail, String token) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+            helper.setFrom(FROM_EMAIL);
+            helper.setTo(userEmail);
+            helper.setSubject("Louter 비밀번호 재설정");
+
+            Context context = new Context();
+            context.setVariable("resetLink", "https://louter.site/reset-password?token=" + token);
+
+            String html = templateEngine.process("resetPassword", context);
+            helper.setText(html, true);
+            helper.addInline("image", new ClassPathResource("static/Louter.png"));
+
+            mailSender.send(message);
+        } catch (Exception e) {
+            throw new MailSendException("전송 중 오류: " + e.getMessage());
+        }
     }
 }

@@ -6,4 +6,6 @@ public interface EmailService {
     String sendVerificationEmail(SendVerificationEmailRequest request);
 
     Boolean verifyEmail(String email, String inputCode);
+
+    void sendPasswordResetEmail(String userEmail, String token);
 }
