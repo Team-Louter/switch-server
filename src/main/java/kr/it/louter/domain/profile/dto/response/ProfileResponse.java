@@ -1,6 +1,7 @@
 package kr.it.louter.domain.profile.dto.response;
 
 import kr.it.louter.domain.auth.entity.Major;
+import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import lombok.Builder;
 import lombok.Getter;
@@ -20,6 +21,7 @@ public class ProfileResponse {
     private List<Major> majors;
     private String githubUrl;
     private String linkedinUrl;
+    private Role role;
 
     private Long postCount;
     private Long commentCount;
@@ -38,6 +40,7 @@ public class ProfileResponse {
                 .majors(user.getMajors())
                 .githubUrl(user.getGithubUrl())
                 .linkedinUrl(user.getLinkedinUrl())
+                .role(user.getRole())
                 .postCount(postCount)
                 .commentCount(commentCount)
                 .likedPostCount(likePostCount)
