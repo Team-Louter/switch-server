@@ -13,7 +13,6 @@ import kr.it.louter.domain.study.repository.StudyRepository;
 import kr.it.louter.domain.study.service.AiSummaryService;
 import kr.it.louter.domain.study.service.StudyService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,6 +34,8 @@ public class StudyServiceImpl implements StudyService {
 
         Study study = Study.builder()
                 .user(currentUser)
+                .month(request.getMonth())
+                .weekNumber(request.getWeekNumber())
                 .title(request.getTitle())
                 .content(request.getContent())
                 .summary(aiResponse.getSummary())
