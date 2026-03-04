@@ -18,8 +18,8 @@ public class MentoringMessageController {
 
     @PostMapping
     public MessageResponse createMessage(
-            @RequestBody CreateMessageRequest request,
-            @RequestPart List<MultipartFile> files) {
+            @RequestPart("request") CreateMessageRequest request,
+            @RequestPart(value = "files", required = false) List<MultipartFile> files) {
         return mentoringMessageService.createMessage(request, files);
     }
 
