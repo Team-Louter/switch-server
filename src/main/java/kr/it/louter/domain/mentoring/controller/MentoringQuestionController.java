@@ -8,6 +8,7 @@ import kr.it.louter.domain.mentoring.entity.Status;
 import kr.it.louter.domain.mentoring.service.MentoringQuestionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -22,7 +23,7 @@ public class MentoringQuestionController {
 
     @PostMapping
     public QuestionResponse createQuestion(
-            @RequestPart("request") @Valid CreateQuestionRequest request,
+            @RequestPart("request") CreateQuestionRequest request,
             @RequestPart(value = "files", required = false) List<MultipartFile> files
     ) {
         return mentoringQuestionService.createQuestion(request, files);
