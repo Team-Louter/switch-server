@@ -54,6 +54,17 @@ public class StudyServiceImpl implements StudyService {
     }
 
     @Override
+    @Transactional
+    public List<StudyResponse> getMyStudies() {
+        User currentUser = authService.getCurrentUser();
+
+        return studyRepository.findAllByUserOrderByMonthAscWeekNumberAsc(currentUser)
+                .stream()
+                .map(StudyResponse::from)
+                .toList();
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public StudyResponse getStudy(Long studyId) {
         User currentUser = authService.getCurrentUser();
