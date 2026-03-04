@@ -80,13 +80,10 @@ public class ProfileController {
 
     // 이메일 인증
     @GetMapping("/withdrawal/verify")
-    public ResponseEntity<String> verifyCode(
-            @RequestParam String inputCode) {
-        if (profileService.verifyEmail(inputCode)) {
-            profileService.deleteByEmail();
+    public ResponseEntity<String> verifyCode(@RequestParam String inputCode) {
+        if (profileService.verifyAndDelete(inputCode)) {
             return ResponseEntity.ok("인증 성공 및 탈퇴 완료");
-        } else {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("인증 실패");
         }
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("인증 실패");
     }
 }

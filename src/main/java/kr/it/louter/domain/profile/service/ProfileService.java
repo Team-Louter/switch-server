@@ -13,8 +13,6 @@ public interface ProfileService {
     // 회원 탈퇴 이메일 인증
     String sendWithdrawalEmail();
 
-    Boolean verifyEmail(String inputCode);
-
-    // 유저 탈퇴
-    void deleteByEmail();
+    // 이메일 인증 및 삭제
+    boolean verifyAndDelete(String inputCode);
 }

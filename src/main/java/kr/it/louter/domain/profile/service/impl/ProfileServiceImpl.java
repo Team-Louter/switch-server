@@ -3,7 +3,6 @@ package kr.it.louter.domain.profile.service.impl;
 import jakarta.mail.internet.MimeMessage;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.exception.MailSendException;
-import kr.it.louter.domain.auth.exception.UserNotFoundException;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.auth.service.RedisService;
@@ -23,8 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Random;
 
 @Service
@@ -151,29 +148,21 @@ public class ProfileServiceImpl implements ProfileService {
         }
     }
 
-    // 이메일 인증
+    // 이메일 인증 및 삭제
+    @Transactional
     @Override
-    public Boolean verifyEmail(String inputCode) {
+    public boolean verifyAndDelete(String inputCode) {
         User currentUser = authService.getCurrentUser();
-        String savedCode = redisService.getRefreshToken(WITHDRAWAL_CODE_PREFIX + currentUser.getUserEmail());
-        if (savedCode == null) {
+        String savedCode = redisService.getRefreshToken(
+                WITHDRAWAL_CODE_PREFIX + currentUser.getUserEmail()
+        );
+
+        if (savedCode == null || !savedCode.equals(inputCode)) {
             return false;
         }
-        boolean isMatch = savedCode.equals(inputCode);
-        if (isMatch) {
-            redisService.deleteRefreshToken(WITHDRAWAL_CODE_PREFIX + currentUser.getUserEmail());
-        }
-        return isMatch;
+        redisService.deleteRefreshToken(WITHDRAWAL_CODE_PREFIX + currentUser.getUserEmail());
+        redisService.deleteRefreshToken(currentUser.getUserEmail());
+        userRepository.deleteById(currentUser.getUserId());
+        return true;
     }
-
-    // 유저 탈퇴
-    @Override
-    @Transactional
-    public void deleteByEmail() {
-        User currentUser = authService.getCurrentUser();
-        User user = userRepository.findByUserEmail(currentUser.getUserEmail())
-                .orElseThrow(() -> new UserNotFoundException("유저 없음"));
-        userRepository.delete(user);
-    }
-
 }

@@ -2,6 +2,7 @@ package kr.it.louter.domain.auth.service.impl;
 
 import kr.it.louter.domain.auth.dto.request.GoogleExtraRequest;
 import kr.it.louter.domain.auth.dto.request.LoginRequest;
+import kr.it.louter.domain.auth.dto.request.ResetPasswordRequest;
 import kr.it.louter.domain.auth.dto.request.SignupRequest;
 import kr.it.louter.domain.auth.entity.Nickname;
 import kr.it.louter.domain.auth.entity.Provider;
@@ -18,6 +19,7 @@ import kr.it.louter.domain.auth.service.RedisService;
 import kr.it.louter.domain.auth.service.ValidationService;
 import kr.it.louter.global.exception.AuthenticationException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,11 +27,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Value;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
@@ -43,6 +43,7 @@ public class AuthServiceImpl implements AuthService {
     private final JwtUtil jwtUtil;
     private final RedisService redisService;
     private final NicknameRepository nicknameRepository;
+    private final EmailService emailService;
 
     @Override
     @Transactional
@@ -201,15 +202,51 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public String findUserEmail(String userName, Integer hakbun) {
+    public String findEmail(String userName, Integer hakbun){
         User user = userRepository.findByUserNameAndHakbun(userName, hakbun)
-                .orElseThrow(() -> new UserNotFoundException("일치하는 사용자 정보가 없습니다."));
+                .orElseThrow(() -> new UserNotFoundException("해당 정보를 가진 사용자가 없습니다."));
+      
         if (user.getUserProvider() != Provider.SELF) {
             throw new SocialAccountLoginException("소셜 로그인 사용자입니다.");
         }
         return user.getUserEmail();
     }
 
+    @Override
+    @Transactional
+    public void findPassword(String userEmail) {
+        User user = userRepository.findByUserEmail(userEmail)
+                .orElseThrow(() -> new UserNotFoundException("해당 정보를 가진 사용자가 없습니다."));
+        if (user.getUserProvider() != Provider.SELF) {
+            throw new SocialAccountLoginException("소셜 로그인 사용자입니다.");
+        }
+        String token = UUID.randomUUID().toString();
+        log.info("Reset Token: {}", token);
+        String key = "PasswordReset:" + token;
+        redisService.setRefreshToken(key, userEmail, 30 * 60 * 1000L);
+
+        emailService.sendPasswordResetEmail(userEmail, token);
+    }
+
+    @Override
+    @Transactional
+    public void resetPassword(ResetPasswordRequest request) {
+        String key = "PasswordReset:" + request.getToken();
+        String userEmail = redisService.getRefreshToken(key);
+
+        if (userEmail == null) {
+            throw new InvalidTokenException("링크가 만료되었거나 유효하지 않습니다.");
+        }
+
+        validationService.checkPassword(request.getNewPassword(), request.getConfirmPassword());
+        User user = userRepository.findByUserEmail(userEmail)
+                .orElseThrow(() -> new UserNotFoundException("유저를 찾을 수 없습니다."));
+
+        user.setUserPassword(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(user);
+
+        redisService.deleteRefreshToken(key);
+    }
 
     @Transactional
     protected List<String> assignNicknames() {

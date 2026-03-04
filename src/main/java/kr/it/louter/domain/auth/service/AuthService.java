@@ -2,6 +2,7 @@ package kr.it.louter.domain.auth.service;
 
 import kr.it.louter.domain.auth.dto.request.GoogleExtraRequest;
 import kr.it.louter.domain.auth.dto.request.LoginRequest;
+import kr.it.louter.domain.auth.dto.request.ResetPasswordRequest;
 import kr.it.louter.domain.auth.dto.request.SignupRequest;
 import kr.it.louter.domain.auth.entity.User;
 
@@ -24,5 +25,9 @@ public interface AuthService {
 
     int determineGenerationByHakbun(Integer hakbun);
 
-    String findUserEmail(String userName, Integer hakbun);
+    String findEmail(String userName, Integer hakbun);
+
+    void findPassword(String userEmail);
+
+    void resetPassword(ResetPasswordRequest request);
 }
