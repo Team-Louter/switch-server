@@ -205,6 +205,7 @@ public class AuthServiceImpl implements AuthService {
     public String findEmail(String userName, Integer hakbun){
         User user = userRepository.findByUserNameAndHakbun(userName, hakbun)
                 .orElseThrow(() -> new UserNotFoundException("해당 정보를 가진 사용자가 없습니다."));
+      
         if (user.getUserProvider() != Provider.SELF) {
             throw new SocialAccountLoginException("소셜 로그인 사용자입니다.");
         }

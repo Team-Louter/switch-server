@@ -8,9 +8,9 @@ import lombok.Setter;
 @Getter
 @Setter
 public class FindEmailRequest {
-    @NotBlank
-    private String userName;
-
     @NotNull
     private Integer hakbun;
+
+    @NotBlank
+    private String userName;
 }

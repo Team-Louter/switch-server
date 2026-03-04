@@ -62,6 +62,7 @@ public class ProfileServiceImpl implements ProfileService {
                 .majors(currentUser.getMajors())
                 .githubUrl(currentUser.getGithubUrl())
                 .linkedinUrl(currentUser.getLinkedinUrl())
+                .role(currentUser.getRole())
                 .postCount(postService.countMyPosts(userId))
                 .commentCount(commentService.countMyComments(userId))
                 .likedPostCount(heartService.countMyHearts(userId))

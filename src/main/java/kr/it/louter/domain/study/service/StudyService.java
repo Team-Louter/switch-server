@@ -11,6 +11,8 @@ public interface StudyService {
 
     List<StudyResponse> getStudies();
 
+    List<StudyResponse> getMyStudies();
+
     StudyResponse getStudy(Long studyId);
 
     StudyResponse updateStudy(Long studyId, UpdateStudyRequest request);
