@@ -19,6 +19,9 @@ public class PostResponse {
     private Long postId;
 
     @NotNull
+    private Long userId;
+
+    @NotNull
     private String userName;
 
     @NotNull
@@ -73,6 +76,7 @@ public class PostResponse {
 
         return PostResponse.builder()
                 .postId(post.getPostId())
+                .userId(post.getUser().getUserId())
                 .userName(displayName)
                 .userProfileImageUrl(displayProfile)
                 .postTitle(post.getPostTitle())

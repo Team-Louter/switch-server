@@ -15,6 +15,9 @@ public class CommentResponse {
     @NotNull
     private Long commentId;
 
+    @NotNull
+    private Long userId;
+
     @NotBlank
     private String userName;
 
@@ -54,6 +57,7 @@ public class CommentResponse {
 
         return CommentResponse.builder()
                 .commentId(comment.getCommentId())
+                .userId(comment.getUser().getUserId())
                 .userName(displayName)
                 .userProfileImageUrl(displayProfile)
                 .content(comment.isDeleted() ? "삭제된 댓글입니다." : comment.getContent())
