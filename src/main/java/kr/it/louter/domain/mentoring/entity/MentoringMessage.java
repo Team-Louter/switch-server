@@ -7,6 +7,8 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Getter
@@ -31,6 +33,9 @@ public class MentoringMessage {
 
     @Column(name = "content", nullable = false, length = 700)
     private String content;
+
+    @OneToMany(mappedBy = "message", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MentoringFile> files = new ArrayList<>();
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
