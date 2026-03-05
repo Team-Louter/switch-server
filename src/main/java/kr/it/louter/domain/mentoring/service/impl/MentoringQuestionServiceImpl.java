@@ -90,7 +90,7 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
         return QuestionResponse.from(question);
     }
 
-    // 질문 수정 (파일은 수정 불가)
+    // 질문 수정
     @Override
     @Transactional
     public QuestionResponse updateQuestion(Long questionId, UpdateQuestionRequest request) {
@@ -99,6 +99,20 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
 
         question.setTitle(request.getTitle());
         question.setContent(request.getContent());
+
+        List<MentoringFile> mentoringFiles = request.getFiles() == null
+                ? List.of()
+                : request.getFiles().stream()
+                .map(f -> MentoringFile.builder()
+                        .fileUrl(f.getFileUrl())
+                        .fileName(f.getFileName())
+                        .fileType(f.getFileType())
+                        .fileSize(f.getFileSize())
+                        .targetType(f.getTargetType())
+                        .targetId(f.getTargetId())
+                        .question(question)
+                        .build())
+                .toList();
 
         return QuestionResponse.from(question);
     }
