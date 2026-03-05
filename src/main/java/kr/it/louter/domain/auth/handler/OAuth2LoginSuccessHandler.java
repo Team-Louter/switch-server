@@ -21,7 +21,7 @@ import java.io.IOException;
 public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
     private final JwtTokenProvider jwtTokenProvider;
     private final RedisService redisService;
-    private static final String FRONTEND_URL = "https://www.louter.site";
+    private static final String FRONTEND_URL = "https://switch.louter.site";
 
     @Override
     public void onAuthenticationSuccess(
