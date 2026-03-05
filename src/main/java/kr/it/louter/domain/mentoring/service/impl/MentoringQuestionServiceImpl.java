@@ -49,8 +49,6 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
                 .content(request.getContent())
                 .build();
 
-        mentoringQuestionRepository.save(question);
-
         // 파일 존재 시 url 저장
         List<MentoringFile> mentoringFiles = request.getFiles() == null
                 ? List.of()
