@@ -11,7 +11,7 @@ import java.util.List;
 
 public interface MentoringQuestionService {
 
-    QuestionResponse createQuestion(CreateQuestionRequest request, List<MultipartFile> files);
+    QuestionResponse createQuestion(CreateQuestionRequest request);
 
     List<QuestionResponse> getQuestions();
 
