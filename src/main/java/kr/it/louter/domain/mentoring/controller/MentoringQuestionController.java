@@ -23,10 +23,9 @@ public class MentoringQuestionController {
 
     @PostMapping
     public QuestionResponse createQuestion(
-            @RequestPart("request") CreateQuestionRequest request,
-            @RequestPart(value = "files", required = false) List<MultipartFile> files
+            @RequestPart("request") CreateQuestionRequest request
     ) {
-        return mentoringQuestionService.createQuestion(request, files);
+        return mentoringQuestionService.createQuestion(request);
     }
 
     @PatchMapping("/{questionId}/status")
@@ -56,7 +55,7 @@ public class MentoringQuestionController {
     }
 
     @PutMapping("/{questionId}")
-    public QuestionResponse updateQuestion(
+    public QuestionResponse updateQuestion(t
             @PathVariable Long questionId,
             @RequestBody UpdateQuestionRequest request
     ) {

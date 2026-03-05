@@ -30,8 +30,6 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
 
     private final MentoringQuestionRepository mentoringQuestionRepository;
     private final MentoringRepository mentoringRepository;
-    private final MentoringFileRepository mentoringFileRepository;
-    private final FileService fileService;
     private final MentoringMessageRepository mentoringMessageRepository;
     private final AuthService authService;
 
