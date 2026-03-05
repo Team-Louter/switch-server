@@ -133,6 +133,7 @@ public class MentoringServiceImpl implements MentoringService {
                 .user(user)
                 .role(role)
                 .build();
+        mentoringMemberRepository.save(member);
     }
 
     // 방 이름 결정
