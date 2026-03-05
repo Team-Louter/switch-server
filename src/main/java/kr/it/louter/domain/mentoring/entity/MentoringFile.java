@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @AllArgsConstructor
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Builder
 @Table(name = "mentoring_files")
 public class MentoringFile {
@@ -20,22 +20,22 @@ public class MentoringFile {
     private Long fileId;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "target_type", nullable = false)
+    @Column(name = "target_type")
     private Target targetType;
 
-    @Column(name = "target_id", nullable = false)
+    @Column(name = "target_id")
     private Long targetId;
 
-    @Column(name = "file_url", nullable = false, length = 2000)
+    @Column(name = "file_url", length = 2000)
     private String fileUrl;
 
-    @Column(name = "file_name", nullable = false, length = 100)
+    @Column(name = "file_name", length = 100)
     private String fileName;
 
-    @Column(name = "file_type", nullable = false, length = 100)
+    @Column(name = "file_type", length = 100)
     private String fileType;
 
-    @Column(name = "file_size", nullable = false)
+    @Column(name = "file_size")
     private Long fileSize;
 
     @CreationTimestamp
