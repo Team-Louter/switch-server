@@ -1,5 +1,7 @@
 package kr.it.louter.domain.mentoring.service.impl;
 
+import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.mentoring.dto.request.CreateMessageRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateMessageRequest;
@@ -30,17 +32,20 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
     private final MentoringQuestionRepository mentoringQuestionRepository;
     private final MentoringFileRepository mentoringFileRepository;
     private final FileService fileService;
+    private final AuthService authService;
 
     // 메세지 생 및 파일 저장
     @Override
     @Transactional
     public MessageResponse createMessage(CreateMessageRequest request){
+        User user = authService.getCurrentUser();
 
         MentoringQuestion question = mentoringQuestionRepository.findById(request.getQuestionId())
                 .orElseThrow(() -> new MentoringQuestionNotFoundException("질문을 찾을 수 없습니다."));
 
         MentoringMessage message = MentoringMessage.builder()
                 .question(question)
+                .user(user)
                 .content(request.getContent())
                 .build();
 
@@ -102,7 +107,6 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
         MentoringMessage message = mentoringMessageRepository.findById(messageId)
                 .orElseThrow(() -> new MentoringMessageNotFoundException("해당 멘토링 메세지를 찾을 수 없습니다."));
 
-        mentoringFileRepository.deleteAllByTargetTypeAndTargetId(Target.MESSAGE, messageId);
         mentoringMessageRepository.delete(message);
     }
 }
