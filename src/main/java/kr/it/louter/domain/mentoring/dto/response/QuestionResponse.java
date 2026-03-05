@@ -2,6 +2,7 @@ package kr.it.louter.domain.mentoring.dto.response;
 
 import kr.it.louter.domain.mentoring.entity.MentoringQuestion;
 import kr.it.louter.domain.mentoring.entity.Status;
+import kr.it.louter.domain.post.dto.response.PostFileResponse;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -17,10 +18,15 @@ public class QuestionResponse {
     private Status status;
     private String title;
     private String content;
-    private List<String> fileUrls;
+    private List<MentoringFileResponse> files;
     private LocalDateTime createdAt;
 
-    public static QuestionResponse from(MentoringQuestion question, List<String> fileUrls) {
+    public static QuestionResponse from(MentoringQuestion question) {
+        List<MentoringFileResponse> files = question.getFiles()
+                .stream()
+                .map(MentoringFileResponse::from)
+                .toList();
+
         return QuestionResponse.builder()
                 .questionId(question.getQuestionId())
                 .mentoringId(question.getMentoring().getMentoringId())
@@ -28,7 +34,7 @@ public class QuestionResponse {
                 .status(question.getStatus())
                 .title(question.getTitle())
                 .content(question.getContent())
-                .fileUrls(fileUrls)
+                .files(files)
                 .createdAt(question.getCreatedAt())
                 .build();
     }

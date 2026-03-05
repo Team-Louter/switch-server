@@ -2,11 +2,15 @@ package kr.it.louter.domain.mentoring.entity;
 
 import jakarta.persistence.*;
 import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.post.dto.response.PostFileResponse;
+import kr.it.louter.domain.post.entity.PostFile;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Getter
@@ -39,6 +43,9 @@ public class MentoringQuestion {
 
     @Column(name = "content", nullable = false, length = 700)
     private String content;
+
+    @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MentoringFile> files = new ArrayList<>();
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)

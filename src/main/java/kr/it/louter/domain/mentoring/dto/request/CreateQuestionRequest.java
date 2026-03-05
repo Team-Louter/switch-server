@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.List;
+
 @Getter
 @Setter
 public class CreateQuestionRequest {
@@ -16,4 +18,6 @@ public class CreateQuestionRequest {
 
     @NotBlank
     private String content;
+
+    private List<MentoringFileRequest> files;
 }

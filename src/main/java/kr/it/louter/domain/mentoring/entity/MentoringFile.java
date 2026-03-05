@@ -41,4 +41,8 @@ public class MentoringFile {
     @CreationTimestamp
     @Column(name = "created_at")
     private LocalDateTime createdAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "question_id")
+    private MentoringQuestion question;
 }
