@@ -55,7 +55,7 @@ public class MentoringQuestionController {
     }
 
     @PutMapping("/{questionId}")
-    public QuestionResponse updateQuestion(t
+    public QuestionResponse updateQuestion(
             @PathVariable Long questionId,
             @RequestBody UpdateQuestionRequest request
     ) {
