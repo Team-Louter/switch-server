@@ -4,6 +4,7 @@ import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.mentoring.dto.request.CreateMessageRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateMessageRequest;
 import kr.it.louter.domain.mentoring.dto.response.MessageResponse;
+import kr.it.louter.domain.mentoring.dto.response.QuestionResponse;
 import kr.it.louter.domain.mentoring.entity.MentoringFile;
 import kr.it.louter.domain.mentoring.entity.MentoringMessage;
 import kr.it.louter.domain.mentoring.entity.MentoringQuestion;
@@ -33,7 +34,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
     // 메세지 생 및 파일 저장
     @Override
     @Transactional
-    public MessageResponse createMessage(CreateMessageRequest request, List<MultipartFile> files){
+    public MessageResponse createMessage(CreateMessageRequest request){
 
         MentoringQuestion question = mentoringQuestionRepository.findById(request.getQuestionId())
                 .orElseThrow(() -> new MentoringQuestionNotFoundException("질문을 찾을 수 없습니다."));
@@ -43,29 +44,24 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
                 .content(request.getContent())
                 .build();
 
+        List<MentoringFile> mentoringFiles = request.getFiles() == null
+                ? List.of()
+                : request.getFiles().stream()
+                .map(f -> MentoringFile.builder()
+                        .fileUrl(f.getFileUrl())
+                        .fileName(f.getFileName())
+                        .fileType(f.getFileType())
+                        .fileSize(f.getFileSize())
+                        .targetType(f.getTargetType())
+                        .targetId(f.getTargetId())
+                        .message(message)
+                        .build())
+                .toList();
+
+        message.setFiles(mentoringFiles);
         mentoringMessageRepository.save(message);
 
-        List<String> fileUrls = new ArrayList<>();
-        if (files != null && !files.isEmpty()) {
-            for (MultipartFile file : files) {
-                String storedFileName = fileService.storeFile(file);
-                String fileUrl = "/api/files/download/" + storedFileName;
-
-                MentoringFile mentoringFile = MentoringFile.builder()
-                        .targetType(Target.MESSAGE)
-                        .targetId(message.getMessageId())
-                        .fileUrl(fileUrl)
-                        .fileName(file.getOriginalFilename())
-                        .fileType(file.getContentType())
-                        .fileSize(file.getSize())
-                        .build();
-
-                mentoringFileRepository.save(mentoringFile);
-                fileUrls.add(fileUrl);
-            }
-        }
-
-        return MessageResponse.from(message, fileUrls);
+        return MessageResponse.from(message);
     }
 
     // 전체 메세지 조회
@@ -73,14 +69,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
     @Transactional(readOnly = true)
     public List<MessageResponse> getMessages() {
         return mentoringMessageRepository.findAll().stream()
-                .map(message -> {
-                    List<String> urls = mentoringFileRepository
-                            .findAllByTargetTypeAndTargetId(Target.MESSAGE, message.getMessageId())
-                            .stream()
-                            .map(MentoringFile::getFileUrl)
-                            .toList();
-                    return MessageResponse.from(message, urls);
-                })
+                .map(MessageResponse::from)
                 .toList();
     }
 
@@ -91,10 +80,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
         MentoringMessage message = mentoringMessageRepository.findById(messageId)
                 .orElseThrow(() -> new MentoringMessageNotFoundException("해당 멘토링 메세지를 찾을 수 없습니다."));
 
-        List<String> urls = mentoringFileRepository.findAllByTargetTypeAndTargetId(Target.MESSAGE, messageId)
-                .stream().map(MentoringFile::getFileUrl).toList();
-
-        return MessageResponse.from(message, urls);
+        return MessageResponse.from(message);
     }
 
     // 메세지 내용 수정 (파일 수정 불가)
@@ -106,13 +92,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
 
         message.setContent(request.getContent());
 
-        List<String> urls = mentoringFileRepository
-                .findAllByTargetTypeAndTargetId(Target.MESSAGE, messageId)
-                .stream()
-                .map(MentoringFile::getFileUrl)
-                .toList();
-
-        return MessageResponse.from(message, urls);
+        return MessageResponse.from(message);
     }
 
     // 메세지 삭제

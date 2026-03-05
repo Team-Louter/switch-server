@@ -9,7 +9,7 @@ import java.util.List;
 
 public interface MentoringMessageService {
 
-    MessageResponse createMessage(CreateMessageRequest request, List<MultipartFile> files);
+    MessageResponse createMessage(CreateMessageRequest request);
 
     List<MessageResponse> getMessages();
 

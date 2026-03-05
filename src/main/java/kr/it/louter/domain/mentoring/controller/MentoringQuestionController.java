@@ -23,8 +23,7 @@ public class MentoringQuestionController {
 
     @PostMapping
     public QuestionResponse createQuestion(
-            @RequestBody CreateQuestionRequest request
-    ) {
+            @RequestBody CreateQuestionRequest request) {
         return mentoringQuestionService.createQuestion(request);
     }
 

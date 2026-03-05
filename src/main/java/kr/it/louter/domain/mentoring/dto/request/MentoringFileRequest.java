@@ -1,7 +1,6 @@
 package kr.it.louter.domain.mentoring.dto.request;
 
 import kr.it.louter.domain.mentoring.entity.Target;
-import kr.it.louter.domain.post.dto.request.PostFileRequest;
 import lombok.Getter;
 import lombok.Setter;
 
