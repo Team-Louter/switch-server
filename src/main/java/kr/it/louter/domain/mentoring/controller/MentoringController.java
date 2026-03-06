@@ -46,8 +46,7 @@ public class MentoringController {
     }
 
     @DeleteMapping("/{mentoringId}")
-    public ResponseEntity<Void> deleteMentoring(@PathVariable Long mentoringId) {
+    public void deleteMentoring(@PathVariable Long mentoringId) {
         mentoringService.deleteMentoring(mentoringId);
-        return ResponseEntity.noContent().build();
     }
 }
