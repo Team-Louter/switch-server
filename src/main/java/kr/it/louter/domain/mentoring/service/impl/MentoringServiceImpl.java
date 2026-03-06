@@ -121,7 +121,7 @@ public class MentoringServiceImpl implements MentoringService {
                 .orElseThrow(() -> new MentoringNotFoundException("해당 멘토링 방을 찾을 수 없습니다."));
 
         mentoringMemberRepository.deleteAll(
-                mentoringMemberRepository.findAllByMentoringAndRole(mentoring, Role.MENTOR)
+                mentoringMemberRepository.findAllByMentoring(mentoring)
         );
 
         mentoringRepository.delete(mentoring);
