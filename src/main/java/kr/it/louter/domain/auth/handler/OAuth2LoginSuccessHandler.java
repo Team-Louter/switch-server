@@ -1,7 +1,5 @@
 package kr.it.louter.domain.auth.handler;
 
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import kr.it.louter.domain.auth.data.CustomOAuth2User;
