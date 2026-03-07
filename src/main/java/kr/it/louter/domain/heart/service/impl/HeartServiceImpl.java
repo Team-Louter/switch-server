@@ -72,6 +72,6 @@ public class HeartServiceImpl implements HeartService {
     @Override
     @Transactional(readOnly = true)
     public long countMyHearts(Long userId) {
-        return postRepository.countByUser_UserId(userId);
+        return heartRepository.countByUser_UserId(userId);
     }
 }
