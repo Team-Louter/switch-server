@@ -22,7 +22,6 @@ public class AiSummaryServiceImpl implements AiSummaryService {
 
     @Override
     public AiSummaryResponse summarizeStudyLog(String content) {
-        try {
             MessageCreateParams params = MessageCreateParams.builder()
                     .model(Model.CLAUDE_3_5_HAIKU_20241022)
                     .maxTokens(1024)
@@ -39,20 +38,5 @@ public class AiSummaryServiceImpl implements AiSummaryService {
                     .orElse("요약 할 수 없습니다.");
 
             return new AiSummaryResponse(summary);
-
-        } catch (Exception e) {
-            System.err.println("Anthropic API 호출 중 에러 발생: " + e.getMessage());
-            e.printStackTrace();
-            throw new RuntimeException("AI 요약 중 오류 발생", e);
-        }
     }
 }
-
-//
-//        String summary = message.content().stream()
-//                .filter(c -> c.isText())
-//                .map(c -> c.asText().text())
-//                .findFirst()
-//                .orElse("요약 할 수 없습니다.");
-
-//        return new AiSummaryResponse(summary);
