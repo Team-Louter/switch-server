@@ -117,5 +117,4 @@ public class StudyServiceImpl implements StudyService {
 
         studyRepository.deleteById(studyId);
     }
-
 }

@@ -45,5 +45,4 @@ public class StudyController {
     public void deleteStudy(@PathVariable Long studyId) {
         studyService.deleteStudy(studyId);
     }
-
 }
