@@ -3,6 +3,7 @@ package kr.it.louter.domain.mentoring.controller;
 import jakarta.validation.Valid;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.mentoring.dto.request.MentoringRequest;
+import kr.it.louter.domain.mentoring.dto.response.MentoringMemberResponse;
 import kr.it.louter.domain.mentoring.dto.response.MentoringResponse;
 import kr.it.louter.domain.mentoring.entity.MentoringMember;
 import kr.it.louter.domain.mentoring.service.MentoringService;
@@ -32,7 +33,7 @@ public class MentoringController {
     }
 
     @GetMapping("/{mentoringId}/members")
-    public List<MentoringMember> getMembers
+    public List<MentoringMemberResponse> getMembers
             (@PathVariable Long mentoringId,
              @RequestParam Role role) {
         return mentoringService.getMembers(mentoringId, role);

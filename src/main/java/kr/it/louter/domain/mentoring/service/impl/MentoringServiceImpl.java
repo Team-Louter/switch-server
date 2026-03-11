@@ -5,6 +5,7 @@ import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.mentoring.dto.request.MentoringRequest;
+import kr.it.louter.domain.mentoring.dto.response.MentoringMemberResponse;
 import kr.it.louter.domain.mentoring.dto.response.MentoringResponse;
 import kr.it.louter.domain.mentoring.entity.Mentoring;
 import kr.it.louter.domain.mentoring.entity.MentoringMember;
@@ -66,11 +67,14 @@ public class MentoringServiceImpl implements MentoringService {
     // 멘토링 방 멤버 조회(mentor, mentee 구분)
     @Override
     @Transactional(readOnly = true)
-    public List<MentoringMember> getMembers(Long mentoringId, Role role) {
+    public List<MentoringMemberResponse> getMembers(Long mentoringId, Role role) {
         Mentoring mentoring = mentoringRepository.findById(mentoringId)
                 .orElseThrow(() -> new MentoringNotFoundException("해당 멘토링 방을 찾을 수 없습니다."));
 
-        return mentoringMemberRepository.findAllByMentoringAndRole(mentoring, role);
+        return mentoringMemberRepository.findAllByMentoringAndRole(mentoring, role)
+                .stream()
+                .map(MentoringMemberResponse::from)
+                .toList();
     }
 
     // 멘토링 방 이름 수정
