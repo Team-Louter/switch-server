@@ -11,14 +11,14 @@ import lombok.Getter;
 public class MentoringMemberResponse {
     private Long memberId;
     private Long mentoringId;
-    private User user;
+    private Long userId;
     private Role role;
 
     public static MentoringMemberResponse from(MentoringMember member) {
         return MentoringMemberResponse.builder()
                 .memberId(member.getMemberId())
                 .mentoringId(member.getMentoring().getMentoringId())
-                .user(member.getUser())
+                .userId(member.getUser().getUserId())
                 .role(member.getRole())
                 .build();
     }
