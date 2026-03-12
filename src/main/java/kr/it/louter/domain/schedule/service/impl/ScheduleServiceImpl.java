@@ -28,7 +28,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 
 @Slf4j
 @Service
@@ -159,16 +158,10 @@ public class ScheduleServiceImpl implements ScheduleService {
 
     @Override
     public void sendScheduleReminder(ScheduleEmailRequest request) {
-        try {
-            SimpleMailMessage message = createMailMessage(request);
-            mailSender.send(message);
-
-            log.info("일정 알림 이메일 발송 완료 - 수신자: {}, 일정: {}",
-                    request.getUserName(), request.getScheduleTitle());
-        } catch (Exception e) {
-            log.error("일정 알림 이메일 발송 실패 - 수신자: {}, 오류: {}",
-                    request.getUserEmail(), e.getMessage());
-        }
+        SimpleMailMessage message = createMailMessage(request);
+        mailSender.send(message);
+        log.info("일정 알림 이메일 발송 완료 - 수신자: {}, 일정: {}",
+                request.getUserName(), request.getScheduleTitle());
     }
 
     @Override
@@ -176,19 +169,40 @@ public class ScheduleServiceImpl implements ScheduleService {
     public void sendScheduleRemindersBatch(List<ScheduleEmailRequest> requests) {
         log.info("배치 이메일 발송 시작 - 총 {}개", requests.size());
 
-        List<CompletableFuture<Void>> futures = requests.stream()
-                .map(this::sendEmailAsync)
-                .toList();
+        for (ScheduleEmailRequest request : requests) {
+            sendWithRetry(request, 3);
 
-        // 모든 이메일 발송 완료 대기
-        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
-
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
         log.info("배치 이메일 발송 완료");
     }
 
-    @Async("taskExecutor")
-    public CompletableFuture<Void> sendEmailAsync(ScheduleEmailRequest request) {
-        return CompletableFuture.runAsync(() -> sendScheduleReminder(request));
+    private void sendWithRetry(ScheduleEmailRequest request, int maxRetry) {
+        for (int attempt = 1; attempt <= maxRetry; attempt++) {
+            try {
+                sendScheduleReminder(request);
+                return;
+            } catch (Exception e) {
+                log.warn("이메일 발송 실패 ({}/{}회) - 수신자: {}, 오류: {}",
+                        attempt, maxRetry, request.getUserEmail(), e.getMessage());
+
+                if (attempt < maxRetry) {
+                    try {
+                        Thread.sleep(2000L * attempt);
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        return;
+                    }
+                } else {
+                    log.error("이메일 최종 발송 실패 - 수신자: {}", request.getUserEmail());
+                }
+            }
+        }
     }
 
     private SimpleMailMessage createMailMessage(ScheduleEmailRequest request) {
