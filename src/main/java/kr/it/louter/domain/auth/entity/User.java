@@ -90,6 +90,9 @@ public class User {
     @Column(name = "linkedin_url")
     private String linkedinUrl;
 
+    @Column(name = "fcm_token")
+    private String fcmToken;
+
 
     // 유도 속성. 학번으로 학년, 반, 번호 추출
     @Transient
