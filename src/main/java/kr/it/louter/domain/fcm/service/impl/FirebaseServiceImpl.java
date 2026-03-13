@@ -6,7 +6,7 @@ import kr.it.louter.domain.schedule.dto.request.ScheduleEmailRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -14,6 +14,7 @@ import java.util.stream.IntStream;
 @Service
 @RequiredArgsConstructor
 @Slf4j
+@ConditionalOnProperty(name = "firebase.enabled", matchIfMissing = true)
 public class FirebaseServiceImpl implements FirebaseService {
     private final FirebaseMessaging firebaseMessaging;
 
