@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ClassPathResource;
 
+import java.io.FileInputStream;
 import java.io.IOException;
 
 @Configuration
@@ -16,8 +17,15 @@ import java.io.IOException;
 public class FirebaseConfig {
     @Bean
     public FirebaseApp firebaseApp() throws IOException {
-        GoogleCredentials credentials = GoogleCredentials
-                .fromStream(new ClassPathResource("firebase-service-account.json").getInputStream());
+        GoogleCredentials credentials;
+
+        String credentialsPath = System.getenv("GOOGLE_APPLICATION_CREDENTIALS");
+        if (credentialsPath != null) {
+            credentials = GoogleCredentials.fromStream(new FileInputStream(credentialsPath));
+        } else {
+            credentials = GoogleCredentials.fromStream(
+                    new ClassPathResource("firebase-service-account.json").getInputStream());
+        }
 
         FirebaseOptions options = FirebaseOptions.builder()
                 .setCredentials(credentials)
