@@ -32,6 +32,10 @@ jobs:
             ~/.gradle/wrapper
           key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*') }}
 
+      - name: Firebase 서비스 계정 파일 생성
+        run: |
+          echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > src/main/resources/firebase-service-account.json
+
       - name: 테스트 실행
         run: |
           chmod +x gradlew
