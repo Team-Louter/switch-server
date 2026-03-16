@@ -4,7 +4,6 @@ import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.fcm.dto.request.SaveFcmTokenRequest;
-import kr.it.louter.domain.fcm.service.FirebaseService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -14,9 +13,8 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 @RequestMapping("/fcm")
 public class FcmController {
-    private UserRepository userRepository;
-    private FirebaseService firebaseService;
-    private AuthService authService;
+    private final UserRepository userRepository;
+    private final AuthService authService;
 
     @PostMapping("/token")
     public void saveFcmToken(@RequestBody SaveFcmTokenRequest request) {
