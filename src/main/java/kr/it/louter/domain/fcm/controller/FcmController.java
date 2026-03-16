@@ -8,13 +8,11 @@ import kr.it.louter.domain.fcm.service.FirebaseService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 @RestController
 @RequiredArgsConstructor
 @Slf4j
 @RequestMapping("/fcm")
-@ConditionalOnProperty(name = "firebase.enabled", matchIfMissing = true)
 public class FcmController {
     private UserRepository userRepository;
     private FirebaseService firebaseService;
