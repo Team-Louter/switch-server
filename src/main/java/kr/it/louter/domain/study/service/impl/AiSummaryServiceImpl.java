@@ -42,8 +42,7 @@ public class AiSummaryServiceImpl implements AiSummaryService {
         }catch (Exception e) {
             System.err.println("Anthropic API 호출 중 에러 발생: " + e.getMessage());
             e.printStackTrace();
-
-            return new AiSummaryResponse("AI 요약 기능을 일시적으로 사용할 수 없습니다.");
+            return new AiSummaryResponse("에러발생: " + e.getMessage());ㅎ
         }
     }
 }
