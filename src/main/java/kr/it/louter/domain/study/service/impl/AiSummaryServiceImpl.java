@@ -42,7 +42,7 @@ public class AiSummaryServiceImpl implements AiSummaryService {
         }catch (Exception e) {
             System.err.println("Anthropic API 호출 중 에러 발생: " + e.getMessage());
             e.printStackTrace();
-            return new AiSummaryResponse("에러발생: " + e.getMessage());ㅎ
+            return new AiSummaryResponse("에러발생: " + e.getMessage());
         }
     }
 }
