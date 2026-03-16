@@ -1,9 +1,9 @@
 package kr.it.louter.domain.schedule.scheduler;
 
+import kr.it.louter.domain.fcm.service.FirebaseService;
 import kr.it.louter.domain.schedule.dto.request.ScheduleEmailRequest;
 import kr.it.louter.domain.schedule.entity.Schedule;
 import kr.it.louter.domain.schedule.repository.ScheduleRepository;
-import kr.it.louter.domain.schedule.service.ScheduleService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -18,7 +18,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ScheduleReminderScheduler {
     private final ScheduleRepository scheduleRepository;
-    private final ScheduleService scheduleService;
+    private final FirebaseService firebaseService;
 
     @Scheduled(cron = "0 0 17 * * *", zone = "Asia/Seoul")
     @Transactional(readOnly = true)
@@ -34,20 +34,24 @@ public class ScheduleReminderScheduler {
 
         log.info("내일({}) 진행되는 일정 {}개 발견", tomorrowStart.toLocalDate(), schedules.size());
 
-        List<ScheduleEmailRequest> emailRequests = schedules.stream()
+        List<ScheduleEmailRequest> requests = schedules.stream()
                 .flatMap(schedule -> schedule.getScheduleUsers().stream()
-                        .map(scheduleUser -> ScheduleEmailRequest.builder()
-                                .userEmail(scheduleUser.getUser().getUserEmail())
-                                .userName(scheduleUser.getUser().getUserName())
+                        .map(su -> ScheduleEmailRequest.builder()
+                                .userEmail(su.getUser().getUserEmail())
+                                .userName(su.getUser().getUserName())
                                 .scheduleTitle(schedule.getTitle())
                                 .scheduleContent(schedule.getContent())
                                 .scheduleDate(tomorrowStart)
                                 .build()))
                 .toList();
 
-        log.info("발송할 이메일 {}개 생성 완료", emailRequests.size());
+        List<String> fcmTokens = schedules.stream()
+                .flatMap(schedule -> schedule.getScheduleUsers().stream()
+                        .map(su -> su.getUser().getFcmToken()))
+                .filter(token -> token != null && !token.isBlank())  // 토큰 없는 유저 제외
+                .toList();
 
-        scheduleService.sendScheduleRemindersBatch(emailRequests);
+        firebaseService.sendBatch(requests, fcmTokens);
 
         log.info("일정 알림 스케줄러 종료");
     }
