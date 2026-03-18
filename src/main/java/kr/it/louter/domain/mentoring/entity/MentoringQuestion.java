@@ -38,7 +38,7 @@ public class MentoringQuestion {
     @Builder.Default
     private Status status = Status.PAUSED;
 
-    @Column(name = "title", nullable = false, length = 20)
+    @Column(name = "title", nullable = false, length = 50)
     private String title;
 
     @Column(name = "content", nullable = false, length = 700)
