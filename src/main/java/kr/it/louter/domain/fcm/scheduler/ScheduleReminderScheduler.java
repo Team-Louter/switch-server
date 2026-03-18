@@ -1,7 +1,7 @@
-package kr.it.louter.domain.schedule.scheduler;
+package kr.it.louter.domain.fcm.scheduler;
 
+import kr.it.louter.domain.fcm.dto.request.FcmMessageRequest;
 import kr.it.louter.domain.fcm.service.FirebaseService;
-import kr.it.louter.domain.schedule.dto.request.ScheduleEmailRequest;
 import kr.it.louter.domain.schedule.entity.Schedule;
 import kr.it.louter.domain.schedule.repository.ScheduleRepository;
 import lombok.RequiredArgsConstructor;
@@ -36,24 +36,17 @@ public class ScheduleReminderScheduler {
 
         log.info("내일({}) 진행되는 일정 {}개 발견", tomorrowStart.toLocalDate(), schedules.size());
 
-        List<ScheduleEmailRequest> requests = schedules.stream()
+        List<FcmMessageRequest> requests = schedules.stream()
                 .flatMap(schedule -> schedule.getScheduleUsers().stream()
-                        .map(su -> ScheduleEmailRequest.builder()
-                                .userEmail(su.getUser().getUserEmail())
-                                .userName(su.getUser().getUserName())
-                                .scheduleTitle(schedule.getTitle())
-                                .scheduleContent(schedule.getContent())
-                                .scheduleDate(tomorrowStart)
+                        .filter(su -> su.getUser().getFcmToken() != null
+                                && !su.getUser().getFcmToken().isBlank())
+                        .map(su -> FcmMessageRequest.builder()
+                                .fcmToken(su.getUser().getFcmToken())
+                                .title("[일정 알림] " + schedule.getTitle())
+                                .body(schedule.getContent())
                                 .build()))
                 .toList();
-
-        List<String> fcmTokens = schedules.stream()
-                .flatMap(schedule -> schedule.getScheduleUsers().stream()
-                        .map(su -> su.getUser().getFcmToken()))
-                .filter(token -> token != null && !token.isBlank())  // 토큰 없는 유저 제외
-                .toList();
-
-        firebaseService.sendBatch(requests, fcmTokens);
+        firebaseService.sendBatch(requests);
 
         log.info("일정 알림 스케줄러 종료");
     }

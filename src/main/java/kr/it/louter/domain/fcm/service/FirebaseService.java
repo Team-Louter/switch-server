@@ -1,11 +1,9 @@
 package kr.it.louter.domain.fcm.service;
 
-import kr.it.louter.domain.schedule.dto.request.ScheduleEmailRequest;
+import kr.it.louter.domain.fcm.dto.request.FcmMessageRequest;
 
 import java.util.List;
 
 public interface FirebaseService {
-    void sendScheduleReminder(ScheduleEmailRequest request, String fcmToken);
-
-    void sendBatch(List<ScheduleEmailRequest> requests, List<String> fcmTokens);
+    void sendBatch(List<FcmMessageRequest> requests);
 }
