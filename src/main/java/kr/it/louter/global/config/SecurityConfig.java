@@ -67,6 +67,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/posts/{postId}/pin").hasAnyRole("LEADER", "MENTOR")
                         .requestMatchers(HttpMethod.POST, "/mentoring").hasAnyRole("LEADER", "MENTOR")
                         .requestMatchers(HttpMethod.PUT, "/mentoring/{mentoringId}").hasAnyRole("LEADER", "MENTOR")
+                        .requestMatchers(HttpMethod.DELETE, "/mentoring/{mentoringId}").hasAnyRole("LEADER", "MENTOR")
+                        .requestMatchers(HttpMethod.PATCH, "/mentoring/questions/{questionId}/status").hasAnyRole("LEADER", "MENTOR")
 
                         // MENTEE
                         .requestMatchers(HttpMethod.POST, "/studies").hasAnyRole("MENTEE")
