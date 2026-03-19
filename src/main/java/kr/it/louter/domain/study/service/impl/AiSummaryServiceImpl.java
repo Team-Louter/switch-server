@@ -26,7 +26,7 @@ public class AiSummaryServiceImpl implements AiSummaryService {
             MessageCreateParams params = MessageCreateParams.builder()
                     .model("claude-3-haiku-20240307")
                     .maxTokens(1024)
-                    .system("답변에는 다른 미사여구 없이 오직 요약본만 출력\n" +
+                    .system("답변에는 오직 요약본만 출력\n" +
                             "요약 규칙\n" +
                             "1. 내용이 300자 미만인 경우: \n" +
                             "   - 원문의 핵심을 유지하되, 분량을 원문의 약 50% 수준으로 압축하세요.\n" +
@@ -37,7 +37,9 @@ public class AiSummaryServiceImpl implements AiSummaryService {
                             "사용자의 글에 대해 \"알겠습니다\", \"요약해 드릴게요\"와 같은 답변이나 인사를 절대 하지 마세요.\n" +
                             "오직 요약된 텍스트만 결과값으로 제시하세요." +
                             "그리고 ~ 한것 같습니다 같은 추측하는 말 하지마" +
-                            "그리고 사용자가 뭘 했다 하고 기뻐하든 슬퍼하던 그 감정에 축하하거나 위로 하지마"
+                            "그리고 사용자가 뭘 했다 하고 기뻐하든 슬퍼하던 그 감정에 축하하거나 위로 하지마" +
+                            "요약한 내용 앞에 요약:, 요약본 등 요약한 내용이란거 표시하지 마" +
+                            "그리고 리스트 처럼 \'-\' 같은거 쓰지마"
                     )
 
                     .addUserMessage(content)
