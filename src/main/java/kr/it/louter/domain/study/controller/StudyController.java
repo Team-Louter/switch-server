@@ -1,5 +1,6 @@
 package kr.it.louter.domain.study.controller;
 
+import jakarta.validation.Valid;
 import kr.it.louter.domain.study.dto.request.CreateStudyRequest;
 import kr.it.louter.domain.study.dto.request.UpdateStudyRequest;
 import kr.it.louter.domain.study.dto.response.StudyResponse;
@@ -16,7 +17,7 @@ public class StudyController {
     private final StudyService studyService;
 
     @PostMapping
-    public StudyResponse createStudy(@RequestBody CreateStudyRequest request) {
+    public StudyResponse createStudy(@Valid @RequestBody CreateStudyRequest request) {
         return studyService.createStudy(request);
     }
 
@@ -37,7 +38,7 @@ public class StudyController {
     @PutMapping("/{studyId}")
     public StudyResponse updateStudy(
             @PathVariable Long studyId,
-            @RequestBody UpdateStudyRequest request) {
+            @Valid @RequestBody UpdateStudyRequest request) {
         return studyService.updateStudy(studyId, request);
     }
 

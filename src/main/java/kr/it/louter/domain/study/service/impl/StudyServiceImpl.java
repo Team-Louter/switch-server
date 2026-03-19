@@ -32,6 +32,7 @@ public class StudyServiceImpl implements StudyService {
 
         AiSummaryResponse aiResponse = aiSummaryService.summarizeStudyLog(request.getContent());
 
+
         Study study = Study.builder()
                 .user(currentUser)
                 .month(request.getMonth())
