@@ -56,7 +56,7 @@ club:
 
 openai:
   api-key: ${OPENAI_API_KEY}
-  model: gpt-5
+  model: gpt-5.4-mini
 
 app:
   backend-url: https://api.louter.site

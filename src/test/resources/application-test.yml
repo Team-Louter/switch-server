@@ -51,7 +51,7 @@ club:
 
 openai:
   api-key: test
-  model: gpt-5
+  model: gpt-5.4-mini
 
 firebase:
   enabled: false
