@@ -85,7 +85,7 @@ public class EmailServiceImpl implements EmailService {
             helper.setSubject("Louter 비밀번호 재설정");
 
             Context context = new Context();
-            context.setVariable("resetLink", "https://louter.site/reset-password?token=" + token);
+            context.setVariable("resetLink", "https://switch.louter.site/auth/reset-password?token=" + token);
 
             String html = templateEngine.process("resetPassword", context);
             helper.setText(html, true);
