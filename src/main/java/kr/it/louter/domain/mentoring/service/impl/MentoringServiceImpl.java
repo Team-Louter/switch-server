@@ -2,6 +2,7 @@ package kr.it.louter.domain.mentoring.service.impl;
 
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.auth.exception.IncompleteRegistrationException;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.mentoring.dto.request.MentoringRequest;
@@ -159,6 +160,7 @@ public class MentoringServiceImpl implements MentoringService {
         return switch (role) {
             case LEADER, MENTOR -> Role.MENTOR;
             case MENTEE -> Role.MENTEE;
+            case STUDENT -> throw new IncompleteRegistrationException("추가 정보 입력이 필요합니다.");
         };
     }
 }
