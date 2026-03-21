@@ -13,7 +13,8 @@ public interface MemberRepository extends JpaRepository<User, Long> {
     @Query("""
     select u from User u
     left join fetch u.majors
-    where (:generation is null or u.generation = :generation)
+    where u.role != kr.it.louter.domain.auth.entity.Role.STUDENT
+      and (:generation is null or u.generation = :generation)
       and (:keyword is null
         or u.userName like concat('%', :keyword, '%')
         or cast(u.hakbun as string) like concat('%', :keyword, '%'))

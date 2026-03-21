@@ -48,14 +48,13 @@ public class SecurityConfig {
                 .httpBasic(httpBasic -> httpBasic.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/favicon.ico").permitAll()
-                        .requestMatchers("/auth/signup/extra").authenticated()
+                        .requestMatchers("/auth/signup/extra").hasAnyRole("STUDENT", "MENTEE", "MENTOR", "LEADER")
                         .requestMatchers("/",
                                 "/auth/**",
                                 "/email/**",
                                 "/oauth2/**",
                                 "/login/oauth2/**",
                                 "/oauth-test",
-                                "/extra-signup",
                                 "/files/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/api-docs").permitAll()
 
@@ -73,7 +72,7 @@ public class SecurityConfig {
                         // MENTEE
                         .requestMatchers(HttpMethod.POST, "/studies").hasRole("MENTEE")
                         .requestMatchers(HttpMethod.GET, "/studies/me").hasRole("MENTEE")
-                        .anyRequest().authenticated()
+                        .anyRequest().hasAnyRole("MENTEE", "MENTOR", "LEADER")
                 )
                 .oauth2Login(oauth2 -> oauth2
                         .userInfoEndpoint(userInfo->userInfo.userService(customOAuth2UserService)
