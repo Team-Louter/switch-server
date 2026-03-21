@@ -71,7 +71,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, "/mentoring/questions/{questionId}/status").hasAnyRole("LEADER", "MENTOR")
 
                         // MENTEE
-                        .requestMatchers(HttpMethod.POST, "/studies").hasAnyRole("MENTEE")
+                        .requestMatchers(HttpMethod.POST, "/studies").hasRole("MENTEE")
+                        .requestMatchers(HttpMethod.GET, "/studies/me").hasRole("MENTEE")
                         .anyRequest().authenticated()
                 )
                 .oauth2Login(oauth2 -> oauth2
