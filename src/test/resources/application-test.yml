@@ -49,9 +49,9 @@ file:
 club:
   signup-code: test
 
-anthropic:
+openai:
   api-key: test
-  model: claude-3-5-haiku-20241022
+  model: gpt-5.4-mini
 
 firebase:
   enabled: false

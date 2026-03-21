@@ -54,9 +54,9 @@ file:
 club:
   signup-code: ${CLUB_CODE}
 
-anthropic:
-  api-key: ${ANTHROPIC_API_KEY}
-  model: claude-3-5-haiku-20241022
+openai:
+  api-key: ${OPENAI_API_KEY}
+  model: gpt-5.4-mini
 
 app:
   backend-url: https://api.louter.site
