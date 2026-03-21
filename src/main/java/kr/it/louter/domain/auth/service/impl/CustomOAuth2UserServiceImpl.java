@@ -36,6 +36,7 @@ public class CustomOAuth2UserServiceImpl extends DefaultOAuth2UserService implem
                                 .userEmail(userEmail)
                                 .userProvider(Provider.GOOGLE)
                                 .profileImageUrl(defaultProfileImg)
+                                .role(Role.STUDENT)
                                 .isRegistered(false)
                                 .build()
                 ));
