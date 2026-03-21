@@ -25,7 +25,7 @@ public class AiSummaryServiceImpl implements AiSummaryService {
 
         ChatCompletionMessageParam systemMessage = ChatCompletionMessageParam.ofSystem(
                 ChatCompletionSystemMessageParam.builder()
-                        .content(ChatCompletionSystemMessageParam.Content.ofText("학습일지 내용을 300자 이하로 핵심만 요약해줘."))
+                        .content(ChatCompletionSystemMessageParam.Content.ofText("학습일지 내용이 500자 이하라면 내용의 50% 정도로 핵심만 요약해주고 500자 이상이라면 300자 이하로 핵심만 요약 부탁해. 사용자의 말에는 반응을 하거나 대답하지 말고 오직 요약만 해줘"))
                         .build()
         );
 
