@@ -109,12 +109,13 @@ public class AuthController {
 
     // Google OAuth 추가 회원 가입
     @PostMapping("/signup/extra")
-    public ResponseEntity<Void> ExtraSignup(@AuthenticationPrincipal Long userId,
+    public ResponseEntity<Void> ExtraSignup(@AuthenticationPrincipal CustomOAuth2User oAuth2User,
                                             @RequestBody @Valid GoogleExtraRequest request) {
-        if (userId == null) {
+        if (oAuth2User == null) {
             throw new UserNotFoundException("유저가 조회되지 않음");
         }
 
+        Long userId = oAuth2User.getUser().getUserId();
         authService.extraSignup(userId, request);
         return ResponseEntity.ok().build();
     }
