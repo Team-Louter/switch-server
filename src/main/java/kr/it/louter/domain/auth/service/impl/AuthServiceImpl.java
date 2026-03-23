@@ -258,7 +258,7 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     protected List<String> assignNicknames() {
         List<Nickname> selected = nicknameRepository
-                .findRandomNicknames(PageRequest.of(0, 3));
+                .findAvailableRandomNicknames(PageRequest.of(0, 3));
 
         if (selected.size() < 3) {
             throw new RuntimeException("사용 가능한 닉네임이 부족합니다.");
