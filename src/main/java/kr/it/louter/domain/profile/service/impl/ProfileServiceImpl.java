@@ -12,7 +12,6 @@ import kr.it.louter.domain.post.service.PostService;
 import kr.it.louter.domain.profile.dto.request.UpdateProfileRequest;
 import kr.it.louter.domain.profile.dto.response.ProfileResponse;
 import kr.it.louter.domain.profile.service.ProfileService;
-import kr.it.louter.global.constant.SocialUrlConstants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -89,22 +88,10 @@ public class ProfileServiceImpl implements ProfileService {
             currentUser.getMajors().addAll(request.getMajors());
         }
         if (request.getGithubId() != null) {
-            if (request.getGithubId().isBlank()) {
-                currentUser.setGithubUrl(null);
-            } else {
-                currentUser.setGithubUrl(
-                        SocialUrlConstants.GITHUB + request.getGithubId().trim()
-                );
-            }
+            currentUser.setGithubUrl(request.getGithubId());
         }
         if (request.getLinkedinId() != null) {
-            if (request.getLinkedinId().isBlank()) {
-                currentUser.setLinkedinUrl(null);
-            } else {
-                currentUser.setLinkedinUrl(
-                        SocialUrlConstants.LINKEDIN + request.getLinkedinId().trim()
-                );
-            }
+            currentUser.setLinkedinUrl(request.getLinkedinId());
         }
 
         return ProfileResponse.from(currentUser,

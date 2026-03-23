@@ -5,10 +5,8 @@ import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.mentoring.dto.request.MentoringRequest;
 import kr.it.louter.domain.mentoring.dto.response.MentoringMemberResponse;
 import kr.it.louter.domain.mentoring.dto.response.MentoringResponse;
-import kr.it.louter.domain.mentoring.entity.MentoringMember;
 import kr.it.louter.domain.mentoring.service.MentoringService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

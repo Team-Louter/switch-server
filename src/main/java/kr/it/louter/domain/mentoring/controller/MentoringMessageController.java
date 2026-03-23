@@ -6,7 +6,6 @@ import kr.it.louter.domain.mentoring.dto.response.MessageResponse;
 import kr.it.louter.domain.mentoring.service.MentoringMessageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 

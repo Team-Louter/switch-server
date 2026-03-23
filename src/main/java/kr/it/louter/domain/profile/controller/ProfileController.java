@@ -1,7 +1,5 @@
 package kr.it.louter.domain.profile.controller;
 
-import kr.it.louter.domain.auth.dto.request.SendVerificationEmailRequest;
-import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.comment.dto.response.MyCommentResponse;
 import kr.it.louter.domain.comment.service.CommentService;
