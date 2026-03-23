@@ -164,6 +164,13 @@ public class AuthServiceImpl implements AuthService {
             throw new InvalidClubCodeException("동아리 코드가 일치하지 않습니다.");
         }
 
+        if (user.getNickname1() == null) {
+            List<String> nicknames = assignNicknames();
+            user.setNickname1(nicknames.get(0));
+            user.setNickname2(nicknames.get(1));
+            user.setNickname3(nicknames.get(2));
+        }
+
         int grade = request.getHakbun() / 1000;
         Role role = (grade == 1) ? Role.MENTEE : Role.MENTOR;
         List<String> nicknames = assignNicknames();
