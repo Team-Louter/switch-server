@@ -3,6 +3,7 @@ package kr.it.louter.domain.post.entity;
 public enum PostCategory {
     NOTICE(false),
     FREE(false),
+    ASSIGNMENT(false),
     INFORMATION(true),
     ROADMAP(true),
     CONTEST(true),
