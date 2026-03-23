@@ -81,8 +81,8 @@ public class ProfileServiceImpl implements ProfileService {
         if (request.getProfileImageUrl() != null) {
             currentUser.setProfileImageUrl(request.getProfileImageUrl());
         }
-        if (request.getHakbun() != null) {
-            currentUser.setHakbun(request.getHakbun());
+        if (request.getStudentId() != null) {
+            currentUser.setStudentId(request.getStudentId());
         }
         if (request.getMajors() != null) {
             currentUser.getMajors().clear();

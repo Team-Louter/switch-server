@@ -23,9 +23,9 @@ public interface AuthService {
 
     User getCurrentUser();
 
-    int determineGenerationByHakbun(Integer hakbun);
+    int determineGenerationByStudentId(Integer studentId);
 
-    String findEmail(String userName, Integer hakbun);
+    String findEmail(String userName, Integer studentId);
 
     void findPassword(String userEmail);
 

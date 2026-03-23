@@ -9,7 +9,7 @@ import lombok.Getter;
 @Builder
 public class LoginResponse {
     private String token;
-    private Integer hakbun;
+    private Integer studentId;
     private Integer generation;
     private Integer grade;
     private Integer classRoom;
@@ -22,7 +22,7 @@ public class LoginResponse {
     public static LoginResponse from(User user, String jwtToken) {
         return LoginResponse.builder()
                 .token(jwtToken)
-                .hakbun(user.getHakbun())
+                .studentId(user.getStudentId())
                 .generation(user.getGeneration())
                 .grade(user.getGrade())
                 .classRoom(user.getClassRoom())
