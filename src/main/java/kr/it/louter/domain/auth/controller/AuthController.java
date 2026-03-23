@@ -150,7 +150,7 @@ public class AuthController {
     // 이메일 찾기
     @PostMapping("/find-email")
     public ResponseEntity<Map<String, String>> findEmail(@RequestBody FindEmailRequest request) {
-        String email = authService.findEmail(request.getUserName(), request.getHakbun());
+        String email = authService.findEmail(request.getUserName(), request.getStudentId());
         return ResponseEntity.ok(Map.of("email", email));
     }
 

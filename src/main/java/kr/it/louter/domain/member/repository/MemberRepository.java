@@ -17,7 +17,7 @@ public interface MemberRepository extends JpaRepository<User, Long> {
       and (:generation is null or u.generation = :generation)
       and (:keyword is null
         or u.userName like concat('%', :keyword, '%')
-        or cast(u.hakbun as string) like concat('%', :keyword, '%'))
+        or cast(u.studentId as string) like concat('%', :keyword, '%'))
     order by
         u.generation asc,
         case
@@ -26,7 +26,7 @@ public interface MemberRepository extends JpaRepository<User, Long> {
             when u.role = 'MENTEE' then 3
             else 4
         end,
-        u.hakbun asc
+        u.studentId asc
 """)
     List<User> findMembers(
             @Param("generation") Integer generation,

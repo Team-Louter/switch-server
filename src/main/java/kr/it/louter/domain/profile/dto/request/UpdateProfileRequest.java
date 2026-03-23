@@ -11,7 +11,7 @@ import java.util.List;
 public class UpdateProfileRequest {
     private String profileImageUrl;
     private String userName;
-    private Integer hakbun;
+    private Integer studentId;
 
     private List<Major> majors;
     private String githubId;

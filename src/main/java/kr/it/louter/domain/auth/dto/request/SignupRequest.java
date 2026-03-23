@@ -10,7 +10,7 @@ import lombok.Setter;
 @Setter
 public class SignupRequest {
     @NotNull
-    private Integer hakbun;
+    private Integer studentId;
 
     @NotBlank
     private String userName;
