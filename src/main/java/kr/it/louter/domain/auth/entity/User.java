@@ -45,8 +45,8 @@ public class User {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    @Column(name = "hakbun", nullable = true)
-    private Integer hakbun;
+    @Column(name = "student_id", nullable = true)
+    private Integer studentId;
 
     @Column(name = "generation", nullable = true)
     private Integer generation;
@@ -97,17 +97,17 @@ public class User {
     // 유도 속성. 학번으로 학년, 반, 번호 추출
     @Transient
     public int getGrade() {
-        return hakbun / 1000;
+        return studentId / 1000;
     }
 
     @Transient
     public int getClassRoom() {
-        return (hakbun % 1000) / 100;
+        return (studentId % 1000) / 100;
     }
 
     @Transient
     public int getNumber() {
-        return hakbun % 100;
+        return studentId % 100;
     }
 
     public List<String> getNicknames() {

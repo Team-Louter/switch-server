@@ -54,8 +54,8 @@ public class AuthServiceImpl implements AuthService {
             throw new InvalidClubCodeException("동아리 코드가 일치하지 않습니다.");
         }
 
-        Integer hakbun = signupRequest.getHakbun();
-        int grade = hakbun / 1000;
+        Integer studentId = signupRequest.getStudentId();
+        int grade = studentId / 1000;
         Role role = (grade == 1) ? Role.MENTEE : Role.MENTOR;
         String userName = signupRequest.getUserName();
         String userPassword = signupRequest.getUserPassword();
@@ -71,12 +71,12 @@ public class AuthServiceImpl implements AuthService {
         validationService.checkExistAccount(userEmail, provider);
 
         User user = User.builder()
-                .hakbun(hakbun)
+                .studentId(studentId)
                 .role(role)
                 .nickname1(nicknames.get(0))
                 .nickname2(nicknames.get(1))
                 .nickname3(nicknames.get(2))
-                .generation(determineGenerationByHakbun(hakbun))
+                .generation(determineGenerationByStudentId(studentId))
                 .userName(userName)
                 .userPassword(passwordEncoder.encode(userPassword))
                 .userEmail(userEmail)
@@ -164,19 +164,12 @@ public class AuthServiceImpl implements AuthService {
             throw new InvalidClubCodeException("동아리 코드가 일치하지 않습니다.");
         }
 
-        if (user.getNickname1() == null) {
-            List<String> nicknames = assignNicknames();
-            user.setNickname1(nicknames.get(0));
-            user.setNickname2(nicknames.get(1));
-            user.setNickname3(nicknames.get(2));
-        }
-
-        int grade = request.getHakbun() / 1000;
+        int grade = request.getStudentId() / 1000;
         Role role = (grade == 1) ? Role.MENTEE : Role.MENTOR;
         List<String> nicknames = assignNicknames();
         user.setUserName(request.getUserName());
-        user.setGeneration(determineGenerationByHakbun(request.getHakbun()));
-        user.setHakbun(request.getHakbun());
+        user.setGeneration(determineGenerationByStudentId(request.getStudentId()));
+        user.setStudentId(request.getStudentId());
         user.setRole(role);
         user.setNickname1(nicknames.get(0));
         user.setNickname2(nicknames.get(1));
@@ -197,8 +190,8 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public int determineGenerationByHakbun(Integer hakbun) {
-        int grade = hakbun / 1000;
+    public int determineGenerationByStudentId(Integer studentId) {
+        int grade = studentId / 1000;
 
         return switch (grade) {
             case 3 -> 1;
@@ -209,8 +202,8 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public String findEmail(String userName, Integer hakbun){
-        User user = userRepository.findByUserNameAndHakbun(userName, hakbun)
+    public String findEmail(String userName, Integer studentId) {
+        User user = userRepository.findByUserNameAndStudentId(userName, studentId)
                 .orElseThrow(() -> new UserNotFoundException("해당 정보를 가진 사용자가 없습니다."));
       
         if (user.getUserProvider() != Provider.SELF) {

@@ -19,7 +19,7 @@ public class MemberResponse {
     private Integer generation;
     private String githubUrl;
     private String linkedinUrl;
-    private Integer hakbun;
+    private Integer studentId;
     private Integer grade;
     private Integer classRoom;
     private Integer number;
@@ -35,7 +35,7 @@ public class MemberResponse {
                 .generation(user.getGeneration())
                 .githubUrl(user.getGithubUrl())
                 .linkedinUrl(user.getLinkedinUrl())
-                .hakbun(user.getHakbun())
+                .studentId(user.getStudentId())
                 .grade(user.getGrade())
                 .classRoom(user.getClassRoom())
                 .number(user.getNumber())

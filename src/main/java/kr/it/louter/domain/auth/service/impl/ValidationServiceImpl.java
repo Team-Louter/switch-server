@@ -17,13 +17,13 @@ public class ValidationServiceImpl implements ValidationService {
 
     @Override
     public void checkNull(SignupRequest signupRequest) {
-        Integer hakbun = signupRequest.getHakbun();
+        Integer studentId = signupRequest.getStudentId();
         String userName = signupRequest.getUserName();
         String userEmail = signupRequest.getUserEmail();
         String userPassword = signupRequest.getUserPassword();
         String confirmPassword = signupRequest.getConfirmPassword();
 
-        if (hakbun == null) {
+        if (studentId == null) {
             throw new ValidationException("학번을 입력해주세요");
         }
         if (userName.isEmpty()){

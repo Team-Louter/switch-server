@@ -12,7 +12,7 @@ public class GoogleExtraRequest {
     private String userName;
 
     @NotNull
-    private Integer hakbun;
+    private Integer studentId;
 
     @NotBlank
     private String clubCode;
