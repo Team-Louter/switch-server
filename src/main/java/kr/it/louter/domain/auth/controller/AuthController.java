@@ -1,6 +1,7 @@
 package kr.it.louter.domain.auth.controller;
 
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import kr.it.louter.domain.auth.data.CustomOAuth2User;
 import kr.it.louter.domain.auth.dto.request.*;
 import kr.it.louter.domain.auth.dto.response.LoginResponse;
@@ -28,14 +29,14 @@ public class AuthController {
 
     // 회원가입
     @PostMapping("/signup")
-    public ResponseEntity<Object> signup(@RequestBody SignupRequest signupRequest) {
+    public ResponseEntity<Object> signup(@RequestBody @Valid SignupRequest signupRequest) {
         authService.signup(signupRequest);
         return ResponseEntity.ok(Map.of("success", true, "userEmail", signupRequest.getUserEmail()));
     }
 
     // 로그인
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest loginRequest, HttpServletResponse response) {
+    public ResponseEntity<LoginResponse> login(@RequestBody @Valid LoginRequest loginRequest, HttpServletResponse response) {
         Map<String, String> tokens = authService.login(loginRequest);
         String accessToken = tokens.get("access_token");
         String refreshToken = tokens.get("refresh_token");
@@ -109,7 +110,7 @@ public class AuthController {
     // Google OAuth 추가 회원 가입
     @PostMapping("/signup/extra")
     public ResponseEntity<Void> ExtraSignup(@AuthenticationPrincipal Long userId,
-                                            @RequestBody GoogleExtraRequest request) {
+                                            @RequestBody @Valid GoogleExtraRequest request) {
         if (userId == null) {
             throw new UserNotFoundException("유저가 조회되지 않음");
         }
@@ -149,20 +150,20 @@ public class AuthController {
 
     // 이메일 찾기
     @PostMapping("/find-email")
-    public ResponseEntity<Map<String, String>> findEmail(@RequestBody FindEmailRequest request) {
+    public ResponseEntity<Map<String, String>> findEmail(@RequestBody @Valid FindEmailRequest request) {
         String email = authService.findEmail(request.getUserName(), request.getStudentId());
         return ResponseEntity.ok(Map.of("email", email));
     }
 
     @PostMapping("/find-password")
-    public ResponseEntity<Void> findPassword(@RequestBody FindPasswordRequest request) {
+    public ResponseEntity<Void> findPassword(@RequestBody @Valid FindPasswordRequest request) {
         authService.findPassword(request.getUserEmail());
         return ResponseEntity.ok().build();
     }
 
     // 비밀번호 초기화
     @PostMapping("/reset-password")
-    public ResponseEntity<Void> resetPassword(@RequestBody ResetPasswordRequest request) {
+    public ResponseEntity<Void> resetPassword(@RequestBody @Valid ResetPasswordRequest request) {
         authService.resetPassword(request);
         return ResponseEntity.ok().build();
     }
