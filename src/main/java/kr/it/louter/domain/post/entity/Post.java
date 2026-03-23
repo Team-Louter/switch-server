@@ -2,13 +2,11 @@ package kr.it.louter.domain.post.entity;
 
 import jakarta.persistence.*;
 import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.global.common.BaseEntity;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
-import org.hibernate.annotations.UpdateTimestamp;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,7 +17,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "posts")
-public class Post {
+public class Post extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "post_id")
@@ -44,14 +42,6 @@ public class Post {
 
     @Column(name = "anonymous_name", length = 50)
     private String anonymousName;
-
-    @CreationTimestamp
-    @Column(name = "created_at")
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
 
     @Column(name = "viewers", nullable = false)
     @Builder.Default
