@@ -1,6 +1,5 @@
 package kr.it.louter.domain.mentoring.controller;
 
-import jakarta.validation.Valid;
 import kr.it.louter.domain.mentoring.dto.request.CreateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.response.QuestionResponse;
@@ -8,9 +7,7 @@ import kr.it.louter.domain.mentoring.entity.Status;
 import kr.it.louter.domain.mentoring.service.MentoringQuestionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
