@@ -6,6 +6,8 @@ import kr.it.louter.domain.post.dto.response.PostFileResponse;
 import kr.it.louter.domain.post.entity.PostFile;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
@@ -27,6 +29,7 @@ public class MentoringQuestion {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "mentoring_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Mentoring mentoring;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -45,6 +48,7 @@ public class MentoringQuestion {
     private String content;
 
     @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<MentoringFile> files = new ArrayList<>();
 
     @CreationTimestamp

@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import kr.it.louter.domain.auth.entity.User;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
@@ -25,6 +27,7 @@ public class MentoringMessage {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "question_id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private MentoringQuestion question;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -35,6 +38,7 @@ public class MentoringMessage {
     private String content;
 
     @OneToMany(mappedBy = "message", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<MentoringFile> files = new ArrayList<>();
 
     @CreationTimestamp

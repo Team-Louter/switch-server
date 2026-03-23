@@ -72,6 +72,7 @@ public class User {
     private boolean isRegistered = false;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<ScheduleUser> scheduleUsers = new ArrayList<>();
 
     @ElementCollection(fetch = FetchType.LAZY)
