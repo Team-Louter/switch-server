@@ -10,10 +10,10 @@ import java.util.List;
 
 @Repository
 public interface NicknameRepository extends JpaRepository<Nickname, Long> {
-    @Query(value = "SELECT * FROM nicknames n " +
+    @Query(value = "SELECT * FROM nickname n " +
             "WHERE n.nickname NOT IN (SELECT u.nickname1 FROM users u WHERE u.nickname1 IS NOT NULL) " +
             "AND n.nickname NOT IN (SELECT u.nickname2 FROM users u WHERE u.nickname2 IS NOT NULL) " +
             "AND n.nickname NOT IN (SELECT u.nickname3 FROM users u WHERE u.nickname3 IS NOT NULL) " +
             "ORDER BY RAND()", nativeQuery = true)
-    List<Nickname> findRandomNicknames(Pageable pageable);
+    List<Nickname> findAvailableRandomNicknames(Pageable pageable);
 }
