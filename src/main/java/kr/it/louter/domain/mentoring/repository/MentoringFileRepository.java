@@ -9,6 +9,4 @@ import java.util.List;
 
 @Repository
 public interface MentoringFileRepository extends JpaRepository<MentoringFile, Long> {
-    List<MentoringFile> findAllByTargetTypeAndTargetId(Target targetType, Long targetId);
-    void deleteAllByTargetTypeAndTargetId(Target targetType, Long targetId);
 }
