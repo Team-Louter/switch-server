@@ -6,11 +6,9 @@ import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.mentoring.dto.request.CreateMessageRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateMessageRequest;
 import kr.it.louter.domain.mentoring.dto.response.MessageResponse;
-import kr.it.louter.domain.mentoring.dto.response.QuestionResponse;
 import kr.it.louter.domain.mentoring.entity.MentoringFile;
 import kr.it.louter.domain.mentoring.entity.MentoringMessage;
 import kr.it.louter.domain.mentoring.entity.MentoringQuestion;
-import kr.it.louter.domain.mentoring.entity.Target;
 import kr.it.louter.domain.mentoring.exception.MentoringMessageNotFoundException;
 import kr.it.louter.domain.mentoring.exception.MentoringQuestionNotFoundException;
 import kr.it.louter.domain.mentoring.repository.MentoringFileRepository;
@@ -20,9 +18,6 @@ import kr.it.louter.domain.mentoring.service.MentoringMessageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -30,8 +25,6 @@ import java.util.List;
 public class MentoringMessageServiceImpl implements MentoringMessageService {
     private final MentoringMessageRepository mentoringMessageRepository;
     private final MentoringQuestionRepository mentoringQuestionRepository;
-    private final MentoringFileRepository mentoringFileRepository;
-    private final FileService fileService;
     private final AuthService authService;
 
     // 메세지 생 및 파일 저장
