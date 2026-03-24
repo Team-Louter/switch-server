@@ -56,10 +56,6 @@ public class Comment extends BaseEntity {
     @Builder.Default
     private List<Comment> children = new ArrayList<>();
 
-    public boolean hasChildren() {
-        return !children.isEmpty();
-    }
-
     public void softDelete() {
         this.deleted = true;
         this.content = "삭제된 댓글입니다.";
