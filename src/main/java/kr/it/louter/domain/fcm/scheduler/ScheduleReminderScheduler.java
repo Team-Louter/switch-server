@@ -13,6 +13,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Component
@@ -45,6 +46,13 @@ public class ScheduleReminderScheduler {
                                 .title("[일정 알림] " + schedule.getTitle())
                                 .body(schedule.getContent())
                                 .build()))
+                .collect(Collectors.toMap(
+                        FcmMessageRequest::getFcmToken,
+                        r -> r,
+                        (existing, duplicate) -> existing
+                ))
+                .values()
+                .stream()
                 .toList();
         firebaseService.sendBatch(requests);
 
