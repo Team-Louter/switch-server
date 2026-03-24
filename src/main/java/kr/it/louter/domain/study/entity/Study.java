@@ -2,11 +2,8 @@ package kr.it.louter.domain.study.entity;
 
 import jakarta.persistence.*;
 import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.global.common.BaseEntity;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
-
-import java.time.LocalDateTime;
 
 @Entity
 @Getter
@@ -15,7 +12,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 @Table(name = "studies")
-public class Study {
+public class Study extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "study_id", nullable = false)
@@ -39,14 +36,6 @@ public class Study {
 
     @Column(name = "summary", length = 500)
     private String summary;
-
-    @CreationTimestamp
-    @Column(name = "created_at", updatable = false)
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
 
     public void updateSummary(String summary) {
         this.summary = summary;

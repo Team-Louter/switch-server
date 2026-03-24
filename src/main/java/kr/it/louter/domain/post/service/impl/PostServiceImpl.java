@@ -234,8 +234,6 @@ public class PostServiceImpl implements PostService {
             }
         }
         post.setIsAnonymous(request.getIsAnonymous());
-        post.setUpdatedAt(LocalDateTime.now());
-
 
         if (request.getFiles() != null) {
             post.getFiles().clear();
