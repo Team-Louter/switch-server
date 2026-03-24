@@ -20,12 +20,8 @@ public class FirebaseServiceImpl implements FirebaseService {
             List<Message> messages = requests.stream()
                     .map(req -> Message.builder()
                             .setToken(req.getFcmToken())
-                            .setNotification(
-                                    Notification.builder()
-                                            .setTitle(req.getTitle())
-                                            .setBody(req.getBody())
-                                            .build()
-                            )
+                            .putData("title", req.getTitle())
+                            .putData("body", req.getBody())
                             .build())
                     .toList();
 
