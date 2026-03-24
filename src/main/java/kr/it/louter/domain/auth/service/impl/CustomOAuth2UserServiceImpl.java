@@ -9,6 +9,7 @@ import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.CustomOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,7 +27,7 @@ public class CustomOAuth2UserServiceImpl extends DefaultOAuth2UserService implem
 
     @Override
     @Transactional
-    public OAuth2User loadUser(OAuth2UserRequest userRequest) {
+    public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
         OAuth2User oAuth2User = super.loadUser(userRequest);
         Map<String, Object> attributes = oAuth2User.getAttributes();
         String userEmail = (String) attributes.get("email");
@@ -34,7 +35,7 @@ public class CustomOAuth2UserServiceImpl extends DefaultOAuth2UserService implem
         User user = userRepository.findByUserEmail(userEmail)
                 .map(existingUser -> {
                     if (existingUser.getUserProvider() == Provider.SELF) {
-                        throw new SocialAccountLoginException("이미 자체 계정으로 가입된 이메일입니다.");
+                        throw new OAuth2AuthenticationException("email_already_exists");
                     }
                     return existingUser;
                 })

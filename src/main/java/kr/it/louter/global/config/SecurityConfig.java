@@ -3,6 +3,7 @@ package kr.it.louter.global.config;
 import jakarta.servlet.http.HttpServletResponse;
 import kr.it.louter.domain.auth.handler.OAuth2LoginSuccessHandler;
 import kr.it.louter.domain.auth.jwt.JwtFilter;
+import kr.it.louter.global.exception.handler.OAuth2AuthenticationFailureHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -32,6 +33,7 @@ public class SecurityConfig {
     private final JwtFilter jwtFilter;
     private final OAuth2UserService<OAuth2UserRequest, OAuth2User> customOAuth2UserService;
     private final OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler;
+    private final OAuth2AuthenticationFailureHandler oAuth2AuthenticationFailureHandler;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -77,6 +79,7 @@ public class SecurityConfig {
                 .oauth2Login(oauth2 -> oauth2
                         .userInfoEndpoint(userInfo->userInfo.userService(customOAuth2UserService)
                         )
+                        .failureHandler(oAuth2AuthenticationFailureHandler)
                         .successHandler(oAuth2LoginSuccessHandler)
                 )
                 .sessionManagement(session ->
