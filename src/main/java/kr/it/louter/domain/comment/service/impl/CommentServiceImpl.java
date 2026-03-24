@@ -186,7 +186,6 @@ public class CommentServiceImpl implements CommentService {
             throw new InvalidCommentException("삭제된 댓글은 수정할 수 없습니다.");
         }
         comment.setContent(request.getContent());
-        comment.setUpdatedAt(LocalDateTime.now());
 
         return CommentResponse.from(comment, commentRepository.countByParent_CommentId(comment.getCommentId()));
     }
@@ -203,8 +202,12 @@ public class CommentServiceImpl implements CommentService {
         Comment comment = commentRepository.findById(commentId)
                 .orElseThrow(() -> new CommentNotFoundException("해당 댓글을 찾을 수 없습니다."));
 
-        if (!comment.getUser().getUserId().equals(currentUser.getUserId()) &&
-                !(currentUser.getRole() == Role.LEADER || currentUser.getRole() == Role.MENTOR)) {
+        boolean isOwner = comment.getUser() != null
+                && comment.getUser().getUserId().equals(currentUser.getUserId());
+        boolean isAdmin = currentUser.getRole() == Role.LEADER
+                || currentUser.getRole() == Role.MENTOR;
+
+        if (!isOwner && !isAdmin) {
             throw new ForbiddenAccessException("현재 권한으로는 본인 게시글만 삭제할 수 있습니다.");
         }
 
@@ -229,9 +232,6 @@ public class CommentServiceImpl implements CommentService {
             return;
         }
         // 비단말 노드
-        comment.setDeleted(true);
-        comment.setContent("삭제된 댓글입니다.");
-
-
+        comment.softDelete();
     }
 }

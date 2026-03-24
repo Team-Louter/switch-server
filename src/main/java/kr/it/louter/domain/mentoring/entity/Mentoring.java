@@ -1,11 +1,8 @@
 package kr.it.louter.domain.mentoring.entity;
 
 import jakarta.persistence.*;
+import kr.it.louter.global.common.BaseEntity;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
-
-import java.time.LocalDateTime;
 
 @Entity
 @AllArgsConstructor
@@ -14,7 +11,7 @@ import java.time.LocalDateTime;
 @Setter
 @Builder
 @Table(name = "mentoring")
-public class Mentoring {
+public class Mentoring extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "mentoring_id")
@@ -22,12 +19,4 @@ public class Mentoring {
 
     @Column(name = "mentoring_name", nullable = false, length = 50)
     private String mentoringName;
-
-    @CreationTimestamp
-    @Column(name = "created_at", updatable = false)
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
 }

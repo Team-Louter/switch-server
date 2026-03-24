@@ -2,11 +2,9 @@ package kr.it.louter.domain.auth.entity;
 
 import jakarta.persistence.*;
 import kr.it.louter.domain.schedule.entity.ScheduleUser;
+import kr.it.louter.global.common.BaseEntity;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,7 +15,7 @@ import java.util.List;
 @Setter
 @Builder
 @Table(name = "users")
-public class User {
+public class User extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "user_id")
@@ -36,14 +34,6 @@ public class User {
     @Column(name = "provider")
     @Builder.Default
     private Provider userProvider = Provider.SELF;
-
-    @CreationTimestamp
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
 
     @Column(name = "student_id", nullable = true)
     private Integer studentId;
@@ -72,6 +62,7 @@ public class User {
     private boolean isRegistered = false;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<ScheduleUser> scheduleUsers = new ArrayList<>();
 
     @ElementCollection(fetch = FetchType.LAZY)
