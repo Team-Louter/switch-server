@@ -147,7 +147,6 @@ public class MentoringServiceImpl implements MentoringService {
             return requestedName;
         }
 
-        // 1:1 > 상대방 이름 / 여러명 > 이름 나열 (ex. 김가영, 김나영, 김다영 ...)
         if (invitedUsers.size() == 1) {
             return invitedUsers.get(0).getUserName();
         }

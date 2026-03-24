@@ -2,26 +2,19 @@ package kr.it.louter.domain.mentoring.service.impl;
 
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
-import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.mentoring.dto.request.CreateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.response.QuestionResponse;
 import kr.it.louter.domain.mentoring.entity.*;
 import kr.it.louter.domain.mentoring.exception.MentoringNotFoundException;
 import kr.it.louter.domain.mentoring.exception.MentoringQuestionNotFoundException;
-import kr.it.louter.domain.mentoring.repository.MentoringFileRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringMessageRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringQuestionRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringRepository;
 import kr.it.louter.domain.mentoring.service.MentoringQuestionService;
-import kr.it.louter.domain.post.dto.response.PostResponse;
-import kr.it.louter.domain.post.entity.PostFile;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -145,7 +138,7 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
         return mentoringQuestionRepository
                 .findAllByMentoring_MentoringIdAndUser_UserId(mentoringId, userId)
                 .stream()
-                .map(QuestionResponse::from) // mentoringFileRepository 호출 제거, 메서드 레퍼런스로 간결하게
+                .map(QuestionResponse::from)
                 .toList();
     }
 }
