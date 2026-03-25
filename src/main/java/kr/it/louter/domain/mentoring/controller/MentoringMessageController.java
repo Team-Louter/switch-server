@@ -1,5 +1,6 @@
 package kr.it.louter.domain.mentoring.controller;
 
+import jakarta.validation.Valid;
 import kr.it.louter.domain.mentoring.dto.request.CreateMessageRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateMessageRequest;
 import kr.it.louter.domain.mentoring.dto.response.MentoringMessageResponse;
@@ -17,7 +18,7 @@ public class MentoringMessageController {
 
     @PostMapping
     public MentoringMessageResponse createMessage(
-            @RequestBody CreateMessageRequest request) {
+            @RequestBody @Valid CreateMessageRequest request) {
         return mentoringMessageService.createMessage(request);
     }
 
@@ -34,7 +35,7 @@ public class MentoringMessageController {
     @PutMapping("/{messageId}")
     public MentoringMessageResponse updateMessage(
             @PathVariable Long messageId,
-            @RequestBody UpdateMessageRequest request
+            @RequestBody @Valid UpdateMessageRequest request
     ) {
         return mentoringMessageService.updateMessage(messageId, request);
     }

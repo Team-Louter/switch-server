@@ -1,5 +1,6 @@
 package kr.it.louter.domain.mentoring.controller;
 
+import jakarta.validation.Valid;
 import kr.it.louter.domain.mentoring.dto.request.CreateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.response.MentoringQuestionResponse;
@@ -20,7 +21,7 @@ public class MentoringQuestionController {
 
     @PostMapping
     public MentoringQuestionResponse createQuestion(
-            @RequestBody CreateQuestionRequest request) {
+            @RequestBody @Valid CreateQuestionRequest request) {
         return mentoringQuestionService.createQuestion(request);
     }
 
@@ -53,7 +54,7 @@ public class MentoringQuestionController {
     @PutMapping("/{questionId}")
     public MentoringQuestionResponse updateQuestion(
             @PathVariable Long questionId,
-            @RequestBody UpdateQuestionRequest request
+            @RequestBody @Valid UpdateQuestionRequest request
     ) {
         return mentoringQuestionService.updateQuestion(questionId, request);
     }
