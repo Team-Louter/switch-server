@@ -17,7 +17,7 @@ public class StudyController {
     private final StudyService studyService;
 
     @PostMapping
-    public StudyResponse createStudy(@Valid @RequestBody CreateStudyRequest request) {
+    public StudyResponse createStudy(@RequestBody @Valid CreateStudyRequest request) {
         return studyService.createStudy(request);
     }
 
@@ -38,7 +38,7 @@ public class StudyController {
     @PutMapping("/{studyId}")
     public StudyResponse updateStudy(
             @PathVariable Long studyId,
-            @Valid @RequestBody UpdateStudyRequest request) {
+            @RequestBody @Valid UpdateStudyRequest request) {
         return studyService.updateStudy(studyId, request);
     }
 
