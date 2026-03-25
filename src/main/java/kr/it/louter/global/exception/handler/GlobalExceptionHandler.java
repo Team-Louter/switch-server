@@ -85,7 +85,13 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Object> handleUnknown(Exception e) {
+    public ResponseEntity<Object> handleUnknown(Exception e) throws Exception{
+
+        if (e instanceof org.springframework.security.core.AuthenticationException ||
+                e instanceof org.springframework.security.oauth2.core.OAuth2AuthenticationException) {
+            throw e;
+        }
+
         e.printStackTrace();
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .contentType(MediaType.APPLICATION_JSON)
