@@ -5,8 +5,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.security.core.AuthenticationException;
 
 import java.lang.IllegalArgumentException;
 import java.nio.file.AccessDeniedException;
@@ -85,7 +86,13 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Object> handleUnknown(Exception e) {
+    public ResponseEntity<Object> handleUnknown(Exception e) throws Exception{
+
+        if (e instanceof AuthenticationException ||
+                e instanceof OAuth2AuthenticationException) {
+            throw e;
+        }
+
         e.printStackTrace();
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .contentType(MediaType.APPLICATION_JSON)
