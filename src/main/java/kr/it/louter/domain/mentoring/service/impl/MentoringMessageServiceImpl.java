@@ -2,16 +2,14 @@ package kr.it.louter.domain.mentoring.service.impl;
 
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
-import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.mentoring.dto.request.CreateMessageRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateMessageRequest;
-import kr.it.louter.domain.mentoring.dto.response.MessageResponse;
+import kr.it.louter.domain.mentoring.dto.response.MentoringMessageResponse;
 import kr.it.louter.domain.mentoring.entity.MentoringFile;
 import kr.it.louter.domain.mentoring.entity.MentoringMessage;
 import kr.it.louter.domain.mentoring.entity.MentoringQuestion;
 import kr.it.louter.domain.mentoring.exception.MentoringMessageNotFoundException;
 import kr.it.louter.domain.mentoring.exception.MentoringQuestionNotFoundException;
-import kr.it.louter.domain.mentoring.repository.MentoringFileRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringMessageRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringQuestionRepository;
 import kr.it.louter.domain.mentoring.service.MentoringMessageService;
@@ -30,7 +28,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
     // 메세지 생 및 파일 저장
     @Override
     @Transactional
-    public MessageResponse createMessage(CreateMessageRequest request){
+    public MentoringMessageResponse createMessage(CreateMessageRequest request){
         User user = authService.getCurrentUser();
 
         MentoringQuestion question = mentoringQuestionRepository.findById(request.getQuestionId())
@@ -59,32 +57,32 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
         message.setFiles(mentoringFiles);
         mentoringMessageRepository.save(message);
 
-        return MessageResponse.from(message);
+        return MentoringMessageResponse.from(message);
     }
 
     // 전체 메세지 조회
     @Override
     @Transactional(readOnly = true)
-    public List<MessageResponse> getMessages() {
+    public List<MentoringMessageResponse> getMessages() {
         return mentoringMessageRepository.findAll().stream()
-                .map(MessageResponse::from)
+                .map(MentoringMessageResponse::from)
                 .toList();
     }
 
     // 메세지 개별 조회
     @Override
     @Transactional(readOnly = true)
-    public MessageResponse getMessage(Long messageId) {
+    public MentoringMessageResponse getMessage(Long messageId) {
         MentoringMessage message = mentoringMessageRepository.findById(messageId)
                 .orElseThrow(() -> new MentoringMessageNotFoundException("해당 멘토링 메세지를 찾을 수 없습니다."));
 
-        return MessageResponse.from(message);
+        return MentoringMessageResponse.from(message);
     }
 
     // 메세지 내용 수정 (파일 수정 불가)
     @Override
     @Transactional
-    public MessageResponse updateMessage(Long messageId, UpdateMessageRequest request) {
+    public MentoringMessageResponse updateMessage(Long messageId, UpdateMessageRequest request) {
         MentoringMessage message = mentoringMessageRepository.findById(messageId)
                 .orElseThrow(() -> new MentoringMessageNotFoundException("해당 멘토링 메세지를 찾을 수 없습니다."));
 
@@ -104,7 +102,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
                         .build())
                 .toList();
 
-        return MessageResponse.from(message);
+        return MentoringMessageResponse.from(message);
     }
 
     // 메세지 삭제

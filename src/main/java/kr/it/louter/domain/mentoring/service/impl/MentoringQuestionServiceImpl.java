@@ -4,7 +4,7 @@ import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.mentoring.dto.request.CreateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateQuestionRequest;
-import kr.it.louter.domain.mentoring.dto.response.QuestionResponse;
+import kr.it.louter.domain.mentoring.dto.response.MentoringQuestionResponse;
 import kr.it.louter.domain.mentoring.entity.*;
 import kr.it.louter.domain.mentoring.exception.MentoringNotFoundException;
 import kr.it.louter.domain.mentoring.exception.MentoringQuestionNotFoundException;
@@ -29,7 +29,7 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
     // 질문 생성 및 파일 첨부
     @Override
     @Transactional
-    public QuestionResponse createQuestion(CreateQuestionRequest request) {
+    public MentoringQuestionResponse createQuestion(CreateQuestionRequest request) {
         User user = authService.getCurrentUser();
 
         Mentoring mentoring = mentoringRepository.findById(request.getMentoringId())
@@ -60,33 +60,33 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
         question.setFiles(mentoringFiles);
         mentoringQuestionRepository.save(question);
 
-        return QuestionResponse.from(question);
+        return MentoringQuestionResponse.from(question);
     }
 
     // 전체 질문 목록 조회
     @Override
     @Transactional(readOnly = true)
-    public List<QuestionResponse> getQuestions() {
+    public List<MentoringQuestionResponse> getQuestions() {
         return mentoringQuestionRepository.findAll()
                 .stream()
-                .map(QuestionResponse::from)
+                .map(MentoringQuestionResponse::from)
                 .toList();
     }
 
     // 질문 개별 조회
     @Override
     @Transactional(readOnly = true)
-    public QuestionResponse getQuestion(Long questionId) {
+    public MentoringQuestionResponse getQuestion(Long questionId) {
         MentoringQuestion question = mentoringQuestionRepository.findById(questionId)
                 .orElseThrow(() -> new MentoringQuestionNotFoundException("해당 질문을 찾을 수 없습니다."));
 
-        return QuestionResponse.from(question);
+        return MentoringQuestionResponse.from(question);
     }
 
     // 질문 수정
     @Override
     @Transactional
-    public QuestionResponse updateQuestion(Long questionId, UpdateQuestionRequest request) {
+    public MentoringQuestionResponse updateQuestion(Long questionId, UpdateQuestionRequest request) {
         MentoringQuestion question = mentoringQuestionRepository.findById(questionId)
                 .orElseThrow(() -> new MentoringQuestionNotFoundException("해당 질문을 찾을 수 없습니다."));
 
@@ -107,7 +107,7 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
                         .build())
                 .toList();
 
-        return QuestionResponse.from(question);
+        return MentoringQuestionResponse.from(question);
     }
 
     // 질문 삭제
@@ -134,11 +134,11 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
     // 특정 멘티의 질문 조회
     @Override
     @Transactional(readOnly = true)
-    public List<QuestionResponse> getQuestionsByMentee(Long mentoringId, Long userId) {
+    public List<MentoringQuestionResponse> getQuestionsByMentee(Long mentoringId, Long userId) {
         return mentoringQuestionRepository
                 .findAllByMentoring_MentoringIdAndUser_UserId(mentoringId, userId)
                 .stream()
-                .map(QuestionResponse::from)
+                .map(MentoringQuestionResponse::from)
                 .toList();
     }
 }
