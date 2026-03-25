@@ -2,7 +2,7 @@ package kr.it.louter.domain.mentoring.controller;
 
 import kr.it.louter.domain.mentoring.dto.request.CreateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateQuestionRequest;
-import kr.it.louter.domain.mentoring.dto.response.QuestionResponse;
+import kr.it.louter.domain.mentoring.dto.response.MentoringQuestionResponse;
 import kr.it.louter.domain.mentoring.entity.Status;
 import kr.it.louter.domain.mentoring.service.MentoringQuestionService;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +19,7 @@ public class MentoringQuestionController {
     private final MentoringQuestionService mentoringQuestionService;
 
     @PostMapping
-    public QuestionResponse createQuestion(
+    public MentoringQuestionResponse createQuestion(
             @RequestBody CreateQuestionRequest request) {
         return mentoringQuestionService.createQuestion(request);
     }
@@ -34,24 +34,24 @@ public class MentoringQuestionController {
     }
 
     @GetMapping
-    public List<QuestionResponse> getQuestions() {
+    public List<MentoringQuestionResponse> getQuestions() {
         return mentoringQuestionService.getQuestions();
     }
 
     @GetMapping("/{mentoringId}/mentees/{userId}/questions")
-    public List<QuestionResponse> getQuestionsByMentee(
+    public List<MentoringQuestionResponse> getQuestionsByMentee(
             @PathVariable Long mentoringId,
             @PathVariable Long userId) {
         return mentoringQuestionService.getQuestionsByMentee(mentoringId, userId);
     }
 
     @GetMapping("/{questionId}")
-    public QuestionResponse getQuestion(@PathVariable Long questionId) {
+    public MentoringQuestionResponse getQuestion(@PathVariable Long questionId) {
         return mentoringQuestionService.getQuestion(questionId);
     }
 
     @PutMapping("/{questionId}")
-    public QuestionResponse updateQuestion(
+    public MentoringQuestionResponse updateQuestion(
             @PathVariable Long questionId,
             @RequestBody UpdateQuestionRequest request
     ) {

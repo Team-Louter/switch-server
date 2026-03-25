@@ -2,19 +2,19 @@ package kr.it.louter.domain.mentoring.service;
 
 import kr.it.louter.domain.mentoring.dto.request.CreateMessageRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateMessageRequest;
-import kr.it.louter.domain.mentoring.dto.response.MessageResponse;
+import kr.it.louter.domain.mentoring.dto.response.MentoringMessageResponse;
 
 import java.util.List;
 
 public interface MentoringMessageService {
 
-    MessageResponse createMessage(CreateMessageRequest request);
+    MentoringMessageResponse createMessage(CreateMessageRequest request);
 
-    List<MessageResponse> getMessages();
+    List<MentoringMessageResponse> getMessages();
 
-    MessageResponse getMessage(Long messageId);
+    MentoringMessageResponse getMessage(Long messageId);
 
-    MessageResponse updateMessage(Long messageId, UpdateMessageRequest request);
+    MentoringMessageResponse updateMessage(Long messageId, UpdateMessageRequest request);
 
     void deleteMessage(Long messageId);
 }

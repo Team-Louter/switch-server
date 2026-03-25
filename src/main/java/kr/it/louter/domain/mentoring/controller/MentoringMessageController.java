@@ -2,7 +2,7 @@ package kr.it.louter.domain.mentoring.controller;
 
 import kr.it.louter.domain.mentoring.dto.request.CreateMessageRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateMessageRequest;
-import kr.it.louter.domain.mentoring.dto.response.MessageResponse;
+import kr.it.louter.domain.mentoring.dto.response.MentoringMessageResponse;
 import kr.it.louter.domain.mentoring.service.MentoringMessageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -16,23 +16,23 @@ public class MentoringMessageController {
     private final MentoringMessageService mentoringMessageService;
 
     @PostMapping
-    public MessageResponse createMessage(
+    public MentoringMessageResponse createMessage(
             @RequestBody CreateMessageRequest request) {
         return mentoringMessageService.createMessage(request);
     }
 
     @GetMapping
-    public List<MessageResponse> getMessages() {
+    public List<MentoringMessageResponse> getMessages() {
         return mentoringMessageService.getMessages();
     }
 
     @GetMapping("/{messageId}")
-    public MessageResponse getMessage(@PathVariable Long messageId) {
+    public MentoringMessageResponse getMessage(@PathVariable Long messageId) {
         return mentoringMessageService.getMessage(messageId);
     }
 
     @PutMapping("/{messageId}")
-    public MessageResponse updateMessage(
+    public MentoringMessageResponse updateMessage(
             @PathVariable Long messageId,
             @RequestBody UpdateMessageRequest request
     ) {
