@@ -18,13 +18,13 @@ public class CreateScheduleRequest {
 
     private String content;
 
-    @NotBlank
+    @NotNull
     private LocalDateTime startDate;
 
-    @NotBlank
+    @NotNull
     private LocalDateTime endDate;
 
-    @NotBlank
+    @NotNull
     private Color color;
 
     @NotNull
