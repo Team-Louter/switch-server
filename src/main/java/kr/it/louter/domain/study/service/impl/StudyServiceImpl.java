@@ -29,7 +29,7 @@ public class StudyServiceImpl implements StudyService {
     public StudyResponse createStudy(StudyRequest request) {
         User currentUser = authService.getCurrentUser();
 
-        AiSummaryResponse aiResponse = aiSummaryService.summarizeStudyLog(request.getContent());
+        AiSummaryResponse aiResponse = aiSummaryService.summarizeStudyLog(request.getClubContent());
 
 
         Study study = Study.builder()
@@ -37,7 +37,8 @@ public class StudyServiceImpl implements StudyService {
                 .month(request.getMonth())
                 .weekNumber(request.getWeekNumber())
                 .title(request.getTitle())
-                .content(request.getContent())
+                .ownContent(request.getOwnContent())
+                .clubContent(request.getClubContent())
                 .summary(aiResponse.getSummary())
                 .build();
 
@@ -86,7 +87,7 @@ public class StudyServiceImpl implements StudyService {
 
     @Override
     @Transactional
-    public StudyResponse updateStudy(Long studyId, UpdateStudyRequest request) {
+    public StudyResponse updateStudy(Long studyId, StudyRequest request) {
         User currentUser = authService.getCurrentUser();
         Study study = studyRepository.findById(studyId)
                 .orElseThrow(() -> new StudyNotFoundException("해당 학습일지가 존재하지 않습니다."));
@@ -95,10 +96,11 @@ public class StudyServiceImpl implements StudyService {
             throw new ForbiddenAccessException("권한이 없습니다.");
         }
 
-        AiSummaryResponse aiResponse = aiSummaryService.summarizeStudyLog(request.getContent());
+        AiSummaryResponse aiResponse = aiSummaryService.summarizeStudyLog(request.getClubContent());
 
         study.setTitle(request.getTitle());
-        study.setContent(request.getContent());
+        study.setOwnContent(request.getOwnContent());
+        study.setClubContent(request.getClubContent());
         study.updateSummary(aiResponse.getSummary());
 
         return StudyResponse.from(study);

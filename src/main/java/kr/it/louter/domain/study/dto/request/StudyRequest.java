@@ -17,9 +17,7 @@ public class StudyRequest {
     @NotBlank
     private String title;
 
-    @NotBlank
     private String ownContent;
 
-    @NotBlank
     private String clubContent;
 }

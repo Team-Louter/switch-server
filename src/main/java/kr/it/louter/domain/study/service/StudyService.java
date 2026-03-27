@@ -14,7 +14,7 @@ public interface StudyService {
 
     StudyResponse getStudy(Long studyId);
 
-    StudyResponse updateStudy(Long studyId, UpdateStudyRequest request);
+    StudyResponse updateStudy(Long studyId, StudyRequest request);
 
     void deleteStudy(Long studyId);
 

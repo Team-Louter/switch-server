@@ -37,6 +37,9 @@ public class Study extends BaseEntity {
     @Column(name = "club_content", length = 1000)
     private String clubContent;
 
+    @Column(name = "full_content", length = 2000)
+    private String fullContent;
+
     @Column(name = "summary", length = 500)
     private String summary;
 
