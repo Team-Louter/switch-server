@@ -2,8 +2,7 @@ package kr.it.louter.domain.study.service.impl;
 
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
-import kr.it.louter.domain.study.dto.request.CreateStudyRequest;
-import kr.it.louter.domain.study.dto.request.UpdateStudyRequest;
+import kr.it.louter.domain.study.dto.request.StudyRequest;
 import kr.it.louter.domain.study.dto.response.AiSummaryResponse;
 import kr.it.louter.domain.study.dto.response.StudyResponse;
 import kr.it.louter.domain.study.entity.Study;
@@ -27,7 +26,7 @@ public class StudyServiceImpl implements StudyService {
 
     @Override
     @Transactional
-    public StudyResponse createStudy(CreateStudyRequest request) {
+    public StudyResponse createStudy(StudyRequest request) {
         User currentUser = authService.getCurrentUser();
 
         AiSummaryResponse aiResponse = aiSummaryService.summarizeStudyLog(request.getContent());

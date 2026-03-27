@@ -7,7 +7,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class CreateStudyRequest {
+public class StudyRequest {
     @NotNull
     private Integer month;
 
@@ -18,5 +18,8 @@ public class CreateStudyRequest {
     private String title;
 
     @NotBlank
-    private String content;
+    private String ownContent;
+
+    @NotBlank
+    private String clubContent;
 }

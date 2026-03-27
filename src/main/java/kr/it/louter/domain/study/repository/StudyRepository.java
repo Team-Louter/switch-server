@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface StudyRepository extends JpaRepository<Study, Long> {
     List<Study> findAllByUserOrderByMonthAscWeekNumberAsc(User user);
+    List<Study> findAllByMonthAndWeekNumber(Integer month, Integer weekNumber);
 }
