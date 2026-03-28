@@ -27,7 +27,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -68,7 +70,7 @@ public class PostServiceImpl implements PostService {
         }
 
         List<PostFile> postFiles = request.getFiles() == null
-                ?List.of()
+                ? new ArrayList<>()
                 :request.getFiles().stream()
                         .map(f -> PostFile.builder()
                                 .fileUrl(f.getFileUrl())
@@ -77,7 +79,7 @@ public class PostServiceImpl implements PostService {
                                 .size(f.getFileSize())
                                 .post(post)
                                 .build())
-                                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
         post.setFiles(postFiles);
         postRepository.save(post);
         return PostResponse.from(post, 0, 0, false);

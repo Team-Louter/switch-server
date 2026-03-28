@@ -11,10 +11,10 @@ import kr.it.louter.domain.comment.entity.Comment;
 import kr.it.louter.domain.comment.exception.CommentNotFoundException;
 import kr.it.louter.domain.comment.exception.CommentNotInPostException;
 import kr.it.louter.domain.comment.exception.InvalidCommentException;
-import kr.it.louter.domain.comment.repository.AnonymousCommentMappingRepository;
 import kr.it.louter.domain.comment.repository.CommentRepository;
 import kr.it.louter.domain.comment.service.CommentService;
 import kr.it.louter.domain.heart.repository.HeartRepository;
+import kr.it.louter.domain.nickname.service.NicknameService;
 import kr.it.louter.domain.post.entity.Post;
 import kr.it.louter.domain.post.exception.ForbiddenAccessException;
 import kr.it.louter.domain.post.exception.PostNotFoundException;
@@ -26,7 +26,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -35,13 +34,12 @@ public class CommentServiceImpl implements CommentService {
     private final PostRepository postRepository;
     private final HeartRepository heartRepository;
     private final AuthService authService;
-    private final AnonymousCommentMappingRepository anonymousCommentMappingRepository;
+    private final NicknameService nicknameService;
 
-    // 특정 게시글에서 유저의 댓글 익명 닉네임 가져오기 (없으면 새로 생성)
     @Override
     @Transactional
     public String getOrCreateAnonymousCommentNickname(Post post, User user) {
-
+        return nicknameService.getOrCreateNickname(user, post);
     }
 
 
