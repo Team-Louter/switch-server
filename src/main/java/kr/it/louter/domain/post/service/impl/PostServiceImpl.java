@@ -5,6 +5,7 @@ import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.comment.repository.CommentRepository;
 import kr.it.louter.domain.heart.repository.HeartRepository;
+import kr.it.louter.domain.nickname.service.NicknameService;
 import kr.it.louter.domain.post.dto.request.PostRequest;
 import kr.it.louter.domain.post.dto.response.MyPostResponse;
 import kr.it.louter.domain.post.dto.response.PostResponse;
@@ -35,6 +36,7 @@ public class PostServiceImpl implements PostService {
     private final AuthService authService;
     private final CommentRepository commentRepository;
     private final HeartRepository heartRepository;
+    private final NicknameService nicknameService;
 
     @Override
     @Transactional
@@ -57,11 +59,13 @@ public class PostServiceImpl implements PostService {
                 .isAnonymous(request.getIsAnonymous())
                 .postCategory(request.getCategory())
                 .postTag(request.getTag())
-                .anonymousName(
-                        request.getIsAnonymous()
-                                ? randomNickname(currentUser)
-                                : null)
                 .build();
+
+        postRepository.save(post);
+        if (request.getIsAnonymous()) {
+            String nickname = nicknameService.getOrCreateNickname(currentUser, post);
+            post.setAnonymousName(nickname);
+        }
 
         List<PostFile> postFiles = request.getFiles() == null
                 ?List.of()
@@ -219,7 +223,8 @@ public class PostServiceImpl implements PostService {
         post.setPostTag(request.getTag());
         if (request.getIsAnonymous()) {
             if (post.getAnonymousName() == null) {
-                post.setAnonymousName(randomNickname(currentUser));
+                post.setAnonymousName(
+                        nicknameService.getOrCreateNickname(currentUser, post));
             }
         }
         post.setIsAnonymous(request.getIsAnonymous());
