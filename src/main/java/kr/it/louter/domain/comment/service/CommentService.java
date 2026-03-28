@@ -6,7 +6,6 @@ import kr.it.louter.domain.comment.dto.request.UpdateCommentRequest;
 import kr.it.louter.domain.comment.dto.response.CommentResponse;
 import kr.it.louter.domain.comment.dto.response.MyCommentResponse;
 import kr.it.louter.domain.post.entity.Post;
-import org.hibernate.sql.Update;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

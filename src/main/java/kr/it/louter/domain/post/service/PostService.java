@@ -1,6 +1,5 @@
 package kr.it.louter.domain.post.service;
 
-import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.post.dto.request.PostRequest;
 import kr.it.louter.domain.post.dto.response.MyPostResponse;
 import kr.it.louter.domain.post.dto.response.PostResponse;
@@ -8,8 +7,6 @@ import kr.it.louter.domain.post.entity.PostCategory;
 import kr.it.louter.domain.post.entity.PostTag;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
