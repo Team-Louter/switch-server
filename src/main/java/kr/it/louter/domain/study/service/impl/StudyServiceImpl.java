@@ -7,6 +7,7 @@ import kr.it.louter.domain.study.dto.response.AiSummaryResponse;
 import kr.it.louter.domain.study.dto.response.StudyResponse;
 import kr.it.louter.domain.study.entity.Study;
 import kr.it.louter.domain.study.exception.ForbiddenAccessException;
+import kr.it.louter.domain.study.exception.InvalidFullContentException;
 import kr.it.louter.domain.study.exception.StudyNotFoundException;
 import kr.it.louter.domain.study.repository.StudyRepository;
 import kr.it.louter.domain.study.service.AiSummaryService;
@@ -23,6 +24,16 @@ public class StudyServiceImpl implements StudyService {
     private final StudyRepository studyRepository;
     private final AuthService authService;
     private final AiSummaryService aiSummaryService;
+
+    public String buildFullContent(String ownContent, String clubContent) {
+        if (ownContent == null && clubContent == null) {
+            throw new InvalidFullContentException("개인 학습일지와 동아리 학습일지 중 하나는 작성해야 합니다.");
+        }
+
+        if (ownContent == null) return clubContent;
+        if (clubContent == null) return ownContent;
+        else return ownContent + clubContent;
+    }
 
     @Override
     @Transactional
