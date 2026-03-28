@@ -40,7 +40,8 @@ public class StudyServiceImpl implements StudyService {
     public StudyResponse createStudy(StudyRequest request) {
         User currentUser = authService.getCurrentUser();
 
-        AiSummaryResponse aiResponse = aiSummaryService.summarizeStudyLog(request.getClubContent());
+        String fullContent = buildFullContent(request.getOwnContent(), request.getClubContent());
+        AiSummaryResponse aiResponse = aiSummaryService.summarizeStudyLog(fullContent);
 
 
         Study study = Study.builder()
@@ -50,6 +51,7 @@ public class StudyServiceImpl implements StudyService {
                 .title(request.getTitle())
                 .ownContent(request.getOwnContent())
                 .clubContent(request.getClubContent())
+                .fullContent(fullContent)
                 .summary(aiResponse.getSummary())
                 .build();
 
@@ -107,11 +109,13 @@ public class StudyServiceImpl implements StudyService {
             throw new ForbiddenAccessException("권한이 없습니다.");
         }
 
+        String fullContent = buildFullContent(request.getOwnContent(), request.getClubContent());
         AiSummaryResponse aiResponse = aiSummaryService.summarizeStudyLog(request.getClubContent());
 
         study.setTitle(request.getTitle());
         study.setOwnContent(request.getOwnContent());
         study.setClubContent(request.getClubContent());
+        study.setFullContent(fullContent);
         study.updateSummary(aiResponse.getSummary());
 
         return StudyResponse.from(study);
