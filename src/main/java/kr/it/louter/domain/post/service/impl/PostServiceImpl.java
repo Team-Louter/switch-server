@@ -5,6 +5,7 @@ import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.comment.repository.CommentRepository;
 import kr.it.louter.domain.heart.repository.HeartRepository;
+import kr.it.louter.domain.nickname.service.NicknameService;
 import kr.it.louter.domain.post.dto.request.PostRequest;
 import kr.it.louter.domain.post.dto.response.MyPostResponse;
 import kr.it.louter.domain.post.dto.response.PostResponse;
@@ -21,12 +22,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -35,17 +37,7 @@ public class PostServiceImpl implements PostService {
     private final AuthService authService;
     private final CommentRepository commentRepository;
     private final HeartRepository heartRepository;
-
-    @Override
-    public String randomNickname(User user) {
-        List<String> nicknames = user.getNicknames();
-        if (nicknames.isEmpty()) {
-            return "익명";
-        }
-        return nicknames.get(
-                (int) (Math.random() * nicknames.size())
-        );
-    }
+    private final NicknameService nicknameService;
 
     @Override
     @Transactional
@@ -68,14 +60,16 @@ public class PostServiceImpl implements PostService {
                 .isAnonymous(request.getIsAnonymous())
                 .postCategory(request.getCategory())
                 .postTag(request.getTag())
-                .anonymousName(
-                        request.getIsAnonymous()
-                                ? randomNickname(currentUser)
-                                : null)
                 .build();
 
+        postRepository.save(post);
+        if (request.getIsAnonymous()) {
+            String nickname = nicknameService.getOrCreateNickname(currentUser, post);
+            post.setAnonymousName(nickname);
+        }
+
         List<PostFile> postFiles = request.getFiles() == null
-                ?List.of()
+                ? new ArrayList<>()
                 :request.getFiles().stream()
                         .map(f -> PostFile.builder()
                                 .fileUrl(f.getFileUrl())
@@ -84,7 +78,7 @@ public class PostServiceImpl implements PostService {
                                 .size(f.getFileSize())
                                 .post(post)
                                 .build())
-                                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
         post.setFiles(postFiles);
         postRepository.save(post);
         return PostResponse.from(post, 0, 0, false);
@@ -230,7 +224,8 @@ public class PostServiceImpl implements PostService {
         post.setPostTag(request.getTag());
         if (request.getIsAnonymous()) {
             if (post.getAnonymousName() == null) {
-                post.setAnonymousName(randomNickname(currentUser));
+                post.setAnonymousName(
+                        nicknameService.getOrCreateNickname(currentUser, post));
             }
         }
         post.setIsAnonymous(request.getIsAnonymous());

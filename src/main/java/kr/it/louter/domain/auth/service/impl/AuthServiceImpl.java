@@ -4,14 +4,12 @@ import kr.it.louter.domain.auth.dto.request.GoogleExtraRequest;
 import kr.it.louter.domain.auth.dto.request.LoginRequest;
 import kr.it.louter.domain.auth.dto.request.ResetPasswordRequest;
 import kr.it.louter.domain.auth.dto.request.SignupRequest;
-import kr.it.louter.domain.auth.entity.Nickname;
 import kr.it.louter.domain.auth.entity.Provider;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.exception.*;
 import kr.it.louter.domain.auth.jwt.JwtTokenProvider;
 import kr.it.louter.domain.auth.jwt.JwtUtil;
-import kr.it.louter.domain.auth.repository.NicknameRepository;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.auth.service.EmailService;
@@ -20,8 +18,6 @@ import kr.it.louter.domain.auth.service.ValidationService;
 import kr.it.louter.global.exception.AuthenticationException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,7 +38,6 @@ public class AuthServiceImpl implements AuthService {
     private final ValidationService validationService;
     private final JwtUtil jwtUtil;
     private final RedisService redisService;
-    private final NicknameRepository nicknameRepository;
     private final EmailService emailService;
 
     @Override
@@ -63,7 +58,6 @@ public class AuthServiceImpl implements AuthService {
         String userEmail = signupRequest.getUserEmail();
         Provider provider = Provider.SELF;
         String defaultProfileImg = "https://api.louter.site/files/download/aa139480-c313-4ff6-89e3-4208fb0e34ad.png";
-        List<String> nicknames = assignNicknames();
 
         validationService.checkNull(signupRequest);
         validationService.checkPassword(userPassword, confirmPassword);
@@ -73,9 +67,6 @@ public class AuthServiceImpl implements AuthService {
         User user = User.builder()
                 .studentId(studentId)
                 .role(role)
-                .nickname1(nicknames.get(0))
-                .nickname2(nicknames.get(1))
-                .nickname3(nicknames.get(2))
                 .generation(determineGenerationByStudentId(studentId))
                 .userName(userName)
                 .userPassword(passwordEncoder.encode(userPassword))
@@ -164,23 +155,12 @@ public class AuthServiceImpl implements AuthService {
             throw new InvalidClubCodeException("동아리 코드가 일치하지 않습니다.");
         }
 
-        if (user.getNickname1() == null) {
-            List<String> nicknames = assignNicknames();
-            user.setNickname1(nicknames.get(0));
-            user.setNickname2(nicknames.get(1));
-            user.setNickname3(nicknames.get(2));
-        }
-
         int grade = request.getStudentId() / 1000;
         Role role = (grade == 1) ? Role.MENTEE : Role.MENTOR;
-        List<String> nicknames = assignNicknames();
         user.setUserName(request.getUserName());
         user.setGeneration(determineGenerationByStudentId(request.getStudentId()));
         user.setStudentId(request.getStudentId());
         user.setRole(role);
-        user.setNickname1(nicknames.get(0));
-        user.setNickname2(nicknames.get(1));
-        user.setNickname3(nicknames.get(2));
         user.setRegistered(true);
         userRepository.save(user);
     }
@@ -253,25 +233,5 @@ public class AuthServiceImpl implements AuthService {
         userRepository.save(user);
 
         redisService.deleteRefreshToken(key);
-    }
-
-    @Transactional
-    protected List<String> assignNicknames() {
-        List<Nickname> selected = nicknameRepository
-                .findAvailableRandomNicknames(PageRequest.of(0, 3));
-
-        if (selected.size() < 3) {
-            throw new RuntimeException("사용 가능한 닉네임이 부족합니다.");
-        }
-
-        try {
-            nicknameRepository.deleteAll(selected);
-        } catch (ObjectOptimisticLockingFailureException e) {
-            return assignNicknames(); // 충돌 시 재시도
-        }
-
-        return selected.stream()
-                .map(Nickname::getNickname)
-                .toList();
     }
 }
