@@ -37,17 +37,6 @@ public class PostServiceImpl implements PostService {
     private final HeartRepository heartRepository;
 
     @Override
-    public String randomNickname(User user) {
-        List<String> nicknames = user.getNicknames();
-        if (nicknames.isEmpty()) {
-            return "익명";
-        }
-        return nicknames.get(
-                (int) (Math.random() * nicknames.size())
-        );
-    }
-
-    @Override
     @Transactional
     public PostResponse createPost(PostRequest request) {
         User currentUser = authService.getCurrentUser();

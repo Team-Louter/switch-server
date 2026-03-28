@@ -14,8 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 public interface PostService {
-    String randomNickname(User user);
-
     PostResponse createPost(PostRequest request);
 
     Page<PostResponse> getAllPosts(Pageable pageable);

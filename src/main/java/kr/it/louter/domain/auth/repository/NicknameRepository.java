@@ -1,6 +1,5 @@
 package kr.it.louter.domain.auth.repository;
 
-import kr.it.louter.domain.auth.entity.Nickname;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

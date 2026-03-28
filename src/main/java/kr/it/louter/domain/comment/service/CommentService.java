@@ -13,8 +13,6 @@ import org.springframework.data.domain.Pageable;
 import java.util.List;
 
 public interface CommentService {
-    String randomNickname(User user);
-
     // 특정 게시글에서 유저의 댓글 익명 닉네임 가져오기 (없으면 새로 생성)
     String getOrCreateAnonymousCommentNickname(Post post, User user);
 

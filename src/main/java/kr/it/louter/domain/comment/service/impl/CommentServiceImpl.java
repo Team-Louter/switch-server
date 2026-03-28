@@ -7,7 +7,6 @@ import kr.it.louter.domain.comment.dto.request.CreateCommentRequest;
 import kr.it.louter.domain.comment.dto.request.UpdateCommentRequest;
 import kr.it.louter.domain.comment.dto.response.CommentResponse;
 import kr.it.louter.domain.comment.dto.response.MyCommentResponse;
-import kr.it.louter.domain.comment.entity.AnonymousCommentMapping;
 import kr.it.louter.domain.comment.entity.Comment;
 import kr.it.louter.domain.comment.exception.CommentNotFoundException;
 import kr.it.louter.domain.comment.exception.CommentNotInPostException;
@@ -26,7 +25,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -39,46 +37,11 @@ public class CommentServiceImpl implements CommentService {
     private final AuthService authService;
     private final AnonymousCommentMappingRepository anonymousCommentMappingRepository;
 
-    @Override
-    public String randomNickname(User user) {
-        List<String> nicknames = user.getNicknames();
-        if (nicknames.isEmpty()) {
-            return "익명";
-        }
-        return nicknames.get(
-                (int) (Math.random() * nicknames.size())
-        );
-    }
-
     // 특정 게시글에서 유저의 댓글 익명 닉네임 가져오기 (없으면 새로 생성)
     @Override
     @Transactional
     public String getOrCreateAnonymousCommentNickname(Post post, User user) {
-        Optional<AnonymousCommentMapping> existingMapping =
-                anonymousCommentMappingRepository
-                        .findByPost_PostIdAndUser_UserId(post.getPostId(), user.getUserId());
 
-        if (existingMapping.isPresent()) {
-            return existingMapping.get().getAnonymousNickname();
-        }
-
-        String nickname;
-        if (post.getUser().getUserId().equals(user.getUserId())
-                && post.getIsAnonymous()
-                && post.getAnonymousName() != null) {
-            nickname = post.getAnonymousName();
-        } else {
-            nickname = randomNickname(user);
-        }
-
-        AnonymousCommentMapping mapping = AnonymousCommentMapping.builder()
-                .post(post)
-                .user(user)
-                .anonymousNickname(nickname)
-                .build();
-        anonymousCommentMappingRepository.save(mapping);
-
-        return nickname;
     }
 
 
