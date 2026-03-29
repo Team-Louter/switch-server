@@ -57,7 +57,7 @@ public class AuthServiceImpl implements AuthService {
         String confirmPassword = signupRequest.getConfirmPassword();
         String userEmail = signupRequest.getUserEmail();
         Provider provider = Provider.SELF;
-        String defaultProfileImg = "https://api.louter.site/files/download/aa139480-c313-4ff6-89e3-4208fb0e34ad.png";
+        String defaultProfileImg = "https://api.louter.site/files/download/67f96f60-ba6e-4e5a-add0-e117e6e56f9f.png";
 
         validationService.checkNull(signupRequest);
         validationService.checkPassword(userPassword, confirmPassword);
