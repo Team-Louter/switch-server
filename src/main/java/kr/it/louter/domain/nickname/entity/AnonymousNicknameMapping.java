@@ -1,4 +1,4 @@
-package kr.it.louter.domain.comment.entity;
+package kr.it.louter.domain.nickname.entity;
 
 import jakarta.persistence.*;
 import kr.it.louter.domain.auth.entity.User;
@@ -8,16 +8,18 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 @Entity
+@NoArgsConstructor
+@AllArgsConstructor
 @Getter
 @Setter
 @Builder
-@NoArgsConstructor
-@AllArgsConstructor
-@Table(name = "comment_anonymous_mapping",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"post_id", "user_id"}))public class AnonymousCommentMapping {
+@Table(name = "anonymous_nickname_mapping",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"post_id", "user_id"}))
+public class AnonymousNicknameMapping {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "nickname_id")
+    private Long nicknameId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "post_id", nullable = false)
@@ -29,6 +31,6 @@ import org.hibernate.annotations.OnDeleteAction;
     @OnDelete(action = OnDeleteAction.CASCADE)
     private User user;
 
-    @Column(name = "anonymous_nickname", nullable = false, length = 50)
-    private String anonymousNickname;
+    @Column(name = "nickname")
+    private String nickname;
 }

@@ -21,7 +21,7 @@ public class AiSummaryServiceImpl implements AiSummaryService {
     private String model;
 
     @Override
-    public AiSummaryResponse summarizeStudyLog(String content) {
+    public AiSummaryResponse summarizeStudyLog(String fullContent) {
 
         ChatCompletionMessageParam systemMessage = ChatCompletionMessageParam.ofSystem(
                 ChatCompletionSystemMessageParam.builder()
@@ -31,7 +31,7 @@ public class AiSummaryServiceImpl implements AiSummaryService {
 
         ChatCompletionMessageParam userMessage = ChatCompletionMessageParam.ofUser(
                 ChatCompletionUserMessageParam.builder()
-                        .content(ChatCompletionUserMessageParam.Content.ofText(content))
+                        .content(ChatCompletionUserMessageParam.Content.ofText(fullContent))
                         .build()
         );
 
@@ -46,5 +46,10 @@ public class AiSummaryServiceImpl implements AiSummaryService {
                 .orElse("요약을 생성할 수 없습니다.");
 
         return new AiSummaryResponse(summary);
+    }
+
+    @Override
+    public String generateClubActivity(String clubContent) {
+
     }
 }

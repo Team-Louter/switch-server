@@ -6,6 +6,9 @@ import kr.it.louter.domain.study.dto.response.StudyResponse;
 import java.util.List;
 
 public interface StudyService {
+
+    String buildFullContent(String ownContent, String clubContent);
+
     StudyResponse createStudy(StudyRequest request);
 
     List<StudyResponse> getStudies();

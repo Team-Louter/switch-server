@@ -46,15 +46,6 @@ public class User extends BaseEntity {
     @Builder.Default
     private Role role = Role.MENTEE;
 
-    @Column(name = "nickname1", length = 50)
-    private String nickname1;
-
-    @Column(name = "nickname2", length = 50)
-    private String nickname2;
-
-    @Column(name = "nickname3", length = 50)
-    private String nickname3;
-
     @Column(name = "profile_image_url")
     private String profileImageUrl;
 
@@ -99,12 +90,5 @@ public class User extends BaseEntity {
     @Transient
     public int getNumber() {
         return studentId % 100;
-    }
-
-    public List<String> getNicknames() {
-        return List.of(nickname1, nickname2, nickname3)
-                .stream()
-                .filter(n -> n != null && !n.isBlank())
-                .toList();
     }
 }
