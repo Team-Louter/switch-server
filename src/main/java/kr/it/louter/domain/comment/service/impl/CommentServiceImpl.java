@@ -180,6 +180,7 @@ public class CommentServiceImpl implements CommentService {
         // 단말 노드일 때
         if (comment.getChildren().isEmpty()) {
             commentRepository.delete(comment);
+            commentRepository.flush();
 
             // 부모가 이미 삭제된 상태일 때, 모든 자식이 삭제되면 전체 삭제
             if (parent != null && parent.isDeleted()) {
