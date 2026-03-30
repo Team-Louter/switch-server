@@ -29,6 +29,7 @@ public class StudyController {
     public List<StudyResponse> getMyStudies() {
         return studyService.getMyStudies();
     }
+
     @GetMapping("/{studyId}")
     public StudyResponse getStudy(@PathVariable Long studyId) {
         return studyService.getStudy(studyId);
@@ -37,7 +38,7 @@ public class StudyController {
     @PutMapping("/{studyId}")
     public StudyResponse updateStudy(
             @PathVariable Long studyId,
-            @RequestBody @Valid UpdateStudyRequest request) {
+            @RequestBody @Valid StudyRequest request) {
         return studyService.updateStudy(studyId, request);
     }
 

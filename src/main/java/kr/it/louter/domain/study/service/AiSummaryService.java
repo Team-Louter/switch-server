@@ -5,5 +5,5 @@ import kr.it.louter.domain.study.dto.response.AiSummaryResponse;
 
 public interface AiSummaryService {
     AiSummaryResponse summarizeStudyLog(String fullContent);
-    String generateClubActivity(String clubContent);
+    String generateClubActivity(String combinedContent);
 }
