@@ -1,6 +1,7 @@
 package kr.it.louter.domain.study.service.impl;
 
 import kr.it.louter.domain.schedule.entity.Schedule;
+import kr.it.louter.domain.schedule.entity.ScheduleUser;
 import kr.it.louter.domain.schedule.exception.ScheduleNotFoundException;
 import kr.it.louter.domain.schedule.repository.ScheduleRepository;
 import kr.it.louter.domain.study.dto.request.ClubReportRequest;
@@ -29,7 +30,12 @@ public class ClubReportServiceImpl implements ClubReportService {
     private final StudyService studyService;
     private final StudyRepository studyRepository;
 
-    private String buildCombinedContent(Schedule schedule, Integer month, Integer weekNumber) {
+    private String buildCombinedContent(List<Schedule> schedules, Integer month, Integer weekNumber) {
+        String scheduleContents = schedules.stream()
+                .filter(s -> s.getContent() != null)
+                .map(s -> s.getContent())
+                .collect(Collectors.joining("\n"));
+
         String clubContents = studyRepository.findAllByMonthAndWeekNumber(month, weekNumber)
                 .stream()
                 .filter(s -> s.getClubContent() != null)
@@ -40,28 +46,29 @@ public class ClubReportServiceImpl implements ClubReportService {
             throw new StudyNotFoundException("해당 주차에 작성된 동아리 활동 내용이 없습니다.");
         }
 
-        String scheduleContent = schedule.getContent() != null ? schedule.getContent() : "";
-
-        return clubContents + scheduleContent;
+        return (scheduleContents.isBlank() ? "" : scheduleContents) + clubContents;
     }
 
     @Override
     @Transactional
     public ClubReportResponse createClubReport(ClubReportRequest request) {
-        Schedule schedule = scheduleRepository.findById(request.getScheduleId())
-                .orElseThrow(() -> new ScheduleNotFoundException("해당 스케쥴이 존재하지 않습니다."));
+        List<Schedule> schedules = scheduleRepository.findAllById(request.getScheduleIds());
+        if (schedules.size() != request.getScheduleIds().size()) {
+            throw new ScheduleNotFoundException("존재하지 않는 스케쥴이 포함되어 있습니다.");
+        }
 
-        String combined = buildCombinedContent(schedule, request.getMonth(), request.getWeekNumber());
+        String combined = buildCombinedContent(schedules, request.getMonth(), request.getWeekNumber());
         String activityContent = aiSummaryService.generateClubActivity(combined);
 
-        ClubReport clubReport = clubReportRepository.findByMonthAndWeekNumber(request.getMonth(), request.getWeekNumber())
+        ClubReport clubReport = clubReportRepository.
+                findByMonthAndWeekNumber(request.getMonth(), request.getWeekNumber())
                 .orElse(ClubReport.builder()
-                        .schedule(schedule)
                         .month(request.getMonth())
                         .weekNumber(request.getWeekNumber())
                         .activityContent(activityContent)
                         .build());
 
+        clubReport.updateSchedules(schedules);
         clubReport.updateActivityContent(activityContent);
         return ClubReportResponse.from(clubReportRepository.save(clubReport));
     }
@@ -72,7 +79,7 @@ public class ClubReportServiceImpl implements ClubReportService {
         ClubReport report = clubReportRepository.findById(clubReportId)
                 .orElseThrow(() -> new ClubReportNotFoundException("해당 동아리 활동일지가 존재하지 않습니다."));
 
-        String combined = buildCombinedContent(report.getSchedule(), report.getMonth(), report.getWeekNumber());
+        String combined = buildCombinedContent(report.getSchedules(), report.getMonth(), report.getWeekNumber());
         String activityContent = aiSummaryService.generateClubActivity(combined);
 
         report.updateActivityContent(activityContent);
