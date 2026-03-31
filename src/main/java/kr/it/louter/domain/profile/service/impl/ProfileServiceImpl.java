@@ -3,6 +3,7 @@ package kr.it.louter.domain.profile.service.impl;
 import jakarta.mail.internet.MimeMessage;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.exception.MailSendException;
+import kr.it.louter.domain.auth.exception.ValidationException;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.auth.service.RedisService;
@@ -82,6 +83,7 @@ public class ProfileServiceImpl implements ProfileService {
         }
         if (request.getStudentId() != null) {
             currentUser.setStudentId(request.getStudentId());
+            currentUser.setGeneration(determineGenerationByStudentId(request.getStudentId()));
         }
         if (request.getMajors() != null) {
             currentUser.getMajors().clear();
@@ -151,5 +153,17 @@ public class ProfileServiceImpl implements ProfileService {
         redisService.deleteRefreshToken(currentUser.getUserEmail());
         userRepository.deleteById(currentUser.getUserId());
         return true;
+    }
+
+    @Override
+    public int determineGenerationByStudentId(Integer studentId) {
+        int grade = studentId / 1000;
+
+        return switch (grade) {
+            case 3 -> 1;
+            case 2 -> 2;
+            case 1 -> 3;
+            default -> throw new ValidationException("잘못된 학번입니다.");
+        };
     }
 }
