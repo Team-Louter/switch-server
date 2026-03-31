@@ -79,7 +79,7 @@ public class PostServiceImpl implements PostService {
                                 .post(post)
                                 .build())
                 .collect(Collectors.toCollection(ArrayList::new));
-        post.setFiles(postFiles);
+        post.getFiles().addAll(postFiles);
         postRepository.save(post);
         return PostResponse.from(post, 0, 0, false);
     }

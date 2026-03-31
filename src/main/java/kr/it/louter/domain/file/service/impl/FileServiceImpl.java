@@ -46,7 +46,12 @@ public class FileServiceImpl implements FileService {
             }
 
             String fileExtension = StringUtils.getFilenameExtension(fileName);
-            if (fileExtension != null && isDangerousExtension(fileExtension)) {
+
+            if (fileExtension == null || fileExtension.isBlank()) {
+                throw new InvalidFileException("확장자가 없는 파일은 업로드할 수 없습니다.");
+            }
+
+            if (isDangerousExtension(fileExtension)) {
                 throw new InvalidFileException("업로드할 수 없는 파일 형식입니다.");
             }
 
