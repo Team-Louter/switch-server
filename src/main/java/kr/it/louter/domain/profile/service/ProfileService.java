@@ -15,4 +15,6 @@ public interface ProfileService {
 
     // 이메일 인증 및 삭제
     boolean verifyAndDelete(String inputCode);
+
+    int determineGenerationByStudentId(Integer studentId);
 }
