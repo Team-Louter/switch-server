@@ -2,12 +2,12 @@ package kr.it.louter.domain.study.service.impl;
 
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
-import kr.it.louter.domain.study.dto.request.CreateStudyRequest;
-import kr.it.louter.domain.study.dto.request.UpdateStudyRequest;
+import kr.it.louter.domain.study.dto.request.StudyRequest;
 import kr.it.louter.domain.study.dto.response.AiSummaryResponse;
 import kr.it.louter.domain.study.dto.response.StudyResponse;
 import kr.it.louter.domain.study.entity.Study;
 import kr.it.louter.domain.study.exception.ForbiddenAccessException;
+import kr.it.louter.domain.study.exception.InvalidFullContentException;
 import kr.it.louter.domain.study.exception.StudyNotFoundException;
 import kr.it.louter.domain.study.repository.StudyRepository;
 import kr.it.louter.domain.study.service.AiSummaryService;
@@ -25,12 +25,23 @@ public class StudyServiceImpl implements StudyService {
     private final AuthService authService;
     private final AiSummaryService aiSummaryService;
 
+    public String buildFullContent(String ownContent, String clubContent) {
+        if (ownContent == null && clubContent == null) {
+            throw new InvalidFullContentException("개인 학습일지와 동아리 학습일지 중 하나는 작성해야 합니다.");
+        }
+
+        if (ownContent == null) return clubContent;
+        if (clubContent == null) return ownContent;
+        else return ownContent + clubContent;
+    }
+
     @Override
     @Transactional
-    public StudyResponse createStudy(CreateStudyRequest request) {
+    public StudyResponse createStudy(StudyRequest request) {
         User currentUser = authService.getCurrentUser();
 
-        AiSummaryResponse aiResponse = aiSummaryService.summarizeStudyLog(request.getContent());
+        String fullContent = buildFullContent(request.getOwnContent(), request.getClubContent());
+        AiSummaryResponse aiResponse = aiSummaryService.summarizeStudyLog(fullContent);
 
 
         Study study = Study.builder()
@@ -38,7 +49,9 @@ public class StudyServiceImpl implements StudyService {
                 .month(request.getMonth())
                 .weekNumber(request.getWeekNumber())
                 .title(request.getTitle())
-                .content(request.getContent())
+                .ownContent(request.getOwnContent())
+                .clubContent(request.getClubContent())
+                .fullContent(fullContent)
                 .summary(aiResponse.getSummary())
                 .build();
 
@@ -87,7 +100,7 @@ public class StudyServiceImpl implements StudyService {
 
     @Override
     @Transactional
-    public StudyResponse updateStudy(Long studyId, UpdateStudyRequest request) {
+    public StudyResponse updateStudy(Long studyId, StudyRequest request) {
         User currentUser = authService.getCurrentUser();
         Study study = studyRepository.findById(studyId)
                 .orElseThrow(() -> new StudyNotFoundException("해당 학습일지가 존재하지 않습니다."));
@@ -96,10 +109,13 @@ public class StudyServiceImpl implements StudyService {
             throw new ForbiddenAccessException("권한이 없습니다.");
         }
 
-        AiSummaryResponse aiResponse = aiSummaryService.summarizeStudyLog(request.getContent());
+        String fullContent = buildFullContent(request.getOwnContent(), request.getClubContent());
+        AiSummaryResponse aiResponse = aiSummaryService.summarizeStudyLog(request.getClubContent());
 
         study.setTitle(request.getTitle());
-        study.setContent(request.getContent());
+        study.setOwnContent(request.getOwnContent());
+        study.setClubContent(request.getClubContent());
+        study.setFullContent(fullContent);
         study.updateSummary(aiResponse.getSummary());
 
         return StudyResponse.from(study);

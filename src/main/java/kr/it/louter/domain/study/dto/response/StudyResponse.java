@@ -14,7 +14,9 @@ public class StudyResponse {
     private Long studyId;
     private String authorName;
     private String title;
-    private String content;
+    private String ownContent;
+    private String clubContent;
+    private String fullContent;
     private String summary;
     private LocalDateTime createdAt;
 
@@ -23,7 +25,9 @@ public class StudyResponse {
                 .studyId(study.getStudyId())
                 .authorName(study.getUser().getUserName())
                 .title(study.getTitle())
-                .content(study.getContent())
+                .ownContent(study.getOwnContent())
+                .clubContent(study.getClubContent())
+                .fullContent(study.getFullContent())
                 .summary(study.getSummary())
                 .createdAt(study.getCreatedAt())
                 .build();
