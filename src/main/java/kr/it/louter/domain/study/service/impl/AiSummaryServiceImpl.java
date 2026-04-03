@@ -63,6 +63,8 @@ public class AiSummaryServiceImpl implements AiSummaryService {
                                 "- 과정 설명 제거 (처음 해봤다, 당황했다 등)\n" +
                                 "- 중복 내용 제거\n" +
                                 "- 의미 없는 부연 설명 제거\n" +
+                                "- 기술/활동 + 수행 내용 구조로 작성\n" +
+                                "- 비공식적인 표현(찍먹, 해봄 등)은 사용하지 마\n" +
                                 "밑에는 너가 해야할 순서야" +
                                 "1. club content와 schedule content를 먼저 합침\n" +
                                 "2. 유사한 내용끼리 병합\n" +
@@ -77,12 +79,10 @@ public class AiSummaryServiceImpl implements AiSummaryService {
                                 "- Figma edu 설치 및 기초적인 사용법(프레임, 도형, 글자 생성) 안내\n" +
                                 "- 개발 환경 구축을 위한 IntelliJ IDEA 설치 및 기본 세팅 진행\n" +
                                 "예시2:\n" +
-                                "- 백엔드\n" +
-                                "  - Flask를 활용한 웹 서버 구축\n" +
-                                "  - CRUD 기능 구현 및 HTTP Method 개념 학습\n" +
-                                "- 프론트엔드\n" +
-                                "  - HTML, CSS, JavaScript 기반 웹 구현\n" +
-                                "  - 기본 문법 및 기능 구현"))
+                                "- Flask를 활용한 웹 서버 구축\n" +
+                                "- CRUD 기능 구현 및 HTTP Method 개념 학습\n" +
+                                "- HTML, CSS, JavaScript 기반 웹 구현\n" +
+                                "- 기본 문법 및 기능 구현"))
                         .build()
         );
 
