@@ -62,6 +62,7 @@ public class SecurityConfig {
 
                         // LEADER
                         .requestMatchers("/admin/**").hasRole("LEADER")
+                        .requestMatchers(HttpMethod.POST, "/club-report/**").hasRole("LEADER")
 
                         // LEADER & MENTOR
                         .requestMatchers(HttpMethod.GET, "/studies").hasAnyRole("LEADER", "MENTOR")
@@ -70,10 +71,13 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/mentoring/{mentoringId}").hasAnyRole("LEADER", "MENTOR")
                         .requestMatchers(HttpMethod.DELETE, "/mentoring/{mentoringId}").hasAnyRole("LEADER", "MENTOR")
                         .requestMatchers(HttpMethod.PATCH, "/mentoring/questions/{questionId}/status").hasAnyRole("LEADER", "MENTOR")
+                        .requestMatchers(HttpMethod.GET, "/club-report/**").hasAnyRole("LEADER", "MENTOR")
 
                         // MENTEE
                         .requestMatchers(HttpMethod.POST, "/studies").hasRole("MENTEE")
                         .requestMatchers(HttpMethod.GET, "/studies/me").hasRole("MENTEE")
+                        .requestMatchers(HttpMethod.PUT, "/studies/**").hasRole("MENTEE")
+                        .requestMatchers(HttpMethod.DELETE, "/studies/**").hasRole("MENTEE")
                         .anyRequest().hasAnyRole("MENTEE", "MENTOR", "LEADER")
                 )
                 .oauth2Login(oauth2 -> oauth2
