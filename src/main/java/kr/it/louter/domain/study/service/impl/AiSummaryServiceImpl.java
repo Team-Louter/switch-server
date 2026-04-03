@@ -52,7 +52,17 @@ public class AiSummaryServiceImpl implements AiSummaryService {
     public String generateClubActivity(String combinedContent) {
         ChatCompletionMessageParam systemMessage = ChatCompletionMessageParam.ofSystem(
                 ChatCompletionSystemMessageParam.builder()
-                        .content(ChatCompletionSystemMessageParam.Content.ofText("club content랑 schedule content를 이용해서 동아리 활동일지를 작성해줘. 인사말이나 부연 설명, 사용자의 말에 반응이나 대답도 하지말고 오직 정리만 해줘. 하나하나마다 줄 바꿔서 리스트 형식으로 정리 부탁해"))
+                        .content(ChatCompletionSystemMessageParam.Content.ofText("club content랑 schedule content를 이용해서 동아리 활동일지를 작성해줘." +
+                                "인사말이나 부연 설명, 사용자의 말에 반응이나 대답도 하지말고 오직 정리만 해줘. " +
+                                "하나하나마다 줄 바꿔서 리스트 형식으로 정리 부탁해" +
+                                "어려움을 느꼈다, 쉬웠다, 재밌었다 등등 감정이나 개인의 감정을 나타내는 말은 정리에 포함하지 마" +
+                                "이 밑에는 예시야 밑에 글 같이 써주면 돼" +
+                                "- 올해 전체적인 운영 방향과 커리큘럼에 대해 안내하고, 우수 스터디 평가 기준 및 진행 방식 안내\n" +
+                                "- 1, 2학년 자기소개 및 질의응답을 통해 서로를 알아가는 아이스 브레이킹 진행\n" +
+                                "- 본격적인 팀 프로젝트 진행 전, 기획의 중요성을 강조하고 기획 역량 향상을 위해 다양한 기획 방법에 대해 간단한 강의 및 기획 과제 안내\n" +
+                                "- 자체 제작 부원 관리 및 소통 서비스 “Switch” 회원가입 및 기본 사용 방법 안내\n" +
+                                "- Figma edu 설치 및 기초적인 사용법(프레임, 도형, 글자 생성) 안내\n" +
+                                "- 개발 환경 구축을 위한 IntelliJ IDEA 설치 및 기본 세팅 진행"))
                         .build()
         );
 
