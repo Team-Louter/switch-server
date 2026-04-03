@@ -53,10 +53,11 @@ public class AiSummaryServiceImpl implements AiSummaryService {
         ChatCompletionMessageParam systemMessage = ChatCompletionMessageParam.ofSystem(
                 ChatCompletionSystemMessageParam.builder()
                         .content(ChatCompletionSystemMessageParam.Content.ofText("club content랑 schedule content를 이용해서 동아리 활동일지를 작성해줘." +
-                                "인사말이나 부연 설명, 사용자의 말에 반응이나 대답도 하지말고 오직 정리만 해줘. " +
-                                "하나하나마다 줄 바꿔서 리스트 형식으로 정리 부탁해" +
+                                "인사말이나 부연 설명, 사용자의 말에 반응이나 대답도 하지말고 오직 정리만 해줘. 정리는 리스트 형식으로 해줘" +
                                 "어려움을 느꼈다, 쉬웠다, 재밌었다 등등 감정이나 개인의 감정을 나타내는 말은 정리에 포함하지 마" +
                                 "그리고 비슷한 파트는 한 줄에 합쳐서 써줘" +
+                                "club content + schedule content를 먼저 합치고 그 이후에 비슷한 내용은 최대한 지워서 간단하게 만들고 리스트로 정리해" +
+                                "그리고 백엔드 관련이면 백엔드 관련끼리, 프론트 관련이면 프론트끼리 구조화를 조금 해줘" +
                                 "이 밑에는 예시야 밑에 글 같이 써주면 돼" +
                                 "- 올해 전체적인 운영 방향과 커리큘럼에 대해 안내하고, 우수 스터디 평가 기준 및 진행 방식 안내\n" +
                                 "- 1, 2학년 자기소개 및 질의응답을 통해 서로를 알아가는 아이스 브레이킹 진행\n" +
