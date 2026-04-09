@@ -20,9 +20,10 @@ public class MyCommentResponse {
     private PostCategory postCategory;
     private Integer viewers;
     private Integer likeCount;
+    private Boolean isHearted;
     private Integer commentCount;
 
-    public static MyCommentResponse from(Comment comment, int likeCount, int commentCount) {
+    public static MyCommentResponse from(Comment comment, int likeCount, int commentCount, boolean isHearted) {
         Post post = comment.getPost();
         return MyCommentResponse.builder()
                 .commentId(comment.getCommentId())
@@ -33,6 +34,7 @@ public class MyCommentResponse {
                 .postCategory(post.getPostCategory())
                 .viewers(post.getViewers())
                 .likeCount(likeCount)
+                .isHearted(isHearted)
                 .commentCount(commentCount)
                 .build();
     }

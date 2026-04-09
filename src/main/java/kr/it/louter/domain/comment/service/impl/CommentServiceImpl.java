@@ -111,12 +111,14 @@ public class CommentServiceImpl implements CommentService {
     @Override
     @Transactional(readOnly = true)
     public Page<MyCommentResponse> getMyComments(Long userId, Pageable pageable) {
+        User currentUser = authService.getCurrentUser();
         return commentRepository.findByUser_UserIdOrderByCreatedAtDesc(userId, pageable)
                 .map(comment -> {
                     Post post = comment.getPost();
                     int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount = commentRepository.countByPost_PostId(post.getPostId());
-                    return MyCommentResponse.from(comment, likeCount, commentCount);
+                    boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
+                    return MyCommentResponse.from(comment, likeCount, commentCount, isHearted);
                 });
     }
 
