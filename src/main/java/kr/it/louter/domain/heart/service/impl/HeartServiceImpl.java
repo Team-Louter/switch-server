@@ -49,14 +49,15 @@ public class HeartServiceImpl implements HeartService {
     @Override
     @Transactional(readOnly = true)
     public Page<MyPostResponse> getMyLikedPosts(Long userId, Pageable pageable) {
+        User currentUser = authService.getCurrentUser();
         return heartRepository.findByUser_UserIdOrderByCreatedAtDesc(userId, pageable)
                 .map(heart -> {
                     Post post = heart.getPost();
                     int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount =
                             commentRepository.countByPost_PostId(post.getPostId());
-
-                    return MyPostResponse.from(post, likeCount, commentCount);
+                    boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
+                    return MyPostResponse.from(post, likeCount, commentCount, isHearted);
                 });
     }
 

@@ -133,13 +133,15 @@ public class PostServiceImpl implements PostService {
     @Override
     @Transactional(readOnly = true)
     public Page<MyPostResponse> getMyPosts(Long userId, Pageable pageable) {
+        User currentUser = authService.getCurrentUser();
         return postRepository.findByUser_UserIdOrderByCreatedAtDesc(userId, pageable)
                 .map(post -> {
                     int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount =
                             commentRepository.countByPost_PostId(post.getPostId());
+                    boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
 
-                    return MyPostResponse.from(post, likeCount, commentCount);
+                    return MyPostResponse.from(post, likeCount, commentCount, isHearted);
                 });
     }
 
