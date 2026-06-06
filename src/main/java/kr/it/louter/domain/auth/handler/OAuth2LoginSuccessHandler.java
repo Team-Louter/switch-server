@@ -48,7 +48,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
                 .httpOnly(true)
                 .secure(true)
                 .path("/")
-                .maxAge(60 * 60)
+                .maxAge(24 * 60 * 60)
                 .sameSite("None")
                 .build();
         ResponseCookie refreshTokenCookie = ResponseCookie.from("refresh_token", refreshToken)
