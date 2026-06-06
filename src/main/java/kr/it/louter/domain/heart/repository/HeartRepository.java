@@ -32,6 +32,4 @@ public interface HeartRepository extends JpaRepository<Heart, Long> {
 
     // 게시글별 하트 조회
     List<Heart> findByPost_PostId(Long postId);
-
-    Long post(Post post);
 }

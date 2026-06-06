@@ -22,6 +22,5 @@ public interface HeartService {
     long countMyHearts(Long userId);
 
     // 특정 게시글 좋아요 누른 사람 조회
-    @Transactional
     List<HeartUserResponse> getLikedUsers(Long postId);
 }
