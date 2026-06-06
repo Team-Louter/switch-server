@@ -3,6 +3,7 @@ package kr.it.louter.domain.heart.service.impl;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.comment.repository.CommentRepository;
+import kr.it.louter.domain.heart.dto.HeartUserResponse;
 import kr.it.louter.domain.heart.entity.Heart;
 import kr.it.louter.domain.heart.repository.HeartRepository;
 import kr.it.louter.domain.heart.service.HeartService;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -74,5 +76,17 @@ public class HeartServiceImpl implements HeartService {
     @Transactional(readOnly = true)
     public long countMyHearts(Long userId) {
         return heartRepository.countByUser_UserId(userId);
+    }
+
+    // 특정 게시글 좋아요 누른 사람 조회
+    @Override
+    @Transactional
+    public List<HeartUserResponse> getLikedUsers(Long postId) {
+        postRepository.findById(postId)
+                .orElseThrow(() -> new PostNotFoundException("게시글이 존재하지 않습니다."));
+        return heartRepository.findByPost_PostId(postId)
+                .stream()
+                .map(heart -> HeartUserResponse.from(heart.getUser()))
+                .toList();
     }
 }

@@ -1,8 +1,12 @@
 package kr.it.louter.domain.heart.service;
 
+import kr.it.louter.domain.heart.dto.HeartUserResponse;
 import kr.it.louter.domain.post.dto.response.MyPostResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 public interface HeartService {
     // 하트 토글
@@ -16,4 +20,8 @@ public interface HeartService {
 
     // 특정 유저가 누른 좋아요 개수 조회
     long countMyHearts(Long userId);
+
+    // 특정 게시글 좋아요 누른 사람 조회
+    @Transactional
+    List<HeartUserResponse> getLikedUsers(Long postId);
 }

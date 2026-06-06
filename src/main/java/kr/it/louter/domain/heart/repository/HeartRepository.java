@@ -1,6 +1,7 @@
 package kr.it.louter.domain.heart.repository;
 
 import kr.it.louter.domain.heart.entity.Heart;
+import kr.it.louter.domain.post.entity.Post;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -31,4 +32,6 @@ public interface HeartRepository extends JpaRepository<Heart, Long> {
 
     // 게시글별 하트 조회
     List<Heart> findByPost_PostId(Long postId);
+
+    Long post(Post post);
 }
