@@ -80,7 +80,7 @@ public class HeartServiceImpl implements HeartService {
 
     // 특정 게시글 좋아요 누른 사람 조회
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public List<HeartUserResponse> getLikedUsers(Long postId) {
         postRepository.findById(postId)
                 .orElseThrow(() -> new PostNotFoundException("게시글이 존재하지 않습니다."));
