@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Value;
 
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Slf4j
@@ -99,6 +100,8 @@ public class AuthServiceImpl implements AuthService {
         if (!passwordEncoder.matches(userPassword, user.getUserPassword())) {
             throw new UserNotFoundException("유저 조회 실패");
         }
+
+        userRepository.updateLastLoginAt(user.getUserId(), LocalDateTime.now());
 
         String accessToken = jwtTokenProvider.generateAccessToken(user.getUserId(), user.getRole().name());
         String refreshToken = jwtTokenProvider.generateRefreshToken(user.getUserId());

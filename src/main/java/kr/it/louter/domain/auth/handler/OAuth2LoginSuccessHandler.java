@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import kr.it.louter.domain.auth.data.CustomOAuth2User;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.jwt.JwtTokenProvider;
+import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.RedisService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseCookie;
@@ -13,12 +14,14 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 
 @Component
 @RequiredArgsConstructor
 public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
     private final JwtTokenProvider jwtTokenProvider;
     private final RedisService redisService;
+    private final UserRepository userRepository;
     private static final String FRONTEND_URL = "https://switch.louter.site";
 
     @Override
@@ -29,6 +32,8 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
     ) throws IOException {
         CustomOAuth2User principal = (CustomOAuth2User) authentication.getPrincipal();
         User user = principal.getUser();
+
+        userRepository.updateLastLoginAt(user.getUserId(), LocalDateTime.now());
         String accessToken = jwtTokenProvider.generateAccessToken(user.getUserId(), user.getRole().name());
         String refreshToken = jwtTokenProvider.generateRefreshToken(user.getUserId());
 
@@ -43,7 +48,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
                 .httpOnly(true)
                 .secure(true)
                 .path("/")
-                .maxAge(60 * 60)
+                .maxAge(24 * 60 * 60)
                 .sameSite("None")
                 .build();
         ResponseCookie refreshTokenCookie = ResponseCookie.from("refresh_token", refreshToken)

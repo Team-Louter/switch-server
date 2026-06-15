@@ -5,6 +5,7 @@ import kr.it.louter.domain.schedule.entity.ScheduleUser;
 import kr.it.louter.global.common.BaseEntity;
 import lombok.*;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -75,6 +76,8 @@ public class User extends BaseEntity {
     @Column(name = "fcm_token")
     private String fcmToken;
 
+    @Column(name = "last_login_at")
+    private LocalDateTime lastLoginAt;
 
     // 유도 속성. 학번으로 학년, 반, 번호 추출
     @Transient
