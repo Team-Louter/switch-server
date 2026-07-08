@@ -16,6 +16,8 @@ import kr.it.louter.domain.post.entity.PostTag;
 import kr.it.louter.domain.post.exception.ForbiddenAccessException;
 import kr.it.louter.domain.post.exception.InvalidPostTagException;
 import kr.it.louter.domain.post.exception.PostNotFoundException;
+import kr.it.louter.domain.post.repository.PostCountProjection;
+import kr.it.louter.domain.post.repository.PostFileRepository;
 import kr.it.louter.domain.post.repository.PostRepository;
 import kr.it.louter.domain.post.service.PostService;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +29,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -37,6 +43,7 @@ public class PostServiceImpl implements PostService {
     private final AuthService authService;
     private final CommentRepository commentRepository;
     private final HeartRepository heartRepository;
+    private final PostFileRepository postFileRepository;
     private final NicknameService nicknameService;
 
     @Override
@@ -89,13 +96,52 @@ public class PostServiceImpl implements PostService {
     @Transactional(readOnly = true)
     public Page<PostResponse> getAllPosts(Pageable pageable) {
         User currentUser = authService.getCurrentUser();
-        return postRepository.findAll(pageable)
-                .map(post -> {
-                    int likeCount = heartRepository.countByPost_PostId(post.getPostId());
-                    int commentCount = commentRepository.countByPost_PostId(post.getPostId());
-                    boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
-                    return PostResponse.from(post, likeCount, commentCount, isHearted);
-                        });
+        Page<Post> posts = postRepository.findAllWithUser(pageable);
+        List<Long> postIds = posts.getContent().stream()
+                .map(Post::getPostId)
+                .toList();
+
+        if (postIds.isEmpty()) {
+            return posts.map(post -> PostResponse.from(post, 0, 0, false, List.of()));
+        }
+
+        Map<Long, List<PostFile>> filesByPostId = findFilesByPostId(postIds);
+        Map<Long, Integer> likeCounts = toCountMap(heartRepository.findLikeCountsByPostIds(postIds));
+        Map<Long, Integer> commentCounts = toCountMap(commentRepository.findCommentCountsByPostIds(postIds));
+        Set<Long> heartedPostIds = new HashSet<>(
+                heartRepository.findHeartedPostIds(currentUser.getUserId(), postIds)
+        );
+
+        return posts.map(post -> {
+            Long postId = post.getPostId();
+            int likeCount = likeCounts.getOrDefault(postId, 0);
+            int commentCount = commentCounts.getOrDefault(postId, 0);
+            boolean isHearted = heartedPostIds.contains(postId);
+            List<PostFile> files = filesByPostId.getOrDefault(postId, List.of());
+            return PostResponse.from(post, likeCount, commentCount, isHearted, files);
+        });
+    }
+
+    private Map<Long, List<PostFile>> findFilesByPostId(List<Long> postIds) {
+        Map<Long, List<PostFile>> filesByPostId = new LinkedHashMap<>();
+        postIds.forEach(postId -> filesByPostId.put(postId, new ArrayList<>()));
+
+        postFileRepository.findAllByPostIds(postIds)
+                .forEach(postFile -> {
+                    Long postId = postFile.getPost().getPostId();
+                    filesByPostId.computeIfAbsent(postId, ignored -> new ArrayList<>())
+                            .add(postFile);
+                });
+
+        return filesByPostId;
+    }
+
+    private Map<Long, Integer> toCountMap(List<PostCountProjection> counts) {
+        return counts.stream()
+                .collect(Collectors.toMap(
+                        PostCountProjection::getPostId,
+                        count -> count.getTotalCount().intValue()
+                ));
     }
 
     // 카테고리 별 게시글 조회
