@@ -60,3 +60,6 @@ openai:
 
 app:
   backend-url: https://api.louter.site
+
+server:
+  port: 9999
