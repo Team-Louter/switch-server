@@ -15,6 +15,13 @@ import java.util.List;
 import java.util.Optional;
 
 public interface PostRepository extends JpaRepository<Post, Long> {
+    // 게시글 전체 조회 - 작성자 fetch join
+    @Query(
+            value = "select p from Post p join fetch p.user",
+            countQuery = "select count(p) from Post p"
+    )
+    Page<Post> findAllWithUser(Pageable pageable);
+
     // 특정 유저가 작성한 게시글 조회
     Page<Post> findByUser_UserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
 

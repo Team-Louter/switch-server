@@ -2,9 +2,9 @@ package kr.it.louter.domain.post.dto.response;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.post.entity.Post;
 import kr.it.louter.domain.post.entity.PostCategory;
+import kr.it.louter.domain.post.entity.PostFile;
 import kr.it.louter.domain.post.entity.PostTag;
 import lombok.Builder;
 import lombok.Getter;
@@ -61,7 +61,11 @@ public class PostResponse {
     private List<PostFileResponse> files;
 
     public static PostResponse from(Post post, int likeCount, int commentCount, Boolean isHearted) {
-        List<PostFileResponse> files = post.getFiles()
+        return from(post, likeCount, commentCount, isHearted, post.getFiles());
+    }
+
+    public static PostResponse from(Post post, int likeCount, int commentCount, Boolean isHearted, List<PostFile> postFiles) {
+        List<PostFileResponse> files = postFiles
                 .stream()
                 .map(PostFileResponse::from)
                 .toList();
