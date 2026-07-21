@@ -28,10 +28,6 @@ public class TypingProblem extends BaseEntity {
     @Column(name = "problem_type", nullable = false, length = 20)
     private ProblemType problemType;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "problem_language", length = 20)
-    private ProblemLanguage problemLanguage;
-
     @Column(name = "content", nullable = false, columnDefinition = "TEXT")
     private String content;
 }
