@@ -32,6 +32,6 @@ public class TypingProblem extends BaseEntity {
     @Column(name = "problem_language", length = 20)
     private ProblemLanguage problemLanguage;
 
-    @Column(name = "content", nullable = false, length = 255)
+    @Column(name = "content", nullable = false, columnDefinition = "TEXT")
     private String content;
 }
