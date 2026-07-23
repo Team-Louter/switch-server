@@ -16,6 +16,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PushNotificationServiceImpl implements PushNotificationService {
     private final ObjectProvider<FirebaseService> firebaseServiceProvider;
+    private static final int MAX_BODY_LENGTH = 300;
 
     @Override
     public void send(User receiver, String title, String body) {
@@ -43,5 +44,17 @@ public class PushNotificationServiceImpl implements PushNotificationService {
                 .build();
 
         firebaseService.sendBatch(List.of(request));
+    }
+
+    private String createPushBody(String body) {
+        if (body == null || body.isBlank()) {
+            return "새 알림을 확인해보세요.";
+        }
+
+        if (body.length() <= MAX_BODY_LENGTH) {
+            return body;
+        }
+
+        return body.substring(0, MAX_BODY_LENGTH) + "...";
     }
 }
