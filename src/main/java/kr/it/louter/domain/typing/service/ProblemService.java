@@ -11,9 +11,7 @@ public interface ProblemService {
 
     List<ProblemResponse> getProblems();
 
-    ProblemResponse getProblem(Long problemId);
-
-    List<ProblemResponse> getRandomProblem(ProblemType type);
+    List<ProblemResponse> getRandomProblems(ProblemType type);
 
     ProblemResponse updateProblem(Long problemId, ProblemRequest request);
 
