@@ -40,7 +40,7 @@ public class PushNotificationServiceImpl implements PushNotificationService {
         FcmMessageRequest request = FcmMessageRequest.builder()
                 .fcmToken(fcmToken)
                 .title(title)
-                .body(body)
+                .body(createPushBody(body))
                 .build();
 
         firebaseService.sendBatch(List.of(request));
