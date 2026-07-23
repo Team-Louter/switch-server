@@ -1,0 +1,47 @@
+package kr.it.louter.domain.notification.service.impl;
+
+import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.fcm.dto.request.FcmMessageRequest;
+import kr.it.louter.domain.fcm.service.FirebaseService;
+import kr.it.louter.domain.notification.service.PushNotificationService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class PushNotificationServiceImpl implements PushNotificationService {
+    private final ObjectProvider<FirebaseService> firebaseServiceProvider;
+
+    @Override
+    public void send(User receiver, String title, String body) {
+        if (receiver == null) {
+            log.debug("푸시 발송 생략 - 수신자 없음");
+            return;
+        }
+
+        String fcmToken = receiver.getFcmToken();
+        if (fcmToken == null || fcmToken.isBlank()) {
+            log.debug("푸시 발송 생략 - FCM 토큰 없음, userName={}", receiver.getUserName());
+            return;
+        }
+
+        FirebaseService firebaseService = firebaseServiceProvider.getIfAvailable();
+        if (firebaseService == null) {
+            log.debug("푸시 발송 생략 - FirebaseService Bean 없음");
+            return;
+        }
+
+        FcmMessageRequest request = FcmMessageRequest.builder()
+                .fcmToken(fcmToken)
+                .title(title)
+                .body(body)
+                .build();
+
+        firebaseService.sendBatch(List.of(request));
+    }
+}
