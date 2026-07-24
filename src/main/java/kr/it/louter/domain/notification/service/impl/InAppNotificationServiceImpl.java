@@ -53,7 +53,7 @@ public class InAppNotificationServiceImpl implements InAppNotificationService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public void readNotification(Long notificationId) {
         User currentUser = authService.getCurrentUser();
 

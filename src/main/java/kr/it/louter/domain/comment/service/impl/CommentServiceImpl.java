@@ -15,6 +15,8 @@ import kr.it.louter.domain.comment.repository.CommentRepository;
 import kr.it.louter.domain.comment.service.CommentService;
 import kr.it.louter.domain.heart.repository.HeartRepository;
 import kr.it.louter.domain.nickname.service.NicknameService;
+import kr.it.louter.domain.notification.entity.NotiType;
+import kr.it.louter.domain.notification.service.InAppNotificationService;
 import kr.it.louter.domain.notification.service.PushNotificationService;
 import kr.it.louter.domain.post.entity.Post;
 import kr.it.louter.domain.post.exception.ForbiddenAccessException;
@@ -37,6 +39,7 @@ public class CommentServiceImpl implements CommentService {
     private final AuthService authService;
     private final NicknameService nicknameService;
     private final PushNotificationService pushNotificationService;
+    private final InAppNotificationService inAppNotificationService;
 
     @Override
     @Transactional
@@ -80,6 +83,7 @@ public class CommentServiceImpl implements CommentService {
 
         if (receiver != null && !receiver.getUserId().equals(currentUser.getUserId())) {
             pushNotificationService.send(receiver, "새 댓글이 달렸습니다.", comment.getContent());
+            inAppNotificationService.save(receiver, NotiType.COMMENT, "새 댓글이 달렸습니다.", comment.getContent());
         }
         return CommentResponse.from(comment, commentRepository.countByParent_CommentId(comment.getCommentId()));
     }

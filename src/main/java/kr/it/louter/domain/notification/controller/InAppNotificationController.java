@@ -18,7 +18,7 @@ public class InAppNotificationController {
         return inAppNotificationService.getNotifications();
     }
 
-    @GetMapping("/{notificationId}/read")
+    @PutMapping("/{notificationId}/read")
     public void readNotification(@PathVariable Long notificationId) {
         inAppNotificationService.readNotification(notificationId);
     }
