@@ -55,6 +55,6 @@ public class PushNotificationServiceImpl implements PushNotificationService {
             return body;
         }
 
-        return body.substring(0, MAX_BODY_LENGTH) + "...";
+        return body.substring(0, MAX_BODY_LENGTH - 3) + "...";
     }
 }
