@@ -2,7 +2,9 @@ package kr.it.louter.domain.fcm.scheduler;
 
 import kr.it.louter.domain.fcm.dto.request.FcmMessageRequest;
 import kr.it.louter.domain.fcm.service.FirebaseService;
+import kr.it.louter.domain.notification.service.PushNotificationService;
 import kr.it.louter.domain.schedule.entity.Schedule;
+import kr.it.louter.domain.schedule.entity.ScheduleUser;
 import kr.it.louter.domain.schedule.repository.ScheduleRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,6 +24,7 @@ import java.util.stream.Collectors;
 public class ScheduleReminderScheduler {
     private final ScheduleRepository scheduleRepository;
     private final FirebaseService firebaseService;
+    private final PushNotificationService pushNotificationService;
 
     @Scheduled(cron = "0 0 17 * * *", zone = "Asia/Seoul")
     @Transactional(readOnly = true)
@@ -37,24 +40,15 @@ public class ScheduleReminderScheduler {
 
         log.info("내일({}) 진행되는 일정 {}개 발견", tomorrowStart.toLocalDate(), schedules.size());
 
-        List<FcmMessageRequest> requests = schedules.stream()
-                .flatMap(schedule -> schedule.getScheduleUsers().stream()
-                        .filter(su -> su.getUser().getFcmToken() != null
-                                && !su.getUser().getFcmToken().isBlank())
-                        .map(su -> FcmMessageRequest.builder()
-                                .fcmToken(su.getUser().getFcmToken())
-                                .title("[일정 알림] " + schedule.getTitle())
-                                .body(schedule.getContent())
-                                .build()))
-                .collect(Collectors.toMap(
-                        FcmMessageRequest::getFcmToken,
-                        r -> r,
-                        (existing, duplicate) -> existing
-                ))
-                .values()
-                .stream()
-                .toList();
-        firebaseService.sendBatch(requests);
+        schedules.forEach(schedule -> schedule.getScheduleUsers().stream()
+                .map(ScheduleUser::getUser)
+                .filter(user -> user.getFcmToken() != null && !user.getFcmToken().isBlank())
+                .distinct()
+                .forEach(user -> pushNotificationService.send(
+                        user,
+                        "[일정 알림] " + schedule.getTitle(),
+                        schedule.getContent()
+                )));
 
         log.info("일정 알림 스케줄러 종료");
     }
