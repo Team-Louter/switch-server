@@ -2,14 +2,19 @@ package kr.it.louter.domain.notification.service.impl;
 
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
+import kr.it.louter.domain.notification.dto.response.NotificationResponse;
 import kr.it.louter.domain.notification.entity.NotiType;
 import kr.it.louter.domain.notification.entity.Notification;
+import kr.it.louter.domain.notification.exception.NotificationNotFoundException;
 import kr.it.louter.domain.notification.repository.NotiRepository;
 import kr.it.louter.domain.notification.service.InAppNotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Slf4j
 @Service
@@ -23,7 +28,6 @@ public class InAppNotificationServiceImpl implements InAppNotificationService {
     @Transactional
     public void save(User receiver, NotiType notiType, String title, String content) {
         if (receiver == null ) {
-            log.debug("푸시 발송 생략 - 수신자 없음");
             return;
         }
 
@@ -35,6 +39,31 @@ public class InAppNotificationServiceImpl implements InAppNotificationService {
                 .build();
 
         notiRepository.save(notification);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NotificationResponse> getNotifications() {
+        User currentUser = authService.getCurrentUser();
+
+        return notiRepository.findAllByUser_UserIdOrderByCreatedAtDesc(currentUser.getUserId())
+                .stream()
+                .map(NotificationResponse::from)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public void readNotification(Long notificationId) {
+        User currentUser = authService.getCurrentUser();
+
+        Notification notification = notiRepository.findByNotificationIdAndUser_UserId(notificationId, currentUser.getUserId())
+                .orElseThrow(() -> new NotificationNotFoundException("해당 알림을 찾을 수 없습니다."));
+
+        if (!notification.getIsRead()) {
+            notification.setIsRead(true);
+            notification.setReadAt(LocalDateTime.now());
+        }
     }
 
     private String createContent(String content) {
