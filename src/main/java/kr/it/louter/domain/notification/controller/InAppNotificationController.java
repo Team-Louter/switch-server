@@ -3,10 +3,7 @@ package kr.it.louter.domain.notification.controller;
 import kr.it.louter.domain.notification.dto.response.NotificationResponse;
 import kr.it.louter.domain.notification.service.InAppNotificationService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -24,5 +21,10 @@ public class InAppNotificationController {
     @GetMapping("/{notificationId}/read")
     public void readNotification(@PathVariable Long notificationId) {
         inAppNotificationService.readNotification(notificationId);
+    }
+
+    @DeleteMapping("/{notificationId}")
+    public void deleteNotification(@PathVariable Long notificationId) {
+        inAppNotificationService.deleteNotification(notificationId);
     }
 }

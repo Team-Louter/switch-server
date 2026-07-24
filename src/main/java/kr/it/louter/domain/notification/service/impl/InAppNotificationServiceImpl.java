@@ -66,6 +66,16 @@ public class InAppNotificationServiceImpl implements InAppNotificationService {
         }
     }
 
+    @Override
+    @Transactional
+    public void deleteNotification(Long notificationId) {
+        User currentUser = authService.getCurrentUser();
+
+        Notification notification = notiRepository.findByNotificationIdAndUser_UserId(notificationId, currentUser.getUserId())
+                .orElseThrow(() -> new NotificationNotFoundException("해당 알림을 찾을 수 없습니다."));
+        notiRepository.delete(notification);
+    }
+
     private String createContent(String content) {
         if (content == null || content.isBlank()) {
             return "새 알림이 있습니다.";

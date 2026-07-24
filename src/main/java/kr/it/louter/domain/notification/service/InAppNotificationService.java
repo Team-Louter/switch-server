@@ -12,4 +12,6 @@ public interface InAppNotificationService {
     List<NotificationResponse> getNotifications();
 
     void readNotification(Long notificationId);
+
+    void deleteNotification(Long notificationId);
 }
