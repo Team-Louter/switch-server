@@ -3,6 +3,7 @@ package kr.it.louter.domain.fcm.scheduler;
 import kr.it.louter.domain.fcm.dto.request.FcmMessageRequest;
 import kr.it.louter.domain.fcm.service.FirebaseService;
 import kr.it.louter.domain.notification.entity.NotiType;
+import kr.it.louter.domain.notification.service.EmailNotificationService;
 import kr.it.louter.domain.notification.service.InAppNotificationService;
 import kr.it.louter.domain.notification.service.PushNotificationService;
 import kr.it.louter.domain.schedule.entity.Schedule;
@@ -28,6 +29,7 @@ public class ScheduleReminderScheduler {
     private final FirebaseService firebaseService;
     private final PushNotificationService pushNotificationService;
     private final InAppNotificationService inAppNotificationService;
+    private final EmailNotificationService emailNotificationService;
 
     @Scheduled(cron = "0 0 17 * * *", zone = "Asia/Seoul")
     @Transactional(readOnly = true)
@@ -54,6 +56,10 @@ public class ScheduleReminderScheduler {
                     inAppNotificationService.save(
                             user,
                             NotiType.SCHEDULE,
+                            "[일정 알림] " + schedule.getTitle(),
+                            schedule.getContent());
+                    emailNotificationService.send(
+                            user,
                             "[일정 알림] " + schedule.getTitle(),
                             schedule.getContent());
                 }));

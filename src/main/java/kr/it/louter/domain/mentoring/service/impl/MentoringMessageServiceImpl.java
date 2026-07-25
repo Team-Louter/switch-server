@@ -16,6 +16,7 @@ import kr.it.louter.domain.mentoring.repository.MentoringMessageRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringQuestionRepository;
 import kr.it.louter.domain.mentoring.service.MentoringMessageService;
 import kr.it.louter.domain.notification.entity.NotiType;
+import kr.it.louter.domain.notification.service.EmailNotificationService;
 import kr.it.louter.domain.notification.service.InAppNotificationService;
 import kr.it.louter.domain.notification.service.PushNotificationService;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
     private final PushNotificationService pushNotificationService;
     private final MentoringMemberRepository mentoringMemberRepository;
     private final InAppNotificationService inAppNotificationService;
+    private final EmailNotificationService emailNotificationService;
 
     // 메세지 생 및 파일 저장
     @Override
@@ -78,6 +80,9 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
                             NotiType.MENTORING,
                             "새 멘토링 메시지가 등록되었습니다.",
                             message.getContent());
+                    emailNotificationService.send(receiver,
+                            "새 멘토링 질문이 등록되었습니다.",
+                            question.getTitle());
                 });
 
         return MentoringMessageResponse.from(message);
