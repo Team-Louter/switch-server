@@ -16,9 +16,7 @@ import kr.it.louter.domain.mentoring.repository.MentoringMessageRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringQuestionRepository;
 import kr.it.louter.domain.mentoring.service.MentoringMessageService;
 import kr.it.louter.domain.notification.entity.NotiType;
-import kr.it.louter.domain.notification.service.EmailNotificationService;
-import kr.it.louter.domain.notification.service.InAppNotificationService;
-import kr.it.louter.domain.notification.service.PushNotificationService;
+import kr.it.louter.domain.notification.service.NotiDispatchService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,10 +28,8 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
     private final MentoringMessageRepository mentoringMessageRepository;
     private final MentoringQuestionRepository mentoringQuestionRepository;
     private final AuthService authService;
-    private final PushNotificationService pushNotificationService;
     private final MentoringMemberRepository mentoringMemberRepository;
-    private final InAppNotificationService inAppNotificationService;
-    private final EmailNotificationService emailNotificationService;
+    private final NotiDispatchService notiDispatchService;
 
     // 메세지 생 및 파일 저장
     @Override
@@ -71,19 +67,12 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
                 .stream()
                 .map(MentoringMember::getUser)
                 .filter(receiver -> !receiver.getUserId().equals(user.getUserId()))
-                .forEach(receiver -> {pushNotificationService.send(
+                .forEach(receiver -> notiDispatchService.send(
                         receiver,
+                        NotiType.MENTORING,
                         "새 멘토링 메시지가 등록되었습니다.",
-                        message.getContent());
-                    inAppNotificationService.save(
-                            receiver,
-                            NotiType.MENTORING,
-                            "새 멘토링 메시지가 등록되었습니다.",
-                            message.getContent());
-                    emailNotificationService.send(receiver,
-                            "새 멘토링 질문이 등록되었습니다.",
-                            question.getTitle());
-                });
+                        message.getContent()
+                ));
 
         return MentoringMessageResponse.from(message);
     }
