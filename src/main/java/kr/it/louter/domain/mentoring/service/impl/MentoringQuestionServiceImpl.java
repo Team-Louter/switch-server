@@ -14,6 +14,7 @@ import kr.it.louter.domain.mentoring.repository.MentoringQuestionRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringRepository;
 import kr.it.louter.domain.mentoring.service.MentoringQuestionService;
 import kr.it.louter.domain.notification.entity.NotiType;
+import kr.it.louter.domain.notification.service.EmailNotificationService;
 import kr.it.louter.domain.notification.service.InAppNotificationService;
 import kr.it.louter.domain.notification.service.PushNotificationService;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,7 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
     private final PushNotificationService pushNotificationService;
     private final MentoringMemberRepository mentoringMemberRepository;
     private final InAppNotificationService inAppNotificationService;
+    private final EmailNotificationService emailNotificationService;
 
     // 질문 생성 및 파일 첨부
     @Override
@@ -77,6 +79,9 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
                         question.getTitle());
                     inAppNotificationService.save(receiver,
                             NotiType.MENTORING,
+                            "새 멘토링 질문이 등록되었습니다.",
+                            question.getTitle());
+                    emailNotificationService.send(receiver,
                             "새 멘토링 질문이 등록되었습니다.",
                             question.getTitle());
                 });
