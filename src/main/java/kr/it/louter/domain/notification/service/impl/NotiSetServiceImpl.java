@@ -52,8 +52,7 @@ public class NotiSetServiceImpl implements NotiSetService {
         return NotiSetResponse.from(setting);
     }
 
-    @Override
-    public NotificationSetting getOrCreateSetting(User user) {
+    private NotificationSetting getOrCreateSetting(User user) {
         return notiSetRepository.findByUser_UserId(user.getUserId())
                 .orElseGet(() -> notiSetRepository.save(
                         NotificationSetting.builder()

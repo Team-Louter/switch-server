@@ -12,6 +12,4 @@ public interface NotiSetService {
     NotiSetResponse updateNotificationSettings(UpdateNotiSetRequest request);
 
     NotiSetResponse updateNotificationTypeSettings(UpdateNotiTypeRequest request);
-
-    NotificationSetting getOrCreateSetting(User user);
 }
