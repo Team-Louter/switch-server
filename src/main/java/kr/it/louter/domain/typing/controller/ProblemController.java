@@ -12,7 +12,7 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/problems")
+@RequestMapping("/admin/problems")
 public class ProblemController {
     private final ProblemService problemService;
 
@@ -27,11 +27,11 @@ public class ProblemController {
     }
 
     @GetMapping("/practice")
-    public List<ProblemResponse> getRandomProblems(ProblemType type) {
+    public List<ProblemResponse> getRandomProblems(@RequestParam ProblemType type) {
         return problemService.getRandomProblems(type);
     }
 
-    @PatchMapping("/{problemId}")
+    @PutMapping("/{problemId}")
     public ProblemResponse updateProblem(
             @PathVariable Long problemId,
             @RequestBody @Valid ProblemRequest request
@@ -39,7 +39,7 @@ public class ProblemController {
         return problemService.updateProblem(problemId, request);
     }
 
-    @DeleteMapping("{problemId}")
+    @DeleteMapping("/{problemId}")
     public void deleteProblem(@PathVariable Long problemId) {
         problemService.deleteProblem(problemId);
     }
