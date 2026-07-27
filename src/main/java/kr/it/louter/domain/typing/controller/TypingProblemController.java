@@ -26,11 +26,6 @@ public class TypingProblemController {
         return problemService.getProblems();
     }
 
-    @GetMapping("/practice")
-    public List<TypingProblemResponse> getRandomProblems(@RequestParam TypingProblemType type) {
-        return problemService.getRandomProblems(type);
-    }
-
     @PutMapping("/{problemId}")
     public TypingProblemResponse updateProblem(
             @PathVariable Long problemId,
