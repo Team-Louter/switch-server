@@ -1,6 +1,6 @@
 package kr.it.louter.domain.typing.entity;
 
-public enum ProblemType {
+public enum TypingProblemType {
     DAILY,
     JAVA,
     JAVASCRIPT

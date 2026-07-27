@@ -2,15 +2,15 @@ package kr.it.louter.domain.typing.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import kr.it.louter.domain.typing.entity.ProblemType;
+import kr.it.louter.domain.typing.entity.TypingProblemType;
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
-public class ProblemRequest {
+public class TypingProblemRequest {
     @NotNull
-    private ProblemType problemType;
+    private TypingProblemType problemType;
 
     @NotBlank
     private String content;

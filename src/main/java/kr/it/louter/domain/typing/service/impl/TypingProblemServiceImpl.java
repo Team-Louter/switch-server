@@ -1,12 +1,12 @@
 package kr.it.louter.domain.typing.service.impl;
 
-import kr.it.louter.domain.typing.dto.request.ProblemRequest;
-import kr.it.louter.domain.typing.dto.response.ProblemResponse;
-import kr.it.louter.domain.typing.entity.ProblemType;
+import kr.it.louter.domain.typing.dto.request.TypingProblemRequest;
+import kr.it.louter.domain.typing.dto.response.TypingProblemResponse;
+import kr.it.louter.domain.typing.entity.TypingProblemType;
 import kr.it.louter.domain.typing.entity.TypingProblem;
-import kr.it.louter.domain.typing.exception.ProblemNotFoundException;
-import kr.it.louter.domain.typing.repository.ProblemRepository;
-import kr.it.louter.domain.typing.service.ProblemService;
+import kr.it.louter.domain.typing.exception.TypingProblemNotFoundException;
+import kr.it.louter.domain.typing.repository.TypingProblemRepository;
+import kr.it.louter.domain.typing.service.TypingProblemService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -16,59 +16,59 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class ProblemServiceImpl implements ProblemService {
-    private final ProblemRepository problemRepository;
+public class TypingProblemServiceImpl implements TypingProblemService {
+    private final TypingProblemRepository problemRepository;
 
     @Override
     @Transactional
-    public ProblemResponse createProblem(ProblemRequest request) {
+    public TypingProblemResponse createProblem(TypingProblemRequest request) {
         TypingProblem problem = TypingProblem.builder()
                 .problemType(request.getProblemType())
                 .content(request.getContent())
                 .build();
 
         problemRepository.save(problem);
-        return ProblemResponse.from(problem);
+        return TypingProblemResponse.from(problem);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProblemResponse> getProblems() {
+    public List<TypingProblemResponse> getProblems() {
         return problemRepository.findAll()
                 .stream()
-                .map(ProblemResponse::from)
+                .map(TypingProblemResponse::from)
                 .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProblemResponse> getRandomProblems(ProblemType type) {
-        int limit = ((type == ProblemType.DAILY) ? 25 : 3);
+    public List<TypingProblemResponse> getRandomProblems(TypingProblemType type) {
+        int limit = ((type == TypingProblemType.DAILY) ? 25 : 3);
 
         return problemRepository
                 .findRandomProblems(type, PageRequest.of(0, limit))
                 .stream()
-                .map(ProblemResponse::from)
+                .map(TypingProblemResponse::from)
                 .toList();
     }
 
     @Override
     @Transactional
-    public ProblemResponse updateProblem(Long problemId, ProblemRequest request) {
+    public TypingProblemResponse updateProblem(Long problemId, TypingProblemRequest request) {
         TypingProblem problem = problemRepository.findById(problemId)
-                .orElseThrow(() -> new ProblemNotFoundException("해당 타자연습 문제를 찾을 수 없습니다."));
+                .orElseThrow(() -> new TypingProblemNotFoundException("해당 타자연습 문제를 찾을 수 없습니다."));
 
         problem.setProblemType(request.getProblemType());
         problem.setContent(request.getContent());
 
-        return ProblemResponse.from(problem);
+        return TypingProblemResponse.from(problem);
     }
 
     @Override
     @Transactional
     public void deleteProblem(Long problemId) {
         TypingProblem problem = problemRepository.findById(problemId)
-                .orElseThrow(() -> new ProblemNotFoundException("해당 타자연습 문제를 찾을 수 없습니다."));
+                .orElseThrow(() -> new TypingProblemNotFoundException("해당 타자연습 문제를 찾을 수 없습니다."));
 
         problemRepository.delete(problem);
     }

@@ -26,7 +26,7 @@ public class TypingProblem extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "problem_type", nullable = false, length = 20)
-    private ProblemType problemType;
+    private TypingProblemType problemType;
 
     @Column(name = "content", nullable = false, columnDefinition = "TEXT")
     private String content;
