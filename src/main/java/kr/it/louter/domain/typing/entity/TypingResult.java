@@ -21,10 +21,6 @@ public class TypingResult extends BaseEntity {
     @Column(name = "result_id")
     private Long resultId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
-    private User user;
-
     @Column(name = "best_speed")
     private int bestSpeed;
 
