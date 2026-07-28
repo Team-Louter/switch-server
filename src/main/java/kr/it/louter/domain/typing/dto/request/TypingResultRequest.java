@@ -10,7 +10,6 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 public class TypingResultRequest {
-
     private int bestSpeed;
     private BigDecimal accuracy;
     private int elapsedTime;
