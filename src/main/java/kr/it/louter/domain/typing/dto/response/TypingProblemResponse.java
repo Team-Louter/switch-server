@@ -13,14 +13,12 @@ public class TypingProblemResponse {
     private Long problemId;
     private TypingProblemType problemType;
     private String content;
-    private LocalDateTime createdAt;
 
     public static TypingProblemResponse from(TypingProblem problem) {
         return TypingProblemResponse.builder()
                 .problemId(problem.getProblemId())
                 .problemType(problem.getProblemType())
                 .content(problem.getContent())
-                .createdAt(problem.getCreatedAt())
                 .build();
     }
 }

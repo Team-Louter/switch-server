@@ -2,6 +2,7 @@ package kr.it.louter.domain.typing.entity;
 
 import jakarta.persistence.*;
 import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.global.common.BaseEntity;
 import lombok.*;
 
 import java.util.ArrayList;
@@ -14,7 +15,7 @@ import java.util.List;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Builder
 @Table(name = "typing_round")
-public class TypingRound {
+public class TypingRound extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "round_id")
