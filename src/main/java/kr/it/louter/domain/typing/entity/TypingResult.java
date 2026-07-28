@@ -25,10 +25,6 @@ public class TypingResult extends BaseEntity {
     @JoinColumn(name = "user_id")
     private User user;
 
-    @OneToMany(fetch = FetchType.LAZY)
-    @JoinColumn(name = "problem_id")
-    private List<TypingProblem> problem;
-
     @Column(name = "best_speed")
     private int bestSpeed;
 
