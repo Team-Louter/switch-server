@@ -29,8 +29,8 @@ public class TypingResult extends BaseEntity {
     @JoinColumn(name = "problem_id")
     private List<TypingProblem> problem;
 
-    @Column(name = "typing_speed")
-    private int typingSpeed;
+    @Column(name = "best_speed")
+    private int bestSpeed;
 
     @Column(name = "accuracy", precision = 5, scale = 2)
     private BigDecimal accuracy;
