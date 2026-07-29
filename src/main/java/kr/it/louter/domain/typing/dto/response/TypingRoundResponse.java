@@ -29,7 +29,7 @@ public class TypingRoundResponse {
                                 .map(TypingProblemResponse::from)
                                 .toList()
                 )
-                .resultId(round.getResult().getResultId() != null ? round.getResult().getResultId() : null)
+                .resultId(round.getResult() != null ? round.getResult().getResultId() : null)
                 .build();
     }
 }
