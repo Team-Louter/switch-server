@@ -1,12 +1,10 @@
 package kr.it.louter.domain.typing.entity;
 
 import jakarta.persistence.*;
-import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.global.common.BaseEntity;
 import lombok.*;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 @Entity
 @Getter
