@@ -1,7 +1,5 @@
 package kr.it.louter.domain.typing.dto.response;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.criteria.CriteriaBuilder;
 import kr.it.louter.domain.typing.entity.TypingResult;
 import lombok.Builder;
 import lombok.Getter;

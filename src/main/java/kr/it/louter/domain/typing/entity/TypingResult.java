@@ -1,7 +1,6 @@
 package kr.it.louter.domain.typing.entity;
 
 import jakarta.persistence.*;
-import jakarta.persistence.criteria.CriteriaBuilder;
 import kr.it.louter.global.common.BaseEntity;
 import lombok.*;
 

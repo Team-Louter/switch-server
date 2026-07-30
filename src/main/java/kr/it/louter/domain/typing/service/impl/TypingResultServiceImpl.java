@@ -2,17 +2,12 @@ package kr.it.louter.domain.typing.service.impl;
 
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
-import kr.it.louter.domain.typing.dto.request.TypingResultRequest;
 import kr.it.louter.domain.typing.dto.response.TypingRankingBoardResponse;
 import kr.it.louter.domain.typing.dto.response.TypingRankingResponse;
 import kr.it.louter.domain.typing.dto.response.TypingResultResponse;
 import kr.it.louter.domain.typing.entity.TypingProblemType;
-import kr.it.louter.domain.typing.entity.TypingResult;
 import kr.it.louter.domain.typing.entity.TypingRound;
-import kr.it.louter.domain.typing.exception.ForbiddenAccessException;
-import kr.it.louter.domain.typing.exception.RoundResultAlreadySavedException;
 import kr.it.louter.domain.typing.exception.TypingRoundNotFoundException;
-import kr.it.louter.domain.typing.repository.TypingResultRepository;
 import kr.it.louter.domain.typing.repository.TypingRoundRepository;
 import kr.it.louter.domain.typing.service.TypingResultService;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +21,6 @@ import java.util.stream.IntStream;
 @Service
 @RequiredArgsConstructor
 public class TypingResultServiceImpl implements TypingResultService {
-    private final TypingResultRepository resultRepository;
     private final TypingRoundRepository roundRepository;
     private final AuthService authService;
 

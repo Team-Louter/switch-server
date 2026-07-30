@@ -1,6 +1,5 @@
 package kr.it.louter.domain.typing.dto.response;
 
-import kr.it.louter.domain.typing.entity.TypingProblemType;
 import lombok.Builder;
 import lombok.Getter;
 

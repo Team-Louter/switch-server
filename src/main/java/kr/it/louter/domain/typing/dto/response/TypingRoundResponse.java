@@ -1,15 +1,10 @@
 package kr.it.louter.domain.typing.dto.response;
 
-import jakarta.persistence.*;
-import kr.it.louter.domain.auth.entity.User;
-import kr.it.louter.domain.typing.entity.TypingProblem;
 import kr.it.louter.domain.typing.entity.TypingProblemType;
-import kr.it.louter.domain.typing.entity.TypingResult;
 import kr.it.louter.domain.typing.entity.TypingRound;
 import lombok.Builder;
 import lombok.Getter;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Getter

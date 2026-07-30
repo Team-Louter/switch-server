@@ -1,7 +1,5 @@
 package kr.it.louter.domain.typing.controller;
 
-import jakarta.validation.Valid;
-import kr.it.louter.domain.typing.dto.request.TypingResultRequest;
 import kr.it.louter.domain.typing.dto.response.TypingRankingBoardResponse;
 import kr.it.louter.domain.typing.dto.response.TypingResultResponse;
 import kr.it.louter.domain.typing.entity.TypingProblemType;
