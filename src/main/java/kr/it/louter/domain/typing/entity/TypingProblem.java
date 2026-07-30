@@ -1,0 +1,33 @@
+package kr.it.louter.domain.typing.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import kr.it.louter.global.common.BaseEntity;
+import lombok.*;
+
+@Entity
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Builder
+@Table(name = "typing_problem")
+public class TypingProblem extends BaseEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "problem_id")
+    private Long problemId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "problem_type", nullable = false, length = 20)
+    private TypingProblemType problemType;
+
+    @Column(name = "content", nullable = false, columnDefinition = "TEXT")
+    private String content;
+}

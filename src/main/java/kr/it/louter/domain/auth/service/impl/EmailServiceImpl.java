@@ -96,4 +96,38 @@ public class EmailServiceImpl implements EmailService {
             throw new MailSendException("전송 중 오류: " + e.getMessage());
         }
     }
+
+    @Override
+    public void sendNotificationEmail(String userEmail, String title, String content) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+            helper.setFrom(FROM_EMAIL);
+            helper.setTo(userEmail);
+            helper.setSubject("Louter 알림 - " + createMailTitle(title));
+            helper.setText(createMailContent(content), false);
+            mailSender.send(message);
+        } catch (Exception e) {
+            throw new MailSendException("알림 메일 전송 중 오류: " + e.getMessage());
+        }
+    }
+
+    private String createMailTitle(String title) {
+        if (title == null || title.isBlank()) {
+            return "새 알림이 있습니다.";
+        }
+        return title;
+    }
+
+    private String createMailContent(String content) {
+        int maxLength = 300;
+        if (content == null || content.isBlank()) {
+            return "새 알림이 있습니다.";
+        }
+        if (content.length() <= maxLength) {
+            return content;
+        }
+        return content.substring(0, maxLength - 3) + "...";
+    }
 }

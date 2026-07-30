@@ -8,10 +8,13 @@ import kr.it.louter.domain.mentoring.dto.response.MentoringQuestionResponse;
 import kr.it.louter.domain.mentoring.entity.*;
 import kr.it.louter.domain.mentoring.exception.MentoringNotFoundException;
 import kr.it.louter.domain.mentoring.exception.MentoringQuestionNotFoundException;
+import kr.it.louter.domain.mentoring.repository.MentoringMemberRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringMessageRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringQuestionRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringRepository;
 import kr.it.louter.domain.mentoring.service.MentoringQuestionService;
+import kr.it.louter.domain.notification.entity.NotiType;
+import kr.it.louter.domain.notification.service.NotiDispatchService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +28,8 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
     private final MentoringRepository mentoringRepository;
     private final MentoringMessageRepository mentoringMessageRepository;
     private final AuthService authService;
+    private final MentoringMemberRepository mentoringMemberRepository;
+    private final NotiDispatchService notiDispatchService;
 
     // 질문 생성 및 파일 첨부
     @Override
@@ -59,6 +64,17 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
 
         question.setFiles(mentoringFiles);
         mentoringQuestionRepository.save(question);
+
+        mentoringMemberRepository.findAllByMentoring(mentoring)
+                .stream()
+                .map(MentoringMember::getUser)
+                .filter(receiver -> !receiver.getUserId().equals(user.getUserId()))
+                .forEach(receiver -> notiDispatchService.send(
+                            receiver,
+                            NotiType.MENTORING,
+                            "새 멘토링 질문이 등록되었습니다.",
+                            question.getContent()
+                        ));
 
         return MentoringQuestionResponse.from(question);
     }

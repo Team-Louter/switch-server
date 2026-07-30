@@ -6,13 +6,17 @@ import kr.it.louter.domain.mentoring.dto.request.CreateMessageRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateMessageRequest;
 import kr.it.louter.domain.mentoring.dto.response.MentoringMessageResponse;
 import kr.it.louter.domain.mentoring.entity.MentoringFile;
+import kr.it.louter.domain.mentoring.entity.MentoringMember;
 import kr.it.louter.domain.mentoring.entity.MentoringMessage;
 import kr.it.louter.domain.mentoring.entity.MentoringQuestion;
 import kr.it.louter.domain.mentoring.exception.MentoringMessageNotFoundException;
 import kr.it.louter.domain.mentoring.exception.MentoringQuestionNotFoundException;
+import kr.it.louter.domain.mentoring.repository.MentoringMemberRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringMessageRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringQuestionRepository;
 import kr.it.louter.domain.mentoring.service.MentoringMessageService;
+import kr.it.louter.domain.notification.entity.NotiType;
+import kr.it.louter.domain.notification.service.NotiDispatchService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +28,8 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
     private final MentoringMessageRepository mentoringMessageRepository;
     private final MentoringQuestionRepository mentoringQuestionRepository;
     private final AuthService authService;
+    private final MentoringMemberRepository mentoringMemberRepository;
+    private final NotiDispatchService notiDispatchService;
 
     // 메세지 생 및 파일 저장
     @Override
@@ -56,6 +62,17 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
 
         message.setFiles(mentoringFiles);
         mentoringMessageRepository.save(message);
+
+        mentoringMemberRepository.findAllByMentoring(question.getMentoring())
+                .stream()
+                .map(MentoringMember::getUser)
+                .filter(receiver -> !receiver.getUserId().equals(user.getUserId()))
+                .forEach(receiver -> notiDispatchService.send(
+                        receiver,
+                        NotiType.MENTORING,
+                        "새 멘토링 메시지가 등록되었습니다.",
+                        message.getContent()
+                ));
 
         return MentoringMessageResponse.from(message);
     }
