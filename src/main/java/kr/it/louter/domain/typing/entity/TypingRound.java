@@ -27,10 +27,18 @@ public class TypingRound extends BaseEntity {
 
     @Builder.Default
     @ManyToMany(fetch = FetchType.LAZY)
-    @JoinColumn(name = "round_id", nullable = false)
+    @JoinTable(
+            name = "round_problem",
+            joinColumns = @JoinColumn(name = "round_id"),
+            inverseJoinColumns = @JoinColumn(name = "problem_id")
+    )
     private List<TypingProblem> problems = new ArrayList<>();
 
     @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name = "result_id")
     private TypingResult result;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "problem_type", nullable = false)
+    private TypingProblemType problemType;
 }
