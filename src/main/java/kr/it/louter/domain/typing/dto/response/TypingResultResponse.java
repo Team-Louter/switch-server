@@ -12,7 +12,6 @@ import java.math.BigDecimal;
 @Builder
 public class TypingResultResponse {
     private Long resultId;
-    private Integer bestSpeed;
     private BigDecimal accuracy;
     private Integer elapsedTime;
     private BigDecimal averageSpeed;
@@ -21,7 +20,6 @@ public class TypingResultResponse {
     public static TypingResultResponse from(TypingResult result) {
         return TypingResultResponse.builder()
                 .resultId(result.getResultId())
-                .bestSpeed(result.getBestSpeed())
                 .accuracy(result.getAccuracy())
                 .elapsedTime(result.getElapsedTime())
                 .averageSpeed(result.getAverageSpeed())

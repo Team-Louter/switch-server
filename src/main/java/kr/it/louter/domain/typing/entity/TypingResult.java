@@ -20,9 +20,6 @@ public class TypingResult extends BaseEntity {
     @Column(name = "result_id")
     private Long resultId;
 
-    @Column(name = "best_speed")
-    private Integer bestSpeed;
-
     @Column(name = "accuracy", precision = 5, scale = 2)
     private BigDecimal accuracy;
 
