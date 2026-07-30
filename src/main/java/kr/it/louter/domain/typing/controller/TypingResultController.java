@@ -28,7 +28,7 @@ public class TypingResultController {
     }
 
     @GetMapping("/rankings/{problemType}")
-    public TypingRankingBoardResponse getRanking(@RequestParam TypingProblemType problemType) {
-        return getRanking(problemType);
+    public TypingRankingBoardResponse getRanking(@PathVariable TypingProblemType problemType) {
+        return resultService.getRanking(problemType);
     }
 }
