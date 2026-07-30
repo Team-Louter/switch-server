@@ -14,9 +14,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.IntStream;
 
 @Service
 @RequiredArgsConstructor
@@ -54,9 +55,23 @@ public class TypingResultServiceImpl implements TypingResultService {
                 ))
                 .toList();
 
-        List<TypingRankingResponse> rankings = IntStream.range(0, rankingRounds.size())
-                .mapToObj(index -> toRankingResponse(rankingRounds.get(index), index+1))
-                .toList();
+        List<TypingRankingResponse> rankings = new ArrayList<>();
+
+        BigDecimal previousSpeed = null;
+        int currentRank = 0;
+
+        for (int i = 0; i < rankingRounds.size(); i++) {
+            TypingRound round = rankingRounds.get(i);
+            BigDecimal currentSpeed = round.getResult().getAverageSpeed();
+
+            if (previousSpeed == null || previousSpeed.compareTo(currentSpeed) != 0) {
+                currentRank = i + 1;
+            }
+
+            rankings.add(toRankingResponse(round, currentRank));
+
+            previousSpeed = currentSpeed;
+        }
 
         List<TypingRankingResponse> topRankings = rankings
                 .stream()
