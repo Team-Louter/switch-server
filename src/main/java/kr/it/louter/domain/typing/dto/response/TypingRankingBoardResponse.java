@@ -11,5 +11,5 @@ import java.util.List;
 public class TypingRankingBoardResponse {
     private TypingProblemType problemType;
     private List<TypingRankingResponse> topRankings;
-    private TypingRankingResponse myBestRanking;
+    private TypingRankingResponse myRanking;
 }

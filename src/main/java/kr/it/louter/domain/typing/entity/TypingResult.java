@@ -28,7 +28,4 @@ public class TypingResult extends BaseEntity {
 
     @Column(name = "average_speed", precision = 6, scale = 2)
     private BigDecimal averageSpeed;
-
-    @Column(name = "typing_rank")
-    private Integer typingRank;
 }

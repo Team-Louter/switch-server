@@ -8,7 +8,7 @@ import kr.it.louter.domain.typing.entity.TypingProblemType;
 public interface TypingResultService {
     TypingResultResponse recordResult(Long roundId, TypingResultRequest request);
 
-    TypingResultResponse getPreviousResult(Long userId);
+    TypingResultResponse getPreviousResult();
 
-    TypingRankingBoardResponse getRanking(Long userId, TypingProblemType problemType);
+    TypingRankingBoardResponse getRanking(TypingProblemType problemType);
 }

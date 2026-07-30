@@ -15,7 +15,6 @@ public class TypingResultResponse {
     private BigDecimal accuracy;
     private Integer elapsedTime;
     private BigDecimal averageSpeed;
-    private Integer typingRank;
 
     public static TypingResultResponse from(TypingResult result) {
         return TypingResultResponse.builder()
@@ -23,7 +22,6 @@ public class TypingResultResponse {
                 .accuracy(result.getAccuracy())
                 .elapsedTime(result.getElapsedTime())
                 .averageSpeed(result.getAverageSpeed())
-                .typingRank(result.getTypingRank())
                 .build();
     }
 }
