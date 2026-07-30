@@ -1,5 +1,6 @@
 package kr.it.louter.domain.typing.controller;
 
+import jakarta.validation.Valid;
 import kr.it.louter.domain.typing.dto.request.TypingResultRequest;
 import kr.it.louter.domain.typing.dto.response.TypingRankingBoardResponse;
 import kr.it.louter.domain.typing.dto.response.TypingResultResponse;
@@ -17,7 +18,7 @@ public class TypingResultController {
     @PostMapping("/{roundId}")
     public TypingResultResponse recordResult(
             @PathVariable Long roundId,
-            @RequestBody TypingResultRequest request
+            @RequestBody @Valid TypingResultRequest request
     ) {
         return resultService.recordResult(roundId, request);
     }
