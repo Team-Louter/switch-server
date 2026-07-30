@@ -15,14 +15,6 @@ import org.springframework.web.bind.annotation.*;
 public class TypingResultController {
     private final TypingResultService resultService;
 
-    @PostMapping("/{roundId}")
-    public TypingResultResponse recordResult(
-            @PathVariable Long roundId,
-            @RequestBody @Valid TypingResultRequest request
-    ) {
-        return resultService.recordResult(roundId, request);
-    }
-
     @GetMapping("/previous")
     public TypingResultResponse getPreviousResult() {
         return resultService.getPreviousResult();

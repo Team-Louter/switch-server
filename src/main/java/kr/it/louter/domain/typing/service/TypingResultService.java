@@ -6,8 +6,6 @@ import kr.it.louter.domain.typing.dto.response.TypingResultResponse;
 import kr.it.louter.domain.typing.entity.TypingProblemType;
 
 public interface TypingResultService {
-    TypingResultResponse recordResult(Long roundId, TypingResultRequest request);
-
     TypingResultResponse getPreviousResult();
 
     TypingRankingBoardResponse getRanking(TypingProblemType problemType);

@@ -32,35 +32,6 @@ public class TypingResultServiceImpl implements TypingResultService {
 
 
     @Override
-    @Transactional
-    public TypingResultResponse recordResult(Long roundId, TypingResultRequest request) {
-        User currentUser = authService.getCurrentUser();
-
-        TypingRound round = roundRepository.findById(roundId)
-                .orElseThrow(() -> new TypingRoundNotFoundException("해당 타자연습 판을 찾을 수 없습니다."));
-
-        if (!round.getUser().getUserId().equals(currentUser.getUserId())) {
-            throw new ForbiddenAccessException("본인의 타자연습 결과만 저장 가능합니다.");
-        }
-
-        if (round.getResult() != null) {
-            throw new RoundResultAlreadySavedException("이미 결과가 저장된 타자연습입니다.");
-        }
-
-        TypingResult result = TypingResult.builder()
-                .accuracy(request.getAccuracy())
-                .elapsedTime(request.getElapsedTime())
-                .averageSpeed(request.getAverageSpeed())
-                .build();
-
-        resultRepository.save(result);
-
-        round.setResult(result);
-
-        return TypingResultResponse.from(result);
-    }
-
-    @Override
     @Transactional(readOnly = true)
     public TypingResultResponse getPreviousResult() {
         User currentUser = authService.getCurrentUser();
