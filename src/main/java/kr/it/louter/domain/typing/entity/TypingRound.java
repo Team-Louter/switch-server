@@ -35,7 +35,7 @@ public class TypingRound extends BaseEntity {
     private List<TypingProblem> problems = new ArrayList<>();
 
     @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    @JoinColumn(name = "result_id")
+    @JoinColumn(name = "result_id", unique = true)
     private TypingResult result;
 
     @Enumerated(EnumType.STRING)

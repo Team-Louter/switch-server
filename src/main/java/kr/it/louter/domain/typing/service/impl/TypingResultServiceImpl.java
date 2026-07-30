@@ -10,7 +10,7 @@ import kr.it.louter.domain.typing.entity.TypingProblemType;
 import kr.it.louter.domain.typing.entity.TypingResult;
 import kr.it.louter.domain.typing.entity.TypingRound;
 import kr.it.louter.domain.typing.exception.ForbiddenAccessException;
-import kr.it.louter.domain.typing.exception.RoundResultAlreaySavedException;
+import kr.it.louter.domain.typing.exception.RoundResultAlreadySavedException;
 import kr.it.louter.domain.typing.exception.TypingRoundNotFoundException;
 import kr.it.louter.domain.typing.repository.TypingResultRepository;
 import kr.it.louter.domain.typing.repository.TypingRoundRepository;
@@ -44,7 +44,7 @@ public class TypingResultServiceImpl implements TypingResultService {
         }
 
         if (round.getResult() != null) {
-            throw new RoundResultAlreaySavedException("이미 결과가 저장된 타자연습입니다.");
+            throw new RoundResultAlreadySavedException("이미 결과가 저장된 타자연습입니다.");
         }
 
         TypingResult result = TypingResult.builder()

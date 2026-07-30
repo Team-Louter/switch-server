@@ -3,6 +3,7 @@ package kr.it.louter.domain.typing.dto.response;
 import jakarta.persistence.*;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.typing.entity.TypingProblem;
+import kr.it.louter.domain.typing.entity.TypingProblemType;
 import kr.it.louter.domain.typing.entity.TypingResult;
 import kr.it.louter.domain.typing.entity.TypingRound;
 import lombok.Builder;
@@ -18,6 +19,7 @@ public class TypingRoundResponse {
     private Long userId;
     private List<TypingProblemResponse> problems;
     private Long resultId;
+    private TypingProblemType problemType;
 
     public static TypingRoundResponse from(TypingRound round) {
         return TypingRoundResponse.builder()
@@ -30,6 +32,7 @@ public class TypingRoundResponse {
                                 .toList()
                 )
                 .resultId(round.getResult() != null ? round.getResult().getResultId() : null)
+                .problemType(round.getProblemType())
                 .build();
     }
 }
