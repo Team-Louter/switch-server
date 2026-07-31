@@ -22,6 +22,9 @@ public class Study extends BaseEntity {
     @JoinColumn(name = "user_id")
     private User user;
 
+    @Column(name = "year", nullable = false)
+    private Integer year;
+
     @Column(name = "month", nullable = false)
     private Integer month;
 
@@ -42,6 +45,11 @@ public class Study extends BaseEntity {
 
     @Column(name = "summary", length = 500)
     private String summary;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    @Builder.Default
+    private Status status = Status.PENDING;
 
     public void updateSummary(String summary) {
         this.summary = summary;
