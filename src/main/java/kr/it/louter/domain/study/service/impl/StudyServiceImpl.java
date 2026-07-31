@@ -43,7 +43,6 @@ public class StudyServiceImpl implements StudyService {
         String fullContent = buildFullContent(request.getOwnContent(), request.getClubContent());
         AiSummaryResponse aiResponse = aiSummaryService.summarizeStudyLog(fullContent);
 
-
         Study study = Study.builder()
                 .user(currentUser)
                 .month(request.getMonth())

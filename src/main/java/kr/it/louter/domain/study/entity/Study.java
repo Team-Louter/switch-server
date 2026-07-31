@@ -46,11 +46,6 @@ public class Study extends BaseEntity {
     @Column(name = "summary", length = 500)
     private String summary;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false)
-    @Builder.Default
-    private Status status = Status.PENDING;
-
     public void updateSummary(String summary) {
         this.summary = summary;
     }

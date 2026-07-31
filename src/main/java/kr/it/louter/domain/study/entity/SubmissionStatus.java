@@ -1,6 +1,6 @@
 package kr.it.louter.domain.study.entity;
 
-public enum Status {
+public enum SubmissionStatus {
     SUBMITTED,
     PENDING,
     OVERDUE
