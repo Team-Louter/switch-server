@@ -1,7 +1,6 @@
 package kr.it.louter.domain.study.service.impl;
 
 import kr.it.louter.domain.schedule.entity.Schedule;
-import kr.it.louter.domain.schedule.entity.ScheduleUser;
 import kr.it.louter.domain.schedule.exception.ScheduleNotFoundException;
 import kr.it.louter.domain.schedule.repository.ScheduleRepository;
 import kr.it.louter.domain.study.dto.request.ClubReportRequest;

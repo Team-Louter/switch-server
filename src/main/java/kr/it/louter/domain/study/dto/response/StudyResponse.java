@@ -13,6 +13,9 @@ import java.time.LocalDateTime;
 public class StudyResponse {
     private Long studyId;
     private String authorName;
+    private Integer year;
+    private Integer month;
+    private Integer weekNumber;
     private String title;
     private String ownContent;
     private String clubContent;
@@ -24,6 +27,9 @@ public class StudyResponse {
         return StudyResponse.builder()
                 .studyId(study.getStudyId())
                 .authorName(study.getUser().getUserName())
+                .year(study.getYear())
+                .month(study.getMonth())
+                .weekNumber(study.getWeekNumber())
                 .title(study.getTitle())
                 .ownContent(study.getOwnContent())
                 .clubContent(study.getClubContent())

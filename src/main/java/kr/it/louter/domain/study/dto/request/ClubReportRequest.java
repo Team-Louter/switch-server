@@ -15,6 +15,9 @@ public class ClubReportRequest {
     private List<Long> scheduleIds;
 
     @NotNull
+    private Integer year;
+
+    @NotNull
     private Integer month;
 
     @NotNull
