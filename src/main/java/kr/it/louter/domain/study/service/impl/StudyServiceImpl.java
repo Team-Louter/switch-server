@@ -126,6 +126,17 @@ public class StudyServiceImpl implements StudyService {
 
     @Override
     @Transactional(readOnly = true)
+    public StudyResponse getMyStudyByWeek(Integer year, Integer month, Integer weekNumber) {
+        User currentUser = authService.getCurrentUser();
+
+        Study study = studyRepository.findByUserAndYearAndMonthAndWeekNumber(currentUser, year, month, weekNumber)
+                .orElseThrow(() -> new StudyNotFoundException("해당 주차에 작성된 학습일지가 없습니다."));
+
+        return StudyResponse.from(study);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public StudyResponse getStudy(Long studyId) {
         User currentUser = authService.getCurrentUser();
         Study study = studyRepository.findById(studyId)
