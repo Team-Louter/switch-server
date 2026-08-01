@@ -10,5 +10,5 @@ public interface StudyRepository extends JpaRepository<Study, Long> {
     List<Study> findAllByUserOrderByMonthAscWeekNumberAsc(User user);
     List<Study> findAllByMonthAndWeekNumber(Integer month, Integer weekNumber);
     List<Study> findAllByYearAndMonthAndWeekNumber(Integer year, Integer month, Integer weekNumber);
-    Optional<Study> findByUSerAndYearAndMonthAndWeekNumber(Integer year, Integer month, Integer weekNumber);
+    Optional<Study> findByUserAndYearAndMonthAndWeekNumber(User user, Integer year, Integer month, Integer weekNumber);
 }

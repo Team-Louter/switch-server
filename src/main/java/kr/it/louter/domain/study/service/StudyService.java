@@ -18,6 +18,8 @@ public interface StudyService {
 
     List<StudySubmissionResponse> getSubmissionStatuses(Integer year, Integer month, Integer weekNumber);
 
+    StudySubmissionResponse getMySubmissionStatus(Integer year, Integer month, Integer weekNumber);
+
     StudyResponse getStudy(Long studyId);
 
     StudyResponse updateStudy(Long studyId, StudyRequest request);

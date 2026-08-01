@@ -113,6 +113,19 @@ public class StudyServiceImpl implements StudyService {
 
     @Override
     @Transactional(readOnly = true)
+    public StudySubmissionResponse getMySubmissionStatus(Integer year, Integer month, Integer weekNumber) {
+        User currentUser = authService.getCurrentUser();
+
+        Study study = studyRepository.findByUserAndYearAndMonthAndWeekNumber(currentUser, year, month, weekNumber)
+                .orElse(null);
+
+        SubmissionStatus status = (study != null) ? SubmissionStatus.SUBMITTED : getDeadlineStatus(year, month, weekNumber);
+
+        return StudySubmissionResponse.from(currentUser, study, status);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public StudyResponse getStudy(Long studyId) {
         User currentUser = authService.getCurrentUser();
         Study study = studyRepository.findById(studyId)
