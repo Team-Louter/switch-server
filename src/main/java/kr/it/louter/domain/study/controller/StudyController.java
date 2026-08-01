@@ -21,23 +21,9 @@ public class StudyController {
         return studyService.createStudy(request);
     }
 
-    @GetMapping
-    public List<StudyResponse> getStudies() {
-        return studyService.getStudies();
-    }
-
     @GetMapping("/me/studies")
     public List<StudyResponse> getMyStudies() {
         return studyService.getMyStudies();
-    }
-
-    @GetMapping("/submission-statuses")
-    public List<StudySubmissionResponse> getSubmissionStatuses(
-            @RequestParam Integer year,
-            @RequestParam Integer month,
-            @RequestParam Integer weekNumber
-    ) {
-        return studyService.getSubmissionStatuses(year, month, weekNumber);
     }
 
     @GetMapping("/me/submission-status")
