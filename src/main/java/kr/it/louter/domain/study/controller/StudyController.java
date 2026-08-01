@@ -49,6 +49,15 @@ public class StudyController {
         return studyService.getMySubmissionStatus(year, month, weekNumber);
     }
 
+    @GetMapping("/me")
+    public StudyResponse getMyStudyByWeek(
+            @RequestParam Integer year,
+            @RequestParam Integer month,
+            @RequestParam Integer weekNumber)
+    {
+        return studyService.getMyStudyByWeek(year, month, weekNumber);
+    }
+
     @GetMapping("/{studyId}")
     public StudyResponse getStudy(@PathVariable Long studyId) {
         return studyService.getStudy(studyId);
