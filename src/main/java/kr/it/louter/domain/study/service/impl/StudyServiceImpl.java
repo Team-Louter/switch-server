@@ -199,7 +199,7 @@ public class StudyServiceImpl implements StudyService {
 
         LocalDate deadlineDate = weekStart.plusDays(4);
 
-        LocalDateTime deadline = deadlineDate.atTime(12, 30);
+        LocalDateTime deadline = deadlineDate.atTime(14, 30);
 
         LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
 
