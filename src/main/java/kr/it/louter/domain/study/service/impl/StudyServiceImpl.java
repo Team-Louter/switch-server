@@ -1,11 +1,15 @@
 package kr.it.louter.domain.study.service.impl;
 
+import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.study.dto.request.StudyRequest;
 import kr.it.louter.domain.study.dto.response.AiSummaryResponse;
 import kr.it.louter.domain.study.dto.response.StudyResponse;
+import kr.it.louter.domain.study.dto.response.StudySubmissionResponse;
 import kr.it.louter.domain.study.entity.Study;
+import kr.it.louter.domain.study.entity.SubmissionStatus;
 import kr.it.louter.domain.study.exception.ForbiddenAccessException;
 import kr.it.louter.domain.study.exception.InvalidFullContentException;
 import kr.it.louter.domain.study.exception.StudyNotFoundException;
@@ -16,7 +20,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.*;
+import java.time.temporal.TemporalAdjuster;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +33,7 @@ public class StudyServiceImpl implements StudyService {
     private final StudyRepository studyRepository;
     private final AuthService authService;
     private final AiSummaryService aiSummaryService;
+    private final UserRepository userRepository;
 
     public String buildFullContent(String ownContent, String clubContent) {
         if (ownContent == null && clubContent == null) {
@@ -45,6 +55,7 @@ public class StudyServiceImpl implements StudyService {
 
         Study study = Study.builder()
                 .user(currentUser)
+                .year(request.getYear())
                 .month(request.getMonth())
                 .weekNumber(request.getWeekNumber())
                 .title(request.getTitle())
@@ -75,6 +86,30 @@ public class StudyServiceImpl implements StudyService {
                 .stream()
                 .map(StudyResponse::from)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<StudySubmissionResponse> getSubmissionStatuses(Integer year, Integer month, Integer weekNumber) {
+        List<User> mentees = userRepository.findAllByRole(Role.MENTEE);
+
+        List<Study> studies = studyRepository.findAllByYearAndMonthAndWeekNumber(year, month, weekNumber);
+
+        Map<Long, Study> studyByUserId = studies.stream()
+                .collect(Collectors.toMap(study -> study.getUser().getUserId(), study -> study));
+
+        SubmissionStatus deadlineStatus = getDeadlineStatus(year, month, weekNumber);
+
+        return mentees.stream()
+                .map(mentee -> {
+                    Study study = studyByUserId.get(mentee.getUserId());
+
+                    SubmissionStatus status = (study != null) ? SubmissionStatus.SUBMITTED : deadlineStatus;
+
+                    return StudySubmissionResponse.from(mentee, study, status);
+                })
+                .toList();
+
     }
 
     @Override
@@ -132,5 +167,26 @@ public class StudyServiceImpl implements StudyService {
         }
 
         studyRepository.deleteById(studyId);
+    }
+
+    private SubmissionStatus getDeadlineStatus(Integer year, Integer month, Integer weekNumber) {
+        YearMonth yearMonth = YearMonth.of(year, month);
+
+        LocalDate firstDayOfMonth = yearMonth.atDay(1);
+
+        LocalDate calendarStart = firstDayOfMonth.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+
+        LocalDate weekStart = calendarStart.plusWeeks(weekNumber - 1L);
+
+        LocalDate deadlineDate = weekStart.plusDays(4);
+
+        LocalDateTime deadline = deadlineDate.atTime(12, 30);
+
+        LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
+
+        if (now.isAfter(deadline)) {
+            return SubmissionStatus.OVERDUE;
+        }
+        return SubmissionStatus.PENDING;
     }
 }

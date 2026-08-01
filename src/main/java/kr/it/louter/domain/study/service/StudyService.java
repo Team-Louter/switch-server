@@ -2,6 +2,7 @@ package kr.it.louter.domain.study.service;
 
 import kr.it.louter.domain.study.dto.request.StudyRequest;
 import kr.it.louter.domain.study.dto.response.StudyResponse;
+import kr.it.louter.domain.study.dto.response.StudySubmissionResponse;
 
 import java.util.List;
 
@@ -14,6 +15,8 @@ public interface StudyService {
     List<StudyResponse> getStudies();
 
     List<StudyResponse> getMyStudies();
+
+    List<StudySubmissionResponse> getSubmissionStatuses(Integer year, Integer month, Integer weekNumber);
 
     StudyResponse getStudy(Long studyId);
 
