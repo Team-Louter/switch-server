@@ -31,13 +31,22 @@ public class StudyController {
         return studyService.getMyStudies();
     }
 
-    @GetMapping("/submissions")
+    @GetMapping("/submission-statues")
     public List<StudySubmissionResponse> getSubmissionStatuses(
             @RequestParam Integer year,
             @RequestParam Integer month,
             @RequestParam Integer weekNumber
     ) {
         return studyService.getSubmissionStatuses(year, month, weekNumber);
+    }
+
+    @GetMapping("/me/submission-status")
+    public StudySubmissionResponse getMySubmissionStatus(
+            @RequestParam Integer year,
+            @RequestParam Integer month,
+            @RequestParam Integer weekNumber)
+    {
+        return studyService.getMySubmissionStatus(year, month, weekNumber);
     }
 
     @GetMapping("/{studyId}")
