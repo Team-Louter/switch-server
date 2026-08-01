@@ -50,12 +50,12 @@ public class StudyController {
     }
 
     @GetMapping("/me")
-    public StudyResponse getMyStudyByWeek(
+    public StudyResponse getMyStudy(
             @RequestParam Integer year,
             @RequestParam Integer month,
             @RequestParam Integer weekNumber)
     {
-        return studyService.getMyStudyByWeek(year, month, weekNumber);
+        return studyService.getMyStudy(year, month, weekNumber);
     }
 
     @GetMapping("/{studyId}")

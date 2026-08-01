@@ -126,7 +126,7 @@ public class StudyServiceImpl implements StudyService {
 
     @Override
     @Transactional(readOnly = true)
-    public StudyResponse getMyStudyByWeek(Integer year, Integer month, Integer weekNumber) {
+    public StudyResponse getMyStudy(Integer year, Integer month, Integer weekNumber) {
         User currentUser = authService.getCurrentUser();
 
         Study study = studyRepository.findByUserAndYearAndMonthAndWeekNumber(currentUser, year, month, weekNumber)
