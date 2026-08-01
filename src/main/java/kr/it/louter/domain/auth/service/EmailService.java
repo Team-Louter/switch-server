@@ -8,4 +8,6 @@ public interface EmailService {
     Boolean verifyEmail(String email, String inputCode);
 
     void sendPasswordResetEmail(String userEmail, String token);
+
+    void sendNotificationEmail(String userEmail, String title, String content);
 }
