@@ -142,10 +142,6 @@ public class StudyServiceImpl implements StudyService {
         Study study = studyRepository.findById(studyId)
                 .orElseThrow(() -> new StudyNotFoundException("해당 학습일지가 존재하지 않습니다."));
 
-        if (!study.getUser().equals(currentUser)) {
-            throw new ForbiddenAccessException("권한이 없습니다.");
-        }
-
         boolean isAuthor = study.getUser().equals(currentUser);
         boolean isPrivileged = currentUser.getRole().name().equals("MENTOR") || currentUser.getRole().name().equals("LEADER");
 
