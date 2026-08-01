@@ -13,7 +13,7 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/studies")
+@RequestMapping("/management/studies")
 public class StudyManagementController {
     private final StudyService studyService;
 
@@ -22,7 +22,7 @@ public class StudyManagementController {
         return studyService.getStudies();
     }
 
-    @GetMapping("/submission-statuses")
+    @GetMapping("/statuses")
     public List<StudySubmissionResponse> getSubmissionStatuses(
             @RequestParam Integer year,
             @RequestParam Integer month,
