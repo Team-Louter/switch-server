@@ -9,6 +9,9 @@ import lombok.Setter;
 @Setter
 public class StudyRequest {
     @NotNull
+    private Integer year;
+
+    @NotNull
     private Integer month;
 
     @NotNull
