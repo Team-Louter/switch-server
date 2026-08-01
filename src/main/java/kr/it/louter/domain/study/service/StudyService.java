@@ -20,6 +20,8 @@ public interface StudyService {
 
     StudySubmissionResponse getMySubmissionStatus(Integer year, Integer month, Integer weekNumber);
 
+    StudyResponse getMyStudyByWeek(Integer year, Integer month, Integer weekNumber);
+
     StudyResponse getStudy(Long studyId);
 
     StudyResponse updateStudy(Long studyId, StudyRequest request);

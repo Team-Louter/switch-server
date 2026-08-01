@@ -31,7 +31,7 @@ public class StudyController {
         return studyService.getMyStudies();
     }
 
-    @GetMapping("/submission-statues")
+    @GetMapping("/submission-statuses")
     public List<StudySubmissionResponse> getSubmissionStatuses(
             @RequestParam Integer year,
             @RequestParam Integer month,
