@@ -3,6 +3,7 @@ package kr.it.louter.domain.study.controller;
 import jakarta.validation.Valid;
 import kr.it.louter.domain.study.dto.request.StudyRequest;
 import kr.it.louter.domain.study.dto.response.StudyResponse;
+import kr.it.louter.domain.study.dto.response.StudySubmissionResponse;
 import kr.it.louter.domain.study.service.StudyService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -28,6 +29,15 @@ public class StudyController {
     @GetMapping("/me")
     public List<StudyResponse> getMyStudies() {
         return studyService.getMyStudies();
+    }
+
+    @GetMapping("/submissions")
+    public List<StudySubmissionResponse> getSubmissionStatuses(
+            @RequestParam Integer year,
+            @RequestParam Integer month,
+            @RequestParam Integer weekNumber
+    ) {
+        return studyService.getSubmissionStatuses(year, month, weekNumber);
     }
 
     @GetMapping("/{studyId}")
