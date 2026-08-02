@@ -1,6 +1,6 @@
 package kr.it.louter.domain.typing.dto.request;
 
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -10,11 +10,15 @@ import java.math.BigDecimal;
 @Setter
 public class TypingResultRequest {
     @NotNull
+    @DecimalMin("0.00")
+    @DecimalMax("100.00")
     private BigDecimal accuracy;
 
     @NotNull
+    @Positive
     private Integer elapsedTime;
 
     @NotNull
+    @Digits(integer = 4, fraction = 2)
     private BigDecimal averageSpeed;
 }
