@@ -118,15 +118,15 @@ public class StudyServiceImpl implements StudyService {
     public List<StudySubmissionResponse> getMySubmissionStatuses(Integer year, Integer month) {
         User currentUser = authService.getCurrentUser();
 
-        int FIRST_WEEK = 1;
-        int LAST_WEEK = 6;
+        int firstWeek = 1;
+        int lastWeek = 6;
 
         Map<Integer, Study> studies = studyRepository
                 .findAllByUserAndYearAndMonthOrderByWeekNumberAsc(currentUser, year, month)
                 .stream()
                 .collect(Collectors.toMap(Study::getWeekNumber, study -> study));
 
-        return IntStream.rangeClosed(FIRST_WEEK, LAST_WEEK)
+        return IntStream.rangeClosed(firstWeek, lastWeek)
                 .mapToObj(weekNumber -> {
                     Study study = studies.get(weekNumber);
                     SubmissionStatus status =
