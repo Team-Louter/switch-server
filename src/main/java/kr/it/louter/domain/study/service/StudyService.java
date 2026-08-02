@@ -18,7 +18,7 @@ public interface StudyService {
 
     List<StudySubmissionResponse> getSubmissionStatuses(Integer year, Integer month, Integer weekNumber);
 
-    StudySubmissionResponse getMySubmissionStatus(Integer year, Integer month, Integer weekNumber);
+    List<StudySubmissionResponse> getMySubmissionStatuses(Integer year, Integer month);
 
     StudyResponse getMyStudy(Integer year, Integer month, Integer weekNumber);
 

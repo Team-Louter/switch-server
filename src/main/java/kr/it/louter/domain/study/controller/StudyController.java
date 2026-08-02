@@ -26,13 +26,12 @@ public class StudyController {
         return studyService.getMyStudies();
     }
 
-    @GetMapping("/me/status")
-    public StudySubmissionResponse getMySubmissionStatus(
+    @GetMapping("/me/statuses")
+    public List<StudySubmissionResponse> getMySubmissionStatuses(
             @RequestParam Integer year,
-            @RequestParam Integer month,
-            @RequestParam Integer weekNumber)
+            @RequestParam Integer month)
     {
-        return studyService.getMySubmissionStatus(year, month, weekNumber);
+        return studyService.getMySubmissionStatuses(year, month);
     }
 
     @GetMapping("/me/study")
