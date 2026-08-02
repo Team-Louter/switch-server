@@ -20,7 +20,7 @@ public class StudySubmissionResponse {
                 .userId(user.getUserId())
                 .userName(user.getUserName())
                 .studyId(study == null ? null : study.getStudyId())
-                .weekNumber(study.getWeekNumber())
+                .weekNumber(weekNumber)
                 .status(status)
                 .build();
     }
