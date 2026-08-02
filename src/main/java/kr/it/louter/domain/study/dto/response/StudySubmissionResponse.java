@@ -12,13 +12,15 @@ public class StudySubmissionResponse {
     private Long userId;
     private String userName;
     private Long studyId;
+    private Integer weekNumber;
     private SubmissionStatus status;
 
-    public static StudySubmissionResponse from(User user, Study study, SubmissionStatus status) {
+    public static StudySubmissionResponse from(User user, Study study, Integer weekNumber, SubmissionStatus status) {
         return StudySubmissionResponse.builder()
                 .userId(user.getUserId())
                 .userName(user.getUserName())
                 .studyId(study == null ? null : study.getStudyId())
+                .weekNumber(study.getWeekNumber())
                 .status(status)
                 .build();
     }

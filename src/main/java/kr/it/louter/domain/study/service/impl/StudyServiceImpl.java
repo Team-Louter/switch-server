@@ -1,5 +1,6 @@
 package kr.it.louter.domain.study.service.impl;
 
+import jakarta.persistence.criteria.CriteriaBuilder;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.repository.UserRepository;
@@ -25,6 +26,7 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @Service
 @RequiredArgsConstructor
@@ -105,7 +107,7 @@ public class StudyServiceImpl implements StudyService {
 
                     SubmissionStatus status = (study != null) ? SubmissionStatus.SUBMITTED : deadlineStatus;
 
-                    return StudySubmissionResponse.from(mentee, study, status);
+                    return StudySubmissionResponse.from(mentee, study, weekNumber, status);
                 })
                 .toList();
 
@@ -113,15 +115,26 @@ public class StudyServiceImpl implements StudyService {
 
     @Override
     @Transactional(readOnly = true)
-    public StudySubmissionResponse getMySubmissionStatus(Integer year, Integer month, Integer weekNumber) {
+    public List<StudySubmissionResponse> getMySubmissionStatuses(Integer year, Integer month) {
         User currentUser = authService.getCurrentUser();
 
-        Study study = studyRepository.findByUserAndYearAndMonthAndWeekNumber(currentUser, year, month, weekNumber)
-                .orElse(null);
+        int FIRST_WEEK = 1;
+        int LAST_WEEK = 6;
 
-        SubmissionStatus status = (study != null) ? SubmissionStatus.SUBMITTED : getDeadlineStatus(year, month, weekNumber);
+        Map<Integer, Study> studies = studyRepository
+                .findAllByUserAndYearAndMonthOrderByWeekNumberAsc(currentUser, year, month)
+                .stream()
+                .collect(Collectors.toMap(Study::getWeekNumber, study -> study));
 
-        return StudySubmissionResponse.from(currentUser, study, status);
+        return IntStream.rangeClosed(FIRST_WEEK, LAST_WEEK)
+                .mapToObj(weekNumber -> {
+                    Study study = studies.get(weekNumber);
+                    SubmissionStatus status =
+                            (study != null) ? SubmissionStatus.SUBMITTED : getDeadlineStatus(year, month, weekNumber);
+
+                    return StudySubmissionResponse.from(currentUser, study, weekNumber, status);
+                })
+                .toList();
     }
 
     @Override
