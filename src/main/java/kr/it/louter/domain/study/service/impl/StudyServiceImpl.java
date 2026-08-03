@@ -1,6 +1,5 @@
 package kr.it.louter.domain.study.service.impl;
 
-import jakarta.persistence.criteria.CriteriaBuilder;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.repository.UserRepository;
