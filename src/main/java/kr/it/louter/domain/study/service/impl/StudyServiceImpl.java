@@ -54,7 +54,7 @@ public class StudyServiceImpl implements StudyService {
         SubmissionStatus status = getDeadlineStatus(request.getYear(), request.getMonth(), request.getWeekNumber());
 
         if (status == SubmissionStatus.LOCKED) {
-            throw new SubmissionLockedException("아직 작성 할 수 없는 주차입니다.");
+            throw new SubmissionLockedException("아직 작성할 수 없는 주차입니다.");
         }
 
         String fullContent = buildFullContent(request.getOwnContent(), request.getClubContent());
