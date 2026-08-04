@@ -47,7 +47,7 @@ public class TypingRoundServiceImpl implements TypingRoundService {
         );
 
         if (problems.isEmpty()) {
-            throw new TypingProblemNotFoundException("출제 할 타자연습 문제가 존재하지 않습니다.");
+            throw new TypingProblemNotFoundException("출제할 타자연습 문제가 존재하지 않습니다.");
         }
 
         List<TypingProblem> finalProblems = new ArrayList<>(problems);
@@ -61,7 +61,7 @@ public class TypingRoundServiceImpl implements TypingRoundService {
 
         TypingRound round = TypingRound.builder()
                 .user(currentUser)
-                .problems(problems)
+                .problems(finalProblems)
                 .problemType(problemType)
                 .build();
 
@@ -76,23 +76,15 @@ public class TypingRoundServiceImpl implements TypingRoundService {
         User currentUser = authService.getCurrentUser();
 
         TypingRound round = roundRepository.findById(roundId)
-                .orElseThrow(() ->
-                        new TypingRoundNotFoundException(
-                                "해당 타자연습 판을 찾을 수 없습니다."
-                        )
-                );
+                .orElseThrow(() -> new TypingRoundNotFoundException("해당 타자연습 판을 찾을 수 없습니다."));
 
         if (!round.getUser().getUserId()
                 .equals(currentUser.getUserId())) {
-            throw new ForbiddenAccessException(
-                    "본인의 타자연습만 완료할 수 있습니다."
-            );
+            throw new ForbiddenAccessException("본인의 타자연습만 완료할 수 있습니다.");
         }
 
         if (round.getResult() != null) {
-            throw new RoundResultAlreadySavedException(
-                    "이미 완료된 타자연습입니다."
-            );
+            throw new RoundResultAlreadySavedException("이미 완료된 타자연습입니다.");
         }
 
         TypingResult result = TypingResult.builder()
