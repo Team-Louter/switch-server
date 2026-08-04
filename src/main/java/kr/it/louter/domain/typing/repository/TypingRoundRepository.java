@@ -1,6 +1,5 @@
 package kr.it.louter.domain.typing.repository;
 
-import io.lettuce.core.dynamic.annotation.Param;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.typing.entity.TypingProblemType;
 import kr.it.louter.domain.typing.entity.TypingResult;
@@ -8,6 +7,7 @@ import kr.it.louter.domain.typing.entity.TypingRound;
 import org.apache.catalina.LifecycleState;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
