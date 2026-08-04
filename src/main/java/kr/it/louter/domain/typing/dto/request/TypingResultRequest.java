@@ -19,6 +19,7 @@ public class TypingResultRequest {
     private Integer elapsedTime;
 
     @NotNull
+    @DecimalMin("0.00")
     @Digits(integer = 4, fraction = 2)
     private BigDecimal averageSpeed;
 }
