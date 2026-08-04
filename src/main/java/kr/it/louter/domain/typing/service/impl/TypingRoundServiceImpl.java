@@ -11,6 +11,7 @@ import kr.it.louter.domain.typing.entity.TypingResult;
 import kr.it.louter.domain.typing.entity.TypingRound;
 import kr.it.louter.domain.typing.exception.ForbiddenAccessException;
 import kr.it.louter.domain.typing.exception.RoundResultAlreadySavedException;
+import kr.it.louter.domain.typing.exception.TypingProblemNotFoundException;
 import kr.it.louter.domain.typing.exception.TypingRoundNotFoundException;
 import kr.it.louter.domain.typing.repository.TypingProblemRepository;
 import kr.it.louter.domain.typing.repository.TypingResultRepository;
@@ -21,7 +22,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 @RequiredArgsConstructor
@@ -36,12 +39,25 @@ public class TypingRoundServiceImpl implements TypingRoundService {
     public TypingRoundResponse startRound(TypingProblemType problemType) {
         User currentUser = authService.getCurrentUser();
 
-        int limit = problemType == TypingProblemType.DAILY ? 25 : 3;
+        int limit = (problemType == TypingProblemType.DAILY) ? 25 : 3;
 
         List<TypingProblem> problems = problemRepository.findRandomProblems(
                 problemType,
                 PageRequest.of(0, limit)
         );
+
+        if (problems.isEmpty()) {
+            throw new TypingProblemNotFoundException("출제 할 타자연습 문제가 존재하지 않습니다.");
+        }
+
+        List<TypingProblem> finalProblems = new ArrayList<>(problems);
+
+        while (finalProblems.size() < limit) {
+            int randomIndex = ThreadLocalRandom.current()
+                    .nextInt(problems.size());
+
+            finalProblems.add(problems.get(randomIndex));
+        }
 
         TypingRound round = TypingRound.builder()
                 .user(currentUser)
