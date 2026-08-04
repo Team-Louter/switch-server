@@ -12,6 +12,9 @@ import kr.it.louter.domain.heart.service.HeartService;
 import kr.it.louter.domain.post.service.PostService;
 import kr.it.louter.domain.profile.dto.request.UpdateProfileRequest;
 import kr.it.louter.domain.profile.dto.response.ProfileResponse;
+import kr.it.louter.domain.profile.dto.response.EquippedItemsResponse;
+import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
+import kr.it.louter.domain.profile.repository.ProfileUserEquippedRepository;
 import kr.it.louter.domain.profile.service.ProfileService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ClassPathResource;
@@ -35,6 +38,7 @@ public class ProfileServiceImpl implements ProfileService {
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
     private final RedisService redisService;
+    private final ProfileUserEquippedRepository profileUserEquippedRepository;
 
     private static final String FROM_EMAIL = "teamlouter@gmail.com";
     private static final long EMAIL_CODE_TTL = 5 * 60 * 1000L;
@@ -50,6 +54,7 @@ public class ProfileServiceImpl implements ProfileService {
     public ProfileResponse getMyProfile() {
         User currentUser = authService.getCurrentUser();
         Long userId = currentUser.getUserId();
+        ProfileUserEquipped equipped = profileUserEquippedRepository.findByUserId(userId).orElse(null);
 
         return ProfileResponse.builder()
                 .userId(userId)
@@ -67,6 +72,7 @@ public class ProfileServiceImpl implements ProfileService {
                 .commentCount(commentService.countMyComments(userId))
                 .likedPostCount(heartService.countMyHearts(userId))
                 .receivedLikeCount(heartService.getMyReceivedLikeCount())
+                .equippedItems(EquippedItemsResponse.from(equipped))
                 .build();
     }
 

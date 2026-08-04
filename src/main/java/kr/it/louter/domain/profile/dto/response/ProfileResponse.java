@@ -27,6 +27,7 @@ public class ProfileResponse {
     private Long commentCount;
     private Long likedPostCount;
     private Long receivedLikeCount;
+    private EquippedItemsResponse equippedItems;
 
     public static ProfileResponse from(User user, long postCount, long commentCount, long likePostCount, long receivedLikeCount ) {
         return ProfileResponse.builder()
