@@ -1,6 +1,5 @@
 package kr.it.louter.domain.study.service.impl;
 
-import jakarta.persistence.criteria.CriteriaBuilder;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.repository.UserRepository;
@@ -14,6 +13,7 @@ import kr.it.louter.domain.study.entity.SubmissionStatus;
 import kr.it.louter.domain.study.exception.ForbiddenAccessException;
 import kr.it.louter.domain.study.exception.InvalidFullContentException;
 import kr.it.louter.domain.study.exception.StudyNotFoundException;
+import kr.it.louter.domain.study.exception.SubmissionLockedException;
 import kr.it.louter.domain.study.repository.StudyRepository;
 import kr.it.louter.domain.study.service.AiSummaryService;
 import kr.it.louter.domain.study.service.StudyService;
@@ -50,6 +50,12 @@ public class StudyServiceImpl implements StudyService {
     @Transactional
     public StudyResponse createStudy(StudyRequest request) {
         User currentUser = authService.getCurrentUser();
+
+        SubmissionStatus status = getDeadlineStatus(request.getYear(), request.getMonth(), request.getWeekNumber());
+
+        if (status == SubmissionStatus.LOCKED) {
+            throw new SubmissionLockedException("아직 작성할 수 없는 주차입니다.");
+        }
 
         String fullContent = buildFullContent(request.getOwnContent(), request.getClubContent());
         AiSummaryResponse aiResponse = aiSummaryService.summarizeStudyLog(fullContent);
@@ -118,15 +124,15 @@ public class StudyServiceImpl implements StudyService {
     public List<StudySubmissionResponse> getMySubmissionStatuses(Integer year, Integer month) {
         User currentUser = authService.getCurrentUser();
 
-        int firstweek = 1;
-        int lastweek = 6;
+        int firstWeek = 1;
+        int lastWeek = 6;
 
         Map<Integer, Study> studies = studyRepository
                 .findAllByUserAndYearAndMonthOrderByWeekNumberAsc(currentUser, year, month)
                 .stream()
                 .collect(Collectors.toMap(Study::getWeekNumber, study -> study));
 
-        return IntStream.rangeClosed(firstweek, lastweek)
+        return IntStream.rangeClosed(firstWeek, lastWeek)
                 .mapToObj(weekNumber -> {
                     Study study = studies.get(weekNumber);
                     SubmissionStatus status =
@@ -206,15 +212,23 @@ public class StudyServiceImpl implements StudyService {
 
         LocalDate firstDayOfMonth = yearMonth.atDay(1);
 
-        LocalDate calendarStart = firstDayOfMonth.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate calendarStart = firstDayOfMonth.with(
+                TemporalAdjusters.previousOrSame(DayOfWeek.SATURDAY)
+        );
 
         LocalDate weekStart = calendarStart.plusWeeks(weekNumber - 1L);
 
-        LocalDate deadlineDate = weekStart.plusDays(4);
+        LocalDateTime openAt = weekStart.atStartOfDay();
 
-        LocalDateTime deadline = deadlineDate.atTime(14, 30);
+        LocalDateTime deadline = weekStart
+                .plusDays(6)
+                .atTime(14, 30);
 
         LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
+
+        if (now.isBefore(openAt)) {
+            return SubmissionStatus.LOCKED;
+        }
 
         if (now.isAfter(deadline)) {
             return SubmissionStatus.OVERDUE;
