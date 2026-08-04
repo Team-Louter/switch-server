@@ -1,9 +1,39 @@
 package kr.it.louter.domain.typing.repository;
 
+import io.lettuce.core.dynamic.annotation.Param;
+import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.typing.entity.TypingProblemType;
+import kr.it.louter.domain.typing.entity.TypingResult;
 import kr.it.louter.domain.typing.entity.TypingRound;
+import org.apache.catalina.LifecycleState;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface TypingRoundRepository extends JpaRepository<TypingRound, Long> {
+    Optional<TypingRound> findFirstByUserAndResultIsNotNullOrderByCreatedAtDesc(User user);
+
+    @Query("""
+            SELECT
+                tr.user.userId AS userId,
+                tr.user.userName AS userName,
+                MAX(result.averageSpeed) AS averageSpeed
+            FROM TypingRound tr
+            JOIN tr.result result
+            WHERE tr.problemType = :problemType
+            GROUP BY tr.user.userId, tr.user.userName
+            ORDER BY MAX(result.averageSpeed) DESC
+            """)
+    List<TypingRankingProjection> findByBestRankingByProblemType(@Param("problemType") TypingProblemType problemType);
+
+    interface TypingRankingProjection {
+        Long getUserId();
+        String getUserName();
+        BigDecimal getAverageSpeed();
+    }
 }
