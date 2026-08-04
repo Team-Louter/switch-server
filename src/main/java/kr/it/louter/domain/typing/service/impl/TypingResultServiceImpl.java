@@ -2,6 +2,7 @@ package kr.it.louter.domain.typing.service.impl;
 
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
+import kr.it.louter.domain.typing.repository.TypingRoundRepository.TypingRankingProjection;
 import kr.it.louter.domain.typing.dto.response.TypingRankingBoardResponse;
 import kr.it.louter.domain.typing.dto.response.TypingRankingResponse;
 import kr.it.louter.domain.typing.dto.response.TypingResultResponse;
@@ -31,11 +32,8 @@ public class TypingResultServiceImpl implements TypingResultService {
     public TypingResultResponse getPreviousResult() {
         User currentUser = authService.getCurrentUser();
 
-        TypingRound previousRound = roundRepository.findAll()
-                .stream()
-                .filter(round -> round.getUser().getUserId().equals(currentUser.getUserId()))
-                .filter(round -> round.getResult()!=null)
-                .max(Comparator.comparing(round -> round.getResult().getCreatedAt()))
+        TypingRound previousRound = roundRepository
+                .findFirstByUserAndResultIsNotNullOrderByResultCreatedAtDesc(currentUser)
                 .orElseThrow(() -> new TypingRoundNotFoundException("이전 타자연습 기록이 존재하지 않습니다."));
 
         return TypingResultResponse.from(previousRound.getResult());
@@ -46,29 +44,22 @@ public class TypingResultServiceImpl implements TypingResultService {
     public TypingRankingBoardResponse getRanking(TypingProblemType problemType) {
         User currentUser = authService.getCurrentUser();
 
-        List<TypingRound> rankingRounds = roundRepository.findAll()
-                .stream()
-                .filter(round -> round.getProblemType() == problemType)
-                .filter(round -> round.getResult() != null)
-                .sorted(Comparator.comparing(
-                        (TypingRound round) -> round.getResult().getAverageSpeed(), Comparator.reverseOrder()
-                ))
-                .toList();
+        List<TypingRankingProjection> rankingRecords = roundRepository.findBestRankingByProblemType(problemType);
 
         List<TypingRankingResponse> rankings = new ArrayList<>();
 
         BigDecimal previousSpeed = null;
         int currentRank = 0;
 
-        for (int i = 0; i < rankingRounds.size(); i++) {
-            TypingRound round = rankingRounds.get(i);
-            BigDecimal currentSpeed = round.getResult().getAverageSpeed();
+        for (int i = 0; i < rankingRecords.size(); i++) {
+            TypingRankingProjection record = rankingRecords.get(i);
+            BigDecimal currentSpeed = record.getAverageSpeed();
 
             if (previousSpeed == null || previousSpeed.compareTo(currentSpeed) != 0) {
                 currentRank = i + 1;
             }
 
-            rankings.add(toRankingResponse(round, currentRank));
+            rankings.add(toRankingResponse(record, currentRank));
 
             previousSpeed = currentSpeed;
         }
@@ -78,23 +69,11 @@ public class TypingResultServiceImpl implements TypingResultService {
                 .limit(5)
                 .toList();
 
-        TypingRound latestMyRound = rankingRounds.stream()
-                .filter(round -> round.getUser().getUserId().equals(currentUser.getUserId()))
-                .max(Comparator.comparing(round -> round.getResult().getCreatedAt()))
+        TypingRankingResponse myRanking = rankings
+                .stream()
+                .filter(ranking -> ranking.getUserId().equals(currentUser.getUserId()))
+                .findFirst()
                 .orElse(null);
-
-        TypingRankingResponse myRanking = null;
-
-        if (latestMyRound != null) {
-            for (int i = 0; i < rankingRounds.size(); i++) {
-                TypingRound rankingRound = rankingRounds.get(i);
-
-                if (rankingRound.getRoundId().equals(latestMyRound.getRoundId())) {
-                    myRanking = rankings.get(i);
-                    break;
-                }
-            }
-        }
 
         return TypingRankingBoardResponse.builder()
                 .problemType(problemType)
@@ -104,14 +83,14 @@ public class TypingResultServiceImpl implements TypingResultService {
     }
 
     private TypingRankingResponse toRankingResponse(
-            TypingRound round,
+            TypingRankingProjection record,
             int rank
     ) {
         return TypingRankingResponse.builder()
                 .rank(rank)
-                .userId(round.getUser().getUserId())
-                .userName(round.getUser().getUserName())
-                .averageSpeed(round.getResult().getAverageSpeed())
+                .userId(record.getUserId())
+                .userName(record.getUserName())
+                .averageSpeed(record.getAverageSpeed())
                 .build();
     }
 }

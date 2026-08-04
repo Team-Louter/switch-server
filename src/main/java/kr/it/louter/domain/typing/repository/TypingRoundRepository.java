@@ -16,7 +16,7 @@ import java.util.Optional;
 
 @Repository
 public interface TypingRoundRepository extends JpaRepository<TypingRound, Long> {
-    Optional<TypingRound> findFirstByUserAndResultIsNotNullOrderByCreatedAtDesc(User user);
+    Optional<TypingRound> findFirstByUserAndResultIsNotNullOrderByResultCreatedAtDesc(User user);
 
     @Query("""
             SELECT
@@ -29,7 +29,7 @@ public interface TypingRoundRepository extends JpaRepository<TypingRound, Long> 
             GROUP BY r.user.userId, r.user.userName
             ORDER BY MAX(result.averageSpeed) DESC
             """)
-    List<TypingRankingProjection> findByBestRankingByProblemType(@Param("problemType") TypingProblemType problemType);
+    List<TypingRankingProjection> findBestRankingByProblemType(@Param("problemType") TypingProblemType problemType);
 
     interface TypingRankingProjection {
         Long getUserId();
