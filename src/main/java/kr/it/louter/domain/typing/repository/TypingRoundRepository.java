@@ -20,13 +20,13 @@ public interface TypingRoundRepository extends JpaRepository<TypingRound, Long> 
 
     @Query("""
             SELECT
-                tr.user.userId AS userId,
-                tr.user.userName AS userName,
+                r.user.userId AS userId,
+                r.user.userName AS userName,
                 MAX(result.averageSpeed) AS averageSpeed
-            FROM TypingRound tr
-            JOIN tr.result result
-            WHERE tr.problemType = :problemType
-            GROUP BY tr.user.userId, tr.user.userName
+            FROM TypingRound r
+            JOIN r.result result
+            WHERE r.problemType = :problemType
+            GROUP BY r.user.userId, r.user.userName
             ORDER BY MAX(result.averageSpeed) DESC
             """)
     List<TypingRankingProjection> findByBestRankingByProblemType(@Param("problemType") TypingProblemType problemType);
