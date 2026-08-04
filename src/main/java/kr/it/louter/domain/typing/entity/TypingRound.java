@@ -32,6 +32,7 @@ public class TypingRound extends BaseEntity {
             joinColumns = @JoinColumn(name = "round_id"),
             inverseJoinColumns = @JoinColumn(name = "problem_id")
     )
+    @OrderColumn(name = "problem_order")
     private List<TypingProblem> problems = new ArrayList<>();
 
     @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
