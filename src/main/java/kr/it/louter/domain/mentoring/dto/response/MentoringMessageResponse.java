@@ -6,6 +6,7 @@ import lombok.Getter;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.function.Function;
 
 @Getter
 @Builder
@@ -18,9 +19,12 @@ public class MentoringMessageResponse {
     private LocalDateTime createdAt;
 
     public static MentoringMessageResponse from(MentoringMessage message) {
-        List<MentoringFileResponse> files = message.getFiles()
-                .stream()
-                .map(MentoringFileResponse::from)
+        return from(message, Function.identity());
+    }
+
+    public static MentoringMessageResponse from(MentoringMessage message, Function<String, String> fileUrlResolver) {
+        List<MentoringFileResponse> files = message.getFiles().stream()
+                .map(file -> MentoringFileResponse.from(file, fileUrlResolver))
                 .toList();
 
         return MentoringMessageResponse.builder()

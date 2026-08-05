@@ -8,6 +8,7 @@ import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.auth.service.RedisService;
 import kr.it.louter.domain.comment.service.CommentService;
+import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.heart.service.HeartService;
 import kr.it.louter.domain.post.service.PostService;
 import kr.it.louter.domain.profile.dto.request.UpdateProfileRequest;
@@ -35,6 +36,7 @@ public class ProfileServiceImpl implements ProfileService {
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
     private final RedisService redisService;
+    private final FileService fileService;
 
     private static final String FROM_EMAIL = "teamlouter@gmail.com";
     private static final long EMAIL_CODE_TTL = 5 * 60 * 1000L;
@@ -51,23 +53,14 @@ public class ProfileServiceImpl implements ProfileService {
         User currentUser = authService.getCurrentUser();
         Long userId = currentUser.getUserId();
 
-        return ProfileResponse.builder()
-                .userId(userId)
-                .userName(currentUser.getUserName())
-                .userEmail(currentUser.getUserEmail())
-                .grade(currentUser.getGrade())
-                .classRoom(currentUser.getClassRoom())
-                .number(currentUser.getNumber())
-                .profileImageUrl(currentUser.getProfileImageUrl())
-                .majors(currentUser.getMajors())
-                .githubUrl(currentUser.getGithubUrl())
-                .linkedinUrl(currentUser.getLinkedinUrl())
-                .role(currentUser.getRole())
-                .postCount(postService.countMyPosts(userId))
-                .commentCount(commentService.countMyComments(userId))
-                .likedPostCount(heartService.countMyHearts(userId))
-                .receivedLikeCount(heartService.getMyReceivedLikeCount())
-                .build();
+        return ProfileResponse.from(
+                currentUser,
+                postService.countMyPosts(userId),
+                commentService.countMyComments(userId),
+                heartService.countMyHearts(userId),
+                heartService.getMyReceivedLikeCount(),
+                fileService::resolveFileUrl
+        );
     }
 
     // 프로필 수정
@@ -79,7 +72,9 @@ public class ProfileServiceImpl implements ProfileService {
             currentUser.setUserName(request.getUserName());
         }
         if (request.getProfileImageUrl() != null) {
-            currentUser.setProfileImageUrl(request.getProfileImageUrl());
+            currentUser.setProfileImageUrl(
+                    fileService.normalizeStorageValue(request.getProfileImageUrl(), "profiles")
+            );
         }
         if (request.getStudentId() != null) {
             currentUser.setStudentId(request.getStudentId());
@@ -95,12 +90,16 @@ public class ProfileServiceImpl implements ProfileService {
         if (request.getLinkedinId() != null) {
             currentUser.setLinkedinUrl(request.getLinkedinId());
         }
+        Long userId = currentUser.getUserId();
 
-        return ProfileResponse.from(currentUser,
-                postService.countMyPosts(currentUser.getUserId()),
-                commentService.countMyComments(currentUser.getUserId()),
-                heartService.countMyHearts(currentUser.getUserId()),
-                heartService.getMyReceivedLikeCount());
+        return ProfileResponse.from(
+                currentUser,
+                postService.countMyPosts(userId),
+                commentService.countMyComments(userId),
+                heartService.countMyHearts(userId),
+                heartService.getMyReceivedLikeCount(),
+                fileService::resolveFileUrl
+        );
     }
 
     // 회원 탈퇴 이메일 인증
