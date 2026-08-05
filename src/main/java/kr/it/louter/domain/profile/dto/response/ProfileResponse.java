@@ -3,6 +3,7 @@ package kr.it.louter.domain.profile.dto.response;
 import kr.it.louter.domain.auth.entity.Major;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -29,7 +30,7 @@ public class ProfileResponse {
     private Long receivedLikeCount;
     private EquippedItemsResponse equippedItems;
 
-    public static ProfileResponse from(User user, long postCount, long commentCount, long likePostCount, long receivedLikeCount ) {
+    public static ProfileResponse from(User user, long postCount, long commentCount, long likePostCount, long receivedLikeCount, ProfileUserEquipped equippedItems) {
         return ProfileResponse.builder()
                 .userId(user.getUserId())
                 .userName(user.getUserName())
@@ -46,6 +47,7 @@ public class ProfileResponse {
                 .commentCount(commentCount)
                 .likedPostCount(likePostCount)
                 .receivedLikeCount(receivedLikeCount)
+                .equippedItems(EquippedItemsResponse.from(equippedItems))
                 .build();
     }
 }

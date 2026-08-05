@@ -102,11 +102,15 @@ public class ProfileServiceImpl implements ProfileService {
             currentUser.setLinkedinUrl(request.getLinkedinId());
         }
 
+
+        ProfileUserEquipped equipped = profileUserEquippedRepository.findByUserId(currentUser.getUserId()).orElse(null);
+
         return ProfileResponse.from(currentUser,
                 postService.countMyPosts(currentUser.getUserId()),
                 commentService.countMyComments(currentUser.getUserId()),
                 heartService.countMyHearts(currentUser.getUserId()),
-                heartService.getMyReceivedLikeCount());
+                heartService.getMyReceivedLikeCount(),
+                equipped);
     }
 
     // 회원 탈퇴 이메일 인증
