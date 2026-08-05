@@ -1,5 +1,6 @@
 package kr.it.louter.domain.profile.dto.response;
 
+import kr.it.louter.domain.profile.entity.ItemType;
 import kr.it.louter.domain.profile.entity.ProfileItems;
 import lombok.Builder;
 import lombok.Getter;
@@ -8,6 +9,7 @@ import lombok.Getter;
 @Builder
 public class EquippedItemResponse {
     private Long itemId;
+    private ItemType itemType;
     private String itemName;
     private String valueColor;
     private String valueImageUrl;
@@ -20,6 +22,7 @@ public class EquippedItemResponse {
         }
         return EquippedItemResponse.builder()
                 .itemId(item.getItemId())
+                .itemType(item.getItemType())
                 .itemName(item.getItemName())
                 .valueColor(item.getValueColor())
                 .valueImageUrl(item.getValueImageUrl())

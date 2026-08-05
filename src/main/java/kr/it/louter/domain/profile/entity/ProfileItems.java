@@ -16,8 +16,9 @@ public class ProfileItems {
     @Column(name = "item_id")
     private Long itemId;
 
-    @Column(name = "item_type", nullable = false, length = 20)
-    private String itemType;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "item_type", nullable = false)
+    private ItemType itemType;
 
     @Column(name = "item_name", nullable = false, length = 100)
     private String itemName;
