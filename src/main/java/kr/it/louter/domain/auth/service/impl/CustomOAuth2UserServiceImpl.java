@@ -7,6 +7,8 @@ import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.exception.SocialAccountLoginException;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.CustomOAuth2UserService;
+import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
+import kr.it.louter.domain.profile.repository.ProfileUserEquippedRepository;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
@@ -19,10 +21,12 @@ import java.util.Map;
 @Service
 public class CustomOAuth2UserServiceImpl extends DefaultOAuth2UserService implements CustomOAuth2UserService {
     private final UserRepository userRepository;
+    private final ProfileUserEquippedRepository profileUserEquippedRepository;
     String defaultProfileImg = "https://api.louter.site/files/download/67f96f60-ba6e-4e5a-add0-e117e6e56f9f.png";
 
-    public CustomOAuth2UserServiceImpl(UserRepository userRepository) {
+    public CustomOAuth2UserServiceImpl(UserRepository userRepository, ProfileUserEquippedRepository profileUserEquippedRepository) {
         this.userRepository = userRepository;
+        this.profileUserEquippedRepository = profileUserEquippedRepository;
     }
 
     @Override
@@ -39,15 +43,22 @@ public class CustomOAuth2UserServiceImpl extends DefaultOAuth2UserService implem
                     }
                     return existingUser;
                 })
-                .orElseGet(() -> userRepository.save(
-                        User.builder()
-                                .userEmail(userEmail)
-                                .userProvider(Provider.GOOGLE)
-                                .profileImageUrl(defaultProfileImg)
-                                .role(Role.STUDENT)
-                                .isRegistered(false)
-                                .build()
-                ));
+                .orElseGet(() -> {
+                    User newUser = userRepository.save(
+                            User.builder()
+                                    .userEmail(userEmail)
+                                    .userProvider(Provider.GOOGLE)
+                                    .profileImageUrl(defaultProfileImg)
+                                    .role(Role.STUDENT)
+                                    .isRegistered(false)
+                                    .build()
+                    );
+                    ProfileUserEquipped equipped = ProfileUserEquipped.builder()
+                            .user(newUser)
+                            .build();
+                    profileUserEquippedRepository.save(equipped);
+                    return newUser;
+                });
         return new CustomOAuth2User(oAuth2User, user);
     }
 }
