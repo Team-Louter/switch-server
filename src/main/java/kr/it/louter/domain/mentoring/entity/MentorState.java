@@ -1,6 +1,6 @@
 package kr.it.louter.domain.mentoring.entity;
 
-public enum MentorStatus {
+public enum MentorState {
     ACTIVE,
     DELAYED,
     INACTIVE
