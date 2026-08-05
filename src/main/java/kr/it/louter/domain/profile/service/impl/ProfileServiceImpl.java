@@ -50,11 +50,17 @@ public class ProfileServiceImpl implements ProfileService {
 
     // 프로필 조회
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public ProfileResponse getMyProfile() {
         User currentUser = authService.getCurrentUser();
         Long userId = currentUser.getUserId();
-        ProfileUserEquipped equipped = profileUserEquippedRepository.findByUserId(userId).orElse(null);
+        ProfileUserEquipped equipped = profileUserEquippedRepository.findByUserId(userId)
+                .orElseGet(() -> {
+                    ProfileUserEquipped newEquipped = ProfileUserEquipped.builder()
+                            .user(currentUser)
+                            .build();
+                    return profileUserEquippedRepository.save(newEquipped);
+                });
 
         return ProfileResponse.builder()
                 .userId(userId)
@@ -103,7 +109,13 @@ public class ProfileServiceImpl implements ProfileService {
         }
 
 
-        ProfileUserEquipped equipped = profileUserEquippedRepository.findByUserId(currentUser.getUserId()).orElse(null);
+        ProfileUserEquipped equipped = profileUserEquippedRepository.findByUserId(currentUser.getUserId())
+                .orElseGet(() -> {
+                    ProfileUserEquipped newEquipped = ProfileUserEquipped.builder()
+                            .user(currentUser)
+                            .build();
+                    return profileUserEquippedRepository.save(newEquipped);
+                });
 
         return ProfileResponse.from(currentUser,
                 postService.countMyPosts(currentUser.getUserId()),
