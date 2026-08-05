@@ -13,10 +13,11 @@ import java.time.Duration;
 @ConfigurationProperties(prefix = "aws")
 public class AwsS3Properties {
     private String region = "ap-northeast-2";
+    private S3 s3 = new S3();
 
     @Getter
     @Setter
-    public static class S3P{
+    public static class S3{
         private String bucket;
         private Duration presignedUrlExpiration = Duration.ofHours(1);
     }
