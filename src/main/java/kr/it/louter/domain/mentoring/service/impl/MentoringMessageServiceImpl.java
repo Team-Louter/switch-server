@@ -1,16 +1,16 @@
 package kr.it.louter.domain.mentoring.service.impl;
 
+import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.mentoring.dto.request.CreateMessageRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateMessageRequest;
 import kr.it.louter.domain.mentoring.dto.response.MentoringMessageResponse;
-import kr.it.louter.domain.mentoring.entity.MentoringFile;
-import kr.it.louter.domain.mentoring.entity.MentoringMember;
-import kr.it.louter.domain.mentoring.entity.MentoringMessage;
-import kr.it.louter.domain.mentoring.entity.MentoringQuestion;
+import kr.it.louter.domain.mentoring.entity.*;
 import kr.it.louter.domain.mentoring.exception.MentoringMessageNotFoundException;
+import kr.it.louter.domain.mentoring.exception.MentoringQuestionAlreayClosedException;
 import kr.it.louter.domain.mentoring.exception.MentoringQuestionNotFoundException;
+import kr.it.louter.domain.mentoring.exception.NotMentoringMemberException;
 import kr.it.louter.domain.mentoring.repository.MentoringMemberRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringMessageRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringQuestionRepository;
@@ -40,28 +40,43 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
         MentoringQuestion question = mentoringQuestionRepository.findById(request.getQuestionId())
                 .orElseThrow(() -> new MentoringQuestionNotFoundException("질문을 찾을 수 없습니다."));
 
+        if (question.getStatus() == QuestionStatus.DONE) {
+            throw new MentoringQuestionAlreayClosedException("종료된 질문에는 메시지를 작성할 수 없습니다.");
+        }
+
+        MentoringMember writer = mentoringMemberRepository
+                .findByMentoringAndUser_UserId(question.getMentoring(), user.getUserId())
+                .orElseThrow(() -> new NotMentoringMemberException("해당 멘토링 방의 멤버가 아닙니다."));
+
         MentoringMessage message = MentoringMessage.builder()
                 .question(question)
                 .user(user)
                 .content(request.getContent())
                 .build();
 
-        List<MentoringFile> mentoringFiles = request.getFiles() == null
-                ? List.of()
-                : request.getFiles().stream()
-                .map(f -> MentoringFile.builder()
-                        .fileUrl(f.getFileUrl())
-                        .fileName(f.getFileName())
-                        .fileType(f.getFileType())
-                        .fileSize(f.getFileSize())
-                        .targetType(f.getTargetType())
-                        .targetId(f.getTargetId())
-                        .message(message)
-                        .build())
-                .toList();
+        List<MentoringFile> mentoringFiles = (request.getFiles() == null) ? List.of() :
+                request.getFiles()
+                        .stream()
+                        .map(f -> MentoringFile.builder()
+                                .fileUrl(f.getFileUrl())
+                                .fileName(f.getFileName())
+                                .fileType(f.getFileType())
+                                .fileSize(f.getFileSize())
+                                .targetType(f.getTargetType())
+                                .targetId(f.getTargetId())
+                                .message(message)
+                                .build())
+                        .toList();
 
         message.setFiles(mentoringFiles);
+
         mentoringMessageRepository.save(message);
+
+        if (writer.getRole() == Role.MENTEE) {
+            question.setStatus(QuestionStatus.PAUSED);
+        } else {
+            question.setStatus(QuestionStatus.ACTIVE);
+        }
 
         mentoringMemberRepository.findAllByMentoring(question.getMentoring())
                 .stream()
