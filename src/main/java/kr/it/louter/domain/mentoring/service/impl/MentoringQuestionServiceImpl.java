@@ -141,7 +141,7 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
     // 질문 상태 변경
     @Override
     @Transactional
-    public void updateStatus(Long questionId, Status status) {
+    public void updateStatus(Long questionId, QuestionStatus status) {
         MentoringQuestion question = mentoringQuestionRepository.findById(questionId)
                 .orElseThrow(() -> new MentoringQuestionNotFoundException("해당 질문을 찾을 수 없습니다."));
         question.setStatus(status);

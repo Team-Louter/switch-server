@@ -1,10 +1,9 @@
 package kr.it.louter.domain.mentoring.dto.response;
 
 import kr.it.louter.domain.mentoring.entity.MentoringFile;
-import kr.it.louter.domain.mentoring.entity.Target;
+import kr.it.louter.domain.mentoring.entity.MentoringType;
 import lombok.Builder;
 import lombok.Getter;
-import lombok.Setter;
 
 import java.time.LocalDateTime;
 
@@ -12,7 +11,7 @@ import java.time.LocalDateTime;
 @Builder
 public class MentoringFileResponse {
     private Long fileId;
-    private Target targetType;
+    private MentoringType targetType;
     private Long targetId;
     private String fileUrl;
     private String fileName;

@@ -1,7 +1,7 @@
 package kr.it.louter.domain.mentoring.dto.response;
 
 import kr.it.louter.domain.mentoring.entity.MentoringQuestion;
-import kr.it.louter.domain.mentoring.entity.Status;
+import kr.it.louter.domain.mentoring.entity.QuestionStatus;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -14,7 +14,7 @@ public class MentoringQuestionResponse {
     private Long questionId;
     private Long mentoringId;
     private Long userId;
-    private Status status;
+    private QuestionStatus status;
     private String title;
     private String content;
     private List<MentoringFileResponse> files;
