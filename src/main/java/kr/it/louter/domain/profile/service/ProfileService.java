@@ -2,6 +2,7 @@ package kr.it.louter.domain.profile.service;
 
 import kr.it.louter.domain.profile.dto.request.UpdateProfileRequest;
 import kr.it.louter.domain.profile.dto.response.ProfileResponse;
+import org.springframework.transaction.annotation.Transactional;
 
 public interface ProfileService {
     // 프로필 조회
@@ -17,4 +18,8 @@ public interface ProfileService {
     boolean verifyAndDelete(String inputCode);
 
     int determineGenerationByStudentId(Integer studentId);
+
+    // 유저 포인트 조회
+    @Transactional(readOnly = true)
+    int getUserPoint();
 }

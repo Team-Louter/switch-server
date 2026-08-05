@@ -172,4 +172,12 @@ public class ProfileServiceImpl implements ProfileService {
             default -> throw new ValidationException("잘못된 학번입니다.");
         };
     }
+
+    // 유저 포인트 조회
+    @Transactional(readOnly = true)
+    @Override
+    public int getUserPoint() {
+        User currentUser = authService.getCurrentUser();
+        return currentUser.getUserPoint();
+    }
 }
