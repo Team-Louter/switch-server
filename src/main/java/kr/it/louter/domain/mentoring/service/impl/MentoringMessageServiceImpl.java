@@ -74,7 +74,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
 
         if (writer.getRole() == Role.MENTEE) {
             question.setStatus(QuestionStatus.PAUSED);
-        } else {
+        } else if (writer.getRole() == Role.MENTOR) {
             question.setStatus(QuestionStatus.ACTIVE);
         }
 

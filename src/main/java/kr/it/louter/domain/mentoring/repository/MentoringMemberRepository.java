@@ -1,6 +1,5 @@
 package kr.it.louter.domain.mentoring.repository;
 
-import jakarta.persistence.Entity;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.mentoring.entity.Mentoring;
 import kr.it.louter.domain.mentoring.entity.MentoringMember;
@@ -22,7 +21,7 @@ public interface MentoringMemberRepository extends JpaRepository<MentoringMember
     List<MentoringMember> findAllByRole(Role role);
 
     @EntityGraph(attributePaths = {"user", "mentoring"})
-    List<MentoringMember> findAllByUser_UserIdAndRole(Long userUserId, Role role);
+    List<MentoringMember> findAllByUser_UserIdAndRole(Long userId, Role role);
 
     @EntityGraph(attributePaths = {"user"})
     Optional<MentoringMember> findByMentoringAndUser_UserId(Mentoring mentoring, Long userId);
