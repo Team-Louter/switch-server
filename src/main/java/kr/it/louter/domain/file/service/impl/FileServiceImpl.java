@@ -11,6 +11,8 @@ import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.global.properties.FileStorageProperties;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.UriUtils;
@@ -29,9 +31,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Locale;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -202,6 +202,37 @@ public class FileServiceImpl implements FileService {
                     .build());
         } catch (Exception e) {
             log.warn("S3 파일 삭제 실패. key={}", key, e);
+        }
+    }
+
+    @Override
+    public void deleteAfterCommit(Collection<String> storedValues) {
+        if (storedValues == null) {
+            return;
+        }
+
+        List<String> keys = storedValues.stream()
+                .filter(StringUtils::hasText)
+                .map(String::trim)
+                .filter(this::isManagedS3Key)
+                .distinct()
+                .toList();
+        if (keys.isEmpty()) {
+            return;
+        }
+
+        Runnable deleteAction = () -> keys.forEach(this::deleteIfManagedS3Key);
+
+        if(TransactionSynchronizationManager.isActualTransactionActive()
+                && TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(
+                    new TransactionSynchronization() {
+                        @Override
+                        public void afterCommit() {
+                            deleteAction.run();
+                        }
+                    }
+            );
         }
     }
 

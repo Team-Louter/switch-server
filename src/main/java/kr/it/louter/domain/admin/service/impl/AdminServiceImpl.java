@@ -8,6 +8,7 @@ import kr.it.louter.domain.admin.dto.request.QuitMemberRequest;
 import kr.it.louter.domain.admin.dto.response.AdminResponse;
 import kr.it.louter.domain.admin.repository.AdminRepository;
 import kr.it.louter.domain.admin.service.AdminService;
+import kr.it.louter.domain.file.service.FileService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -20,6 +21,7 @@ import java.util.List;
 public class AdminServiceImpl implements AdminService {
     private final AdminRepository adminRepository;
     private final UserRepository userRepository;
+    private final FileService fileService;
 
     // 멤버 목록 조회
     @Override
@@ -53,6 +55,13 @@ public class AdminServiceImpl implements AdminService {
     @Transactional
     public void QuitMembers(QuitMemberRequest request) {
         List<User> users = userRepository.findAllById(request.getUserIds());
+
+        List<String> profileImageKeys = users.stream()
+                .map(User::getProfileImageUrl)
+                .toList();
+
         userRepository.deleteAll(users);
+
+        fileService.deleteAfterCommit(profileImageKeys);
     }
 }

@@ -5,6 +5,8 @@ import org.springframework.core.io.Resource;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.net.URI;
+import java.util.Collection;
+import java.util.Collections;
 
 public interface FileService {
     FileUploadResponse storeFile(MultipartFile file, String prefix);
@@ -20,4 +22,10 @@ public interface FileService {
     void deleteIfManagedS3Key(String value);
 
     Resource loadFileAsResource(String fileName);
+
+    void deleteAfterCommit(Collection<String> storedValues);
+
+    default void deleteAfterCommit(String storedValue) {
+        deleteAfterCommit(Collections.singletonList(storedValue));
+    }
 }

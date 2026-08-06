@@ -20,6 +20,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -125,6 +128,23 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
                         .build())
                 .toList();
 
+        List<String> oldFileKeys = question.getFiles().stream()
+                .map(MentoringFile::getFileUrl)
+                .toList();
+
+        Set<String> retainedKeys = mentoringFiles.stream()
+                .map(MentoringFile::getFileUrl)
+                .collect(Collectors.toSet());
+
+        question.getFiles().clear();
+        question.getFiles().addAll(mentoringFiles);
+
+        List<String> removedKeys = oldFileKeys.stream()
+                .filter(key -> !retainedKeys.contains(key))
+                .toList();
+
+        fileService.deleteAfterCommit(removedKeys);
+
         return MentoringQuestionResponse.from(question, fileService::resolveFileUrl);
     }
 
@@ -133,11 +153,27 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
     @Transactional
     public void deleteQuestion(Long questionId) {
         MentoringQuestion question = mentoringQuestionRepository.findById(questionId)
-                .orElseThrow(() -> new MentoringQuestionNotFoundException("해당 질문을 찾을 수 없습니다."));
+                .orElseThrow(() ->
+                        new MentoringQuestionNotFoundException(
+                                "해당 질문을 찾을 수 없습니다."
+                        )
+                );
+
+        List<MentoringMessage> messages =
+                mentoringMessageRepository.findAllByQuestion(question);
+
+        List<String> fileKeys = Stream.concat(
+                question.getFiles().stream()
+                        .map(MentoringFile::getFileUrl),
+                messages.stream()
+                        .flatMap(message -> message.getFiles().stream())
+                        .map(MentoringFile::getFileUrl)
+        ).distinct().toList();
 
         mentoringMessageRepository.deleteAllByQuestion(question);
-
         mentoringQuestionRepository.delete(question);
+
+        fileService.deleteAfterCommit(fileKeys);
     }
 
     // 질문 상태 변경

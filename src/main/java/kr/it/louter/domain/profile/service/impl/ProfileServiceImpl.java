@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
+import java.util.Objects;
 import java.util.Random;
 
 @Service
@@ -72,9 +73,18 @@ public class ProfileServiceImpl implements ProfileService {
             currentUser.setUserName(request.getUserName());
         }
         if (request.getProfileImageUrl() != null) {
-            currentUser.setProfileImageUrl(
-                    fileService.normalizeStorageValue(request.getProfileImageUrl(), "profiles")
+            String oldProfileImage = currentUser.getProfileImageUrl();
+
+            String newProfileImage = fileService.normalizeStorageValue(
+                    request.getProfileImageUrl(),
+                    "profiles"
             );
+
+            currentUser.setProfileImageUrl(newProfileImage);
+
+            if (!Objects.equals(oldProfileImage, newProfileImage)) {
+                fileService.deleteAfterCommit(oldProfileImage);
+            }
         }
         if (request.getStudentId() != null) {
             currentUser.setStudentId(request.getStudentId());
@@ -148,9 +158,11 @@ public class ProfileServiceImpl implements ProfileService {
         if (savedCode == null || !savedCode.equals(inputCode)) {
             return false;
         }
+        String profileImageKey = currentUser.getProfileImageUrl();
         redisService.deleteRefreshToken(WITHDRAWAL_CODE_PREFIX + currentUser.getUserEmail());
         redisService.deleteRefreshToken(currentUser.getUserEmail());
         userRepository.deleteById(currentUser.getUserId());
+        fileService.deleteAfterCommit(profileImageKey);
         return true;
     }
 

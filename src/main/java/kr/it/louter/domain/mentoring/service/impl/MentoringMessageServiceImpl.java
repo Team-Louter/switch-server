@@ -22,6 +22,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -121,6 +123,23 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
                         .build())
                 .toList();
 
+        List<String> oldFileKeys = message.getFiles().stream()
+                .map(MentoringFile::getFileUrl)
+                .toList();
+
+        Set<String> retainedKeys = mentoringFiles.stream()
+                .map(MentoringFile::getFileUrl)
+                .collect(Collectors.toSet());
+
+        message.getFiles().clear();
+        message.getFiles().addAll(mentoringFiles);
+
+        List<String> removedKeys = oldFileKeys.stream()
+                .filter(key -> !retainedKeys.contains(key))
+                .toList();
+
+        fileService.deleteAfterCommit(removedKeys);
+
         return MentoringMessageResponse.from(message, fileService::resolveFileUrl);
     }
 
@@ -129,8 +148,18 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
     @Transactional
     public void deleteMessage(Long messageId) {
         MentoringMessage message = mentoringMessageRepository.findById(messageId)
-                .orElseThrow(() -> new MentoringMessageNotFoundException("해당 멘토링 메세지를 찾을 수 없습니다."));
+                .orElseThrow(() ->
+                        new MentoringMessageNotFoundException(
+                                "해당 멘토링 메세지를 찾을 수 없습니다."
+                        )
+                );
+
+        List<String> fileKeys = message.getFiles().stream()
+                .map(MentoringFile::getFileUrl)
+                .toList();
 
         mentoringMessageRepository.delete(message);
+
+        fileService.deleteAfterCommit(fileKeys);
     }
 }

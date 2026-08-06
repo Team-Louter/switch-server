@@ -288,18 +288,31 @@ public class PostServiceImpl implements PostService {
         post.setIsAnonymous(request.getIsAnonymous());
 
         if (request.getFiles() != null) {
+            List<String> oldFileKeys = post.getFiles().stream()
+                            .map(PostFile::getFileUrl)
+                                    .toList();
+            List<PostFile> newFiles = request.getFiles().stream()
+                            .map(f -> PostFile.builder()
+                                    .fileUrl(fileService.normalizeStorageValue(
+                                            f.getFileUrl(), "posts"
+                                    ))
+                                    .fileName(f.getFileName())
+                                    .fileType(f.getFileType())
+                                    .size(f.getFileSize())
+                                    .post(post)
+                                    .build())
+                    .toList();
+
+            Set<String> retainedKeys = newFiles.stream()
+                            .map(PostFile::getFileUrl)
+                            .collect(Collectors.toSet());
+
             post.getFiles().clear();
-            request.getFiles().forEach(f -> {
-                post.getFiles().add(
-                        PostFile.builder()
-                                .fileUrl(fileService.normalizeStorageValue(f.getFileUrl(), "posts"))
-                                .fileName(f.getFileName())
-                                .fileType(f.getFileType())
-                                .size(f.getFileSize())
-                                .post(post)
-                                .build()
-                );
-            });
+            post.getFiles().addAll(newFiles);
+            List<String> removedKeys = oldFileKeys.stream()
+                    .filter(key -> !retainedKeys.contains(key))
+                    .toList();
+            fileService.deleteAfterCommit(removedKeys);
         }
         int likeCount = heartRepository.countByPost_PostId(post.getPostId());
         int commentCount = commentRepository.countByPost_PostId(post.getPostId());
@@ -320,7 +333,13 @@ public class PostServiceImpl implements PostService {
                 !(currentUser.getRole() == Role.LEADER || currentUser.getRole() == Role.MENTOR)) {
             throw new ForbiddenAccessException("현재 권한으로는 본인 게시글만 삭제할 수 있습니다.");
         }
+
+        List<String> fileKeys = post.getFiles().stream()
+                        .map(PostFile::getFileUrl)
+                                .toList();
+
         postRepository.delete(post);
+        fileService.deleteAfterCommit(fileKeys);
     }
 
     // 고정
