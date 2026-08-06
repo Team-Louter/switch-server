@@ -21,5 +21,11 @@ public interface MentoringMemberRepository extends JpaRepository<MentoringMember
     List<MentoringMember> findAllByMentoring(Mentoring mentoring);
 
     @EntityGraph(attributePaths = {"user"})
+    List<MentoringMember> findAllByRole(Role role);
+
+    @EntityGraph(attributePaths = {"user"})
+    List<MentoringMember> findAllByUser_UserIdAndRole(Long userUserId, Role role);
+
+    @EntityGraph(attributePaths = {"user"})
     Optional<MentoringMember> findByMentoringAndUser_UserId(Mentoring mentoring, Long userUserId);
 }
