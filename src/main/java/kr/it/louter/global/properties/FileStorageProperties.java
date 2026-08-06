@@ -13,8 +13,16 @@ import java.util.List;
 @Getter
 @Setter
 public class FileStorageProperties {
+    private Migration migration = new Migration();
     private String uploadDir;
     private DataSize maxSize = DataSize.ofMegabytes(500);
     private List<String> allowedExtensions;
     private List<String> allowedContentTypes;
+
+    @Getter
+    @Setter
+    public static class Migration {
+        private boolean enabled = false;
+        private boolean dryRun = true;
+    }
 }
