@@ -10,6 +10,8 @@ import kr.it.louter.domain.auth.service.RedisService;
 import kr.it.louter.domain.comment.service.CommentService;
 import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.heart.service.HeartService;
+import kr.it.louter.domain.mentoring.repository.MentoringFileRepository;
+import kr.it.louter.domain.post.repository.PostFileRepository;
 import kr.it.louter.domain.post.service.PostService;
 import kr.it.louter.domain.profile.dto.request.UpdateProfileRequest;
 import kr.it.louter.domain.profile.dto.response.ProfileResponse;
@@ -23,6 +25,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 
@@ -38,6 +42,8 @@ public class ProfileServiceImpl implements ProfileService {
     private final TemplateEngine templateEngine;
     private final RedisService redisService;
     private final FileService fileService;
+    private final PostFileRepository postFileRepository;
+    private final MentoringFileRepository mentoringFileRepository;
 
     private static final String FROM_EMAIL = "teamlouter@gmail.com";
     private static final long EMAIL_CODE_TTL = 5 * 60 * 1000L;
@@ -158,11 +164,17 @@ public class ProfileServiceImpl implements ProfileService {
         if (savedCode == null || !savedCode.equals(inputCode)) {
             return false;
         }
-        String profileImageKey = currentUser.getProfileImageUrl();
+        Long userId = currentUser.getUserId();
+        List<Long> userIds = List.of(userId);
+        List<String> fileKeys = new ArrayList<>();
+        fileKeys.add(currentUser.getProfileImageUrl());
+        fileKeys.addAll(postFileRepository.findFileUrlsByUserIds(userIds));
+        fileKeys.addAll(mentoringFileRepository.findFileUrlsByUserIds(userIds));
+
         redisService.deleteRefreshToken(WITHDRAWAL_CODE_PREFIX + currentUser.getUserEmail());
         redisService.deleteRefreshToken(currentUser.getUserEmail());
-        userRepository.deleteById(currentUser.getUserId());
-        fileService.deleteAfterCommit(profileImageKey);
+        userRepository.deleteById(userId);
+        fileService.deleteAfterCommit(fileKeys);
         return true;
     }
 

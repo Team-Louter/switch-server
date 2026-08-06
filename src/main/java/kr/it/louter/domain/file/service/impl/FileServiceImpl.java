@@ -195,6 +195,10 @@ public class FileServiceImpl implements FileService {
             return;
         }
 
+        if (key.equals(awsS3Properties.getS3().getDefaultProfileKey())) {
+            return;
+        }
+
         try {
             s3Client.deleteObject(DeleteObjectRequest.builder()
                     .bucket(awsS3Properties.getS3().getBucket())
@@ -233,7 +237,10 @@ public class FileServiceImpl implements FileService {
                         }
                     }
             );
+            return;
         }
+
+        deleteAction.run();
     }
 
     @Override

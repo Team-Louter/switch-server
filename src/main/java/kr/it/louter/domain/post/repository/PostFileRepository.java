@@ -17,4 +17,10 @@ public interface PostFileRepository extends JpaRepository<PostFile, Long> {
         order by pf.post.postId asc, pf.fileId asc
     """)
     List<PostFile> findAllByPostIds(@Param("postIds") Collection<Long> postIds);
+
+    @Query("""
+        select pf.fileUrl from PostFile pf
+        where pf.post.user.userId in :userIds
+    """)
+    List<String> findFileUrlsByUserIds(@Param("userIds") Collection<Long> userIds);
 }

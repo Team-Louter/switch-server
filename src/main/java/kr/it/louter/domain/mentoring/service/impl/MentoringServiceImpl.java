@@ -5,12 +5,14 @@ import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.exception.IncompleteRegistrationException;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
+import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.mentoring.dto.request.MentoringRequest;
 import kr.it.louter.domain.mentoring.dto.response.MentoringMemberResponse;
 import kr.it.louter.domain.mentoring.dto.response.MentoringResponse;
 import kr.it.louter.domain.mentoring.entity.Mentoring;
 import kr.it.louter.domain.mentoring.entity.MentoringMember;
 import kr.it.louter.domain.mentoring.exception.MentoringNotFoundException;
+import kr.it.louter.domain.mentoring.repository.MentoringFileRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringMemberRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringRepository;
 import kr.it.louter.domain.mentoring.service.MentoringService;
@@ -29,6 +31,8 @@ public class MentoringServiceImpl implements MentoringService {
     private final MentoringMemberRepository mentoringMemberRepository;
     private final UserRepository userRepository;
     private final AuthService authService;
+    private final MentoringFileRepository mentoringFileRepository;
+    private final FileService fileService;
 
     // 멘토링 방 생성 및 멤버 등록
     @Override
@@ -125,11 +129,14 @@ public class MentoringServiceImpl implements MentoringService {
         Mentoring mentoring = mentoringRepository.findById(mentoringId)
                 .orElseThrow(() -> new MentoringNotFoundException("해당 멘토링 방을 찾을 수 없습니다."));
 
+        List<String> fileKeys = mentoringFileRepository.findFileUrlsByMentoringId(mentoringId);
+
         mentoringMemberRepository.deleteAll(
                 mentoringMemberRepository.findAllByMentoring(mentoring)
         );
 
         mentoringRepository.delete(mentoring);
+        fileService.deleteAfterCommit(fileKeys);
     }
 
     private void saveMember(Mentoring mentoring, User user, Role role) {

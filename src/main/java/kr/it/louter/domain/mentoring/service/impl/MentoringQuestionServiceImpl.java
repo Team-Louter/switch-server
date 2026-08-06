@@ -114,36 +114,36 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
         question.setTitle(request.getTitle());
         question.setContent(request.getContent());
 
-        List<MentoringFile> mentoringFiles = request.getFiles() == null
-                ? List.of()
-                : request.getFiles().stream()
-                .map(f -> MentoringFile.builder()
-                        .fileUrl(fileService.normalizeStorageValue(f.getFileUrl(), "files"))
-                        .fileName(f.getFileName())
-                        .fileType(f.getFileType())
-                        .fileSize(f.getFileSize())
-                        .targetType(f.getTargetType())
-                        .targetId(f.getTargetId())
-                        .question(question)
-                        .build())
-                .toList();
+        if (request.getFiles() != null) {
+            List<String> oldFileKeys = question.getFiles().stream()
+                    .map(MentoringFile::getFileUrl)
+                    .toList();
 
-        List<String> oldFileKeys = question.getFiles().stream()
-                .map(MentoringFile::getFileUrl)
-                .toList();
+            List<MentoringFile> mentoringFiles = request.getFiles().stream()
+                    .map(f -> MentoringFile.builder()
+                            .fileUrl(fileService.normalizeStorageValue(f.getFileUrl(), "files"))
+                            .fileName(f.getFileName())
+                            .fileType(f.getFileType())
+                            .fileSize(f.getFileSize())
+                            .targetType(f.getTargetType())
+                            .targetId(f.getTargetId())
+                            .question(question)
+                            .build())
+                    .toList();
 
-        Set<String> retainedKeys = mentoringFiles.stream()
-                .map(MentoringFile::getFileUrl)
-                .collect(Collectors.toSet());
+            Set<String> retainedKeys = mentoringFiles.stream()
+                    .map(MentoringFile::getFileUrl)
+                    .collect(Collectors.toSet());
 
-        question.getFiles().clear();
-        question.getFiles().addAll(mentoringFiles);
+            question.getFiles().clear();
+            question.getFiles().addAll(mentoringFiles);
 
-        List<String> removedKeys = oldFileKeys.stream()
-                .filter(key -> !retainedKeys.contains(key))
-                .toList();
+            List<String> removedKeys = oldFileKeys.stream()
+                    .filter(key -> !retainedKeys.contains(key))
+                    .toList();
 
-        fileService.deleteAfterCommit(removedKeys);
+            fileService.deleteAfterCommit(removedKeys);
+        }
 
         return MentoringQuestionResponse.from(question, fileService::resolveFileUrl);
     }

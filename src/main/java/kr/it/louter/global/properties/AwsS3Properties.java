@@ -19,6 +19,7 @@ public class AwsS3Properties {
     @Setter
     public static class S3{
         private String bucket;
+        private String defaultProfileKey = "profiles/default.png";
         private Duration presignedUrlExpiration = Duration.ofHours(1);
     }
 }
