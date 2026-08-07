@@ -1,15 +1,13 @@
 package kr.it.louter.domain.mentoring.repository;
 
+import jdk.jshell.Snippet;
 import kr.it.louter.domain.mentoring.entity.MentoringQuestion;
 import kr.it.louter.domain.mentoring.entity.QuestionStatus;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 public interface MentoringQuestionRepository extends JpaRepository<MentoringQuestion, Long> {
@@ -20,12 +18,7 @@ public interface MentoringQuestionRepository extends JpaRepository<MentoringQues
     @EntityGraph(attributePaths = {"mentoring", "user", "files"})
     List<MentoringQuestion> findAllByMentoring_MentoringIdAndUser_UserId(Long mentoringId, Long userId);
 
-    long countByStatus(QuestionStatus status);
+    Integer countByStatus(QuestionStatus status);
 
-    @EntityGraph(attributePaths = {"mentoring", "user", "files"})
-    List<MentoringQuestion> findAllByMentoring_MentoringIdInOrderByCreatedAtDesc(List<Long> mentoringIds);
-
-    @EntityGraph(attributePaths = {"mentoring", "user", "files"})
-    @Query("SELECT q FROM MentoringQuestion q WHERE q.questionId = :questionId")
-    Optional<MentoringQuestion> findWithDetailsByQuestionId(@Param("questionId") Long questionId);
+    
 }

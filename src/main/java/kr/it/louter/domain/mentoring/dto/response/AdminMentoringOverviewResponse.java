@@ -6,8 +6,8 @@ import lombok.Getter;
 @Getter
 @Builder
 public class AdminMentoringOverviewResponse {
-    private long attentionMentors;
-    private long waitingQuestions;
-    private long progressQuestions;
-    private long completedQuestions;
+    private Integer attentionMentors;
+    private Integer waitingQuestions;
+    private Integer progressQuestions;
+    private Integer completedQuestions;
 }
