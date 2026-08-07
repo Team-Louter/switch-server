@@ -82,9 +82,6 @@ public class ShopServiceImpl implements ShopService {
         if (equipped.getEquippedNameColor() != null) {
             ids.add(equipped.getEquippedNameColor().getItemId());
         }
-        if (equipped.getEquippedBadge() != null) {
-            ids.add(equipped.getEquippedBadge().getItemId());
-        }
         if (equipped.getEquippedTitle() != null) {
             ids.add(equipped.getEquippedTitle().getItemId());
         }

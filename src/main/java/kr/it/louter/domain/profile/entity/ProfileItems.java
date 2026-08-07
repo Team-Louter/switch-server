@@ -31,7 +31,7 @@ public class ProfileItems {
     @Column(name = "value_color", length = 20)
     private String valueColor;
 
-    // 배지 혹은 테두리 이미지
+    // 테두리 이미지
     @Column(name = "value_image_url", length = 2048)
     private String valueImageUrl;
 

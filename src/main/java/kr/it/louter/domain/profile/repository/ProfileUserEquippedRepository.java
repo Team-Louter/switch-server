@@ -15,7 +15,6 @@ public interface ProfileUserEquippedRepository extends JpaRepository<ProfileUser
     select p from ProfileUserEquipped p
     left join fetch p.equippedBorder
     left join fetch p.equippedNameColor
-    left join fetch p.equippedBadge
     left join fetch p.equippedTitle
     where p.user.userId = :userId
     """)

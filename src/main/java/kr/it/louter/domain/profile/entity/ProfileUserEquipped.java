@@ -33,10 +33,6 @@ public class ProfileUserEquipped {
     private ProfileItems equippedNameColor;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "equipped_badge_id")
-    private ProfileItems equippedBadge;
-
-    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "equipped_title_id")
     private ProfileItems equippedTitle;
 
