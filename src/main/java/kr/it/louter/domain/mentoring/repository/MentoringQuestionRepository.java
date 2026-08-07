@@ -19,6 +19,4 @@ public interface MentoringQuestionRepository extends JpaRepository<MentoringQues
     List<MentoringQuestion> findAllByMentoring_MentoringIdAndUser_UserId(Long mentoringId, Long userId);
 
     Integer countByStatus(QuestionStatus status);
-
-    
 }

@@ -8,7 +8,7 @@ import kr.it.louter.domain.mentoring.dto.request.UpdateMessageRequest;
 import kr.it.louter.domain.mentoring.dto.response.MentoringMessageResponse;
 import kr.it.louter.domain.mentoring.entity.*;
 import kr.it.louter.domain.mentoring.exception.MentoringMessageNotFoundException;
-import kr.it.louter.domain.mentoring.exception.MentoringQuestionAlreayClosedException;
+import kr.it.louter.domain.mentoring.exception.MentoringQuestionAlreadyClosedException;
 import kr.it.louter.domain.mentoring.exception.MentoringQuestionNotFoundException;
 import kr.it.louter.domain.mentoring.exception.NotMentoringMemberException;
 import kr.it.louter.domain.mentoring.repository.MentoringMemberRepository;
@@ -41,7 +41,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
                 .orElseThrow(() -> new MentoringQuestionNotFoundException("질문을 찾을 수 없습니다."));
 
         if (question.getStatus() == QuestionStatus.DONE) {
-            throw new MentoringQuestionAlreayClosedException("종료된 질문에는 메시지를 작성할 수 없습니다.");
+            throw new MentoringQuestionAlreadyClosedException("종료된 질문에는 메시지를 작성할 수 없습니다.");
         }
 
         MentoringMember writer = mentoringMemberRepository
