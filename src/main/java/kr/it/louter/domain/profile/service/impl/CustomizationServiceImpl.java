@@ -2,6 +2,7 @@ package kr.it.louter.domain.profile.service.impl;
 
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
+import kr.it.louter.domain.profile.dto.request.EquipItemRequest;
 import kr.it.louter.domain.profile.dto.response.CustomizableItemResponse;
 import kr.it.louter.domain.profile.dto.response.CustomizePageResponse;
 import kr.it.louter.domain.profile.dto.response.EquippedItemsResponse;
@@ -12,6 +13,9 @@ import kr.it.louter.domain.profile.repository.ProfileItemRepository;
 import kr.it.louter.domain.profile.repository.ProfileUserEquippedRepository;
 import kr.it.louter.domain.profile.repository.ProfileUserInventoryRepository;
 import kr.it.louter.domain.profile.service.CustomizationService;
+import kr.it.louter.global.exception.BusinessException;
+import kr.it.louter.global.exception.ItemNotFoundException;
+import kr.it.louter.global.exception.ItemTypeMismatchException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -61,5 +65,39 @@ public class CustomizationServiceImpl implements CustomizationService {
                 .equippedItems(EquippedItemsResponse.from(equipped))
                 .purchasableItems(purchasableItems)
                 .build();
+    }
+
+    @Override
+    @Transactional
+    public EquippedItemsResponse updateEquippedItem(EquipItemRequest request) {
+        User user = authService.getCurrentUser();
+        Long userId = user.getUserId();
+
+        ProfileUserEquipped equipped = profileUserEquippedRepository.findByUserId(userId)
+                .orElseThrow(() -> new BusinessException("장착 정보를 찾을 수 없습니다"));
+
+        ProfileItems item = null;
+        if (request.getItemId() != null) {
+            item = profileItemRepository.findById(request.getItemId())
+                    .orElseThrow(() -> new ItemNotFoundException("아이템을 찾을 수 없습니다"));
+
+            if (item.getItemType() != request.getItemType()) {
+                throw new ItemTypeMismatchException("아이템 타입이 일치하지 않습니다");
+            }
+
+            List<Long> ownedItemIds = profileUserInventoryRepository.findItemIdsByUserId(userId);
+            if (!ownedItemIds.contains(request.getItemId())) {
+                throw new BusinessException("보유하지 않은 아이템입니다");
+            }
+        }
+
+        switch (request.getItemType()) {
+            case BORDER -> equipped.setEquippedBorder(item);
+            case NAME_COLOR -> equipped.setEquippedNameColor(item);
+            case TITLE -> equipped.setEquippedTitle(item);
+        }
+
+        profileUserEquippedRepository.save(equipped);
+        return EquippedItemsResponse.from(equipped);
     }
 }
