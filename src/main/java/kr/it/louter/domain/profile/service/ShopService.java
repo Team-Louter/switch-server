@@ -5,4 +5,5 @@ import kr.it.louter.domain.profile.entity.ItemType;
 
 public interface ShopService {
     ShopItemListResponse getShopItems(ItemType type);
+    void purchaseItem(ItemType itemType, Long itemId);
 }

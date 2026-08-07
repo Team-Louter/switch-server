@@ -1,17 +1,24 @@
 package kr.it.louter.domain.profile.service.impl;
 
 import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.profile.dto.response.ShopItemListResponse;
 import kr.it.louter.domain.profile.dto.response.ShopItemResponse;
 import kr.it.louter.domain.profile.entity.ItemType;
 import kr.it.louter.domain.profile.entity.ProfileItems;
 import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
+import kr.it.louter.domain.profile.entity.ProfileUserInventory;
 import kr.it.louter.domain.profile.entity.UnlockConditions;
 import kr.it.louter.domain.profile.repository.ProfileItemRepository;
 import kr.it.louter.domain.profile.repository.ProfileUserEquippedRepository;
 import kr.it.louter.domain.profile.repository.ProfileUserInventoryRepository;
 import kr.it.louter.domain.profile.service.ShopService;
+import kr.it.louter.global.exception.AlreadyOwnedItemException;
+import kr.it.louter.global.exception.ItemNotFoundException;
+import kr.it.louter.global.exception.ItemTypeMismatchException;
+import kr.it.louter.global.exception.LackOfPointException;
+import kr.it.louter.global.exception.UnlockConditionNotMetException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +35,7 @@ public class ShopServiceImpl implements ShopService {
     private final ProfileUserInventoryRepository profileUserInventoryRepository;
     private final ProfileUserEquippedRepository profileUserEquippedRepository;
     private final AuthService authService;
+    private final UserRepository userRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -96,5 +104,40 @@ public class ShopServiceImpl implements ShopService {
             return false;
         }
         return item.getItemPrice() <= userPoint;
+    }
+
+    @Override
+    @Transactional
+    public void purchaseItem(ItemType itemType, Long itemId) {
+        User user = authService.getCurrentUser();
+
+        ProfileItems item = profileItemRepository.findById(itemId)
+                .orElseThrow(() -> new ItemNotFoundException("해당 아이템을 찾을 수 없습니다"));
+
+        if (item.getItemType() != itemType) {
+            throw new ItemTypeMismatchException("아이템 타입이 일치하지 않습니다");
+        }
+
+        List<Long> ownedItemIds = profileUserInventoryRepository.findItemIdsByUserId(user.getUserId());
+        if (ownedItemIds.contains(itemId)) {
+            throw new AlreadyOwnedItemException("이미 보유한 아이템입니다");
+        }
+
+        if (item.getUnlockConditions() != UnlockConditions.NONE) {
+            throw new UnlockConditionNotMetException("해금 조건을 충족하지 않았습니다");
+        }
+
+        if (user.getUserPoint() < item.getItemPrice()) {
+            throw new LackOfPointException("포인트가 부족합니다");
+        }
+
+        user.setUserPoint(user.getUserPoint() - item.getItemPrice());
+        userRepository.save(user);
+
+        ProfileUserInventory inventory = ProfileUserInventory.builder()
+                .user(user)
+                .item(item)
+                .build();
+        profileUserInventoryRepository.save(inventory);
     }
 }
