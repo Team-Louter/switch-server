@@ -24,7 +24,7 @@ public interface MentoringQuestionRepository extends JpaRepository<MentoringQues
     Integer countByStatus(QuestionStatus status);
 
     @EntityGraph(attributePaths = {"mentoring", "user", "files"})
-    List<MentoringQuestion> findAllByMentoring_MentoringIdOrderByCreatedAtDesc(List<Long> mentoringIds);
+    List<MentoringQuestion> findAllByMentoring_MentoringIdInOrderByCreatedAtDesc(List<Long> mentoringIds);
 
     @EntityGraph(attributePaths = {"mentoring", "user", "files"})
     @Query("""
