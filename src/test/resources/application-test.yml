@@ -55,3 +55,8 @@ openai:
 
 firebase:
   enabled: false
+
+turnstile:
+  secret-key: 1x0000000000000000000000000000000AA
+  allowed-hostnames:
+    - localhost

@@ -74,3 +74,6 @@ file:
   migration:
     enabled: ${FILE_MIGRATION_ENABLED:false}
     dry-run: ${FILE_MIGRATION_DRY_RUN:true}
+
+turnstile:
+  secret-key: ${TURNSTILE_SECRET_KEY}
