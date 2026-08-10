@@ -4,6 +4,8 @@ import jakarta.persistence.Entity;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.mentoring.entity.MentoringMessage;
 import kr.it.louter.domain.mentoring.entity.MentoringQuestion;
+import kr.it.louter.domain.mentoring.entity.QuestionStatus;
+import org.aspectj.weaver.patterns.TypePatternQuestions;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -41,7 +43,7 @@ public interface MentoringMessageRepository extends JpaRepository<MentoringMessa
             GROUP BY m.user.userId
             """)
     List<MentorRecentActivity> findRecentActivities(
-            @Param("mentorIds") Long mentorIds,
+            @Param("mentorIds") List<Long> mentorIds,
             @Param("mentorRole") Role mentorRole
     );
 
@@ -65,8 +67,8 @@ public interface MentoringMessageRepository extends JpaRepository<MentoringMessa
                   AND mm.role = :mentorRole
             )
             """)
-    List<MentoringMessage> findAutoClosedQuestions(
-            @Param("status") Long mentorIds,
+    List<MentoringMessage> findAutoClosedCandidates(
+            @Param("status") QuestionStatus status,
             @Param("mentorRole") Role mentorRole,
             @Param("standard") LocalDateTime standard
     );
