@@ -13,6 +13,7 @@ import kr.it.louter.domain.comment.exception.CommentNotInPostException;
 import kr.it.louter.domain.comment.exception.InvalidCommentException;
 import kr.it.louter.domain.comment.repository.CommentRepository;
 import kr.it.louter.domain.comment.service.CommentService;
+import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.heart.repository.HeartRepository;
 import kr.it.louter.domain.nickname.service.NicknameService;
 import kr.it.louter.domain.notification.entity.NotiType;
@@ -38,6 +39,7 @@ public class CommentServiceImpl implements CommentService {
     private final AuthService authService;
     private final NicknameService nicknameService;
     private final NotiDispatchService notiDispatchService;
+    private final FileService fileService;
 
     @Override
     @Transactional
@@ -87,7 +89,11 @@ public class CommentServiceImpl implements CommentService {
                     comment.getContent()
             );
         }
-        return CommentResponse.from(comment, commentRepository.countByParent_CommentId(comment.getCommentId()));
+        return CommentResponse.from(
+                comment,
+                commentRepository.countByParent_CommentId(comment.getCommentId()),
+                fileService::resolveFileUrl
+        );
     }
 
     // 루트 댓글만 조회
@@ -98,7 +104,8 @@ public class CommentServiceImpl implements CommentService {
                 .stream()
                 .map(comment -> CommentResponse.from(
                         comment,
-                        commentRepository.countByParent_CommentId(comment.getCommentId())
+                        commentRepository.countByParent_CommentId(comment.getCommentId()),
+                        fileService::resolveFileUrl
                 ))
                 .toList();
     }
@@ -116,7 +123,8 @@ public class CommentServiceImpl implements CommentService {
                 .stream()
                 .map(comment -> CommentResponse.from(
                         comment,
-                        commentRepository.countByParent_CommentId(comment.getCommentId())
+                        commentRepository.countByParent_CommentId(comment.getCommentId()),
+                        fileService::resolveFileUrl
                 ))
                 .toList();
     }
@@ -164,7 +172,11 @@ public class CommentServiceImpl implements CommentService {
         }
         comment.setContent(request.getContent());
 
-        return CommentResponse.from(comment, commentRepository.countByParent_CommentId(comment.getCommentId()));
+        return CommentResponse.from(
+                comment,
+                commentRepository.countByParent_CommentId(comment.getCommentId()),
+                fileService::resolveFileUrl
+        );
     }
 
     // 댓글 삭제

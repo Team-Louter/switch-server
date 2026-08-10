@@ -54,6 +54,8 @@ services:
       CLUB_CODE: ${CLUB_CODE}
       BASE_URL: https://louter.site
       FILE_UPLOAD_DIR: /app/files
+      AWS_REGION: ${AWS_REGION:-ap-northeast-2}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET}
     volumes:
       - upload_files:/app/files
     depends_on:

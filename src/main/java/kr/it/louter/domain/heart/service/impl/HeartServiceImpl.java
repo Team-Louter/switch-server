@@ -3,6 +3,7 @@ package kr.it.louter.domain.heart.service.impl;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.comment.repository.CommentRepository;
+import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.heart.dto.HeartUserResponse;
 import kr.it.louter.domain.heart.entity.Heart;
 import kr.it.louter.domain.heart.repository.HeartRepository;
@@ -27,6 +28,7 @@ public class HeartServiceImpl implements HeartService {
     private final PostRepository postRepository;
     private final AuthService authService;
     private final CommentRepository commentRepository;
+    private final FileService fileService;
 
     // 하트 토글
     @Override
@@ -86,7 +88,7 @@ public class HeartServiceImpl implements HeartService {
                 .orElseThrow(() -> new PostNotFoundException("게시글이 존재하지 않습니다."));
         return heartRepository.findByPost_PostId(postId)
                 .stream()
-                .map(heart -> HeartUserResponse.from(heart.getUser()))
+                .map(heart -> HeartUserResponse.from(heart.getUser(), fileService::resolveFileUrl))
                 .toList();
     }
 }
