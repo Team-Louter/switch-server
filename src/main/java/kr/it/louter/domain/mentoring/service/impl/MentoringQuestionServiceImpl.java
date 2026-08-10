@@ -2,6 +2,7 @@ package kr.it.louter.domain.mentoring.service.impl;
 
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
+import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.mentoring.dto.request.CreateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.response.MentoringQuestionResponse;
@@ -19,6 +20,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -30,6 +34,7 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
     private final AuthService authService;
     private final MentoringMemberRepository mentoringMemberRepository;
     private final NotiDispatchService notiDispatchService;
+    private final FileService fileService;
 
     // 질문 생성 및 파일 첨부
     @Override
@@ -52,7 +57,7 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
                 ? List.of()
                 : request.getFiles().stream()
                 .map(f -> MentoringFile.builder()
-                        .fileUrl(f.getFileUrl())
+                        .fileUrl(fileService.normalizeStorageValue(f.getFileUrl(), "files"))
                         .fileName(f.getFileName())
                         .fileType(f.getFileType())
                         .fileSize(f.getFileSize())
@@ -76,7 +81,7 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
                             question.getContent()
                         ));
 
-        return MentoringQuestionResponse.from(question);
+        return MentoringQuestionResponse.from(question, fileService::resolveFileUrl);
     }
 
     // 전체 질문 목록 조회
@@ -85,7 +90,7 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
     public List<MentoringQuestionResponse> getQuestions() {
         return mentoringQuestionRepository.findAll()
                 .stream()
-                .map(MentoringQuestionResponse::from)
+                .map(question -> MentoringQuestionResponse.from(question, fileService::resolveFileUrl))
                 .toList();
     }
 
@@ -96,7 +101,7 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
         MentoringQuestion question = mentoringQuestionRepository.findById(questionId)
                 .orElseThrow(() -> new MentoringQuestionNotFoundException("해당 질문을 찾을 수 없습니다."));
 
-        return MentoringQuestionResponse.from(question);
+        return MentoringQuestionResponse.from(question, fileService::resolveFileUrl);
     }
 
     // 질문 수정
@@ -109,21 +114,38 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
         question.setTitle(request.getTitle());
         question.setContent(request.getContent());
 
-        List<MentoringFile> mentoringFiles = request.getFiles() == null
-                ? List.of()
-                : request.getFiles().stream()
-                .map(f -> MentoringFile.builder()
-                        .fileUrl(f.getFileUrl())
-                        .fileName(f.getFileName())
-                        .fileType(f.getFileType())
-                        .fileSize(f.getFileSize())
-                        .targetType(f.getTargetType())
-                        .targetId(f.getTargetId())
-                        .question(question)
-                        .build())
-                .toList();
+        if (request.getFiles() != null) {
+            List<String> oldFileKeys = question.getFiles().stream()
+                    .map(MentoringFile::getFileUrl)
+                    .toList();
 
-        return MentoringQuestionResponse.from(question);
+            List<MentoringFile> mentoringFiles = request.getFiles().stream()
+                    .map(f -> MentoringFile.builder()
+                            .fileUrl(fileService.normalizeStorageValue(f.getFileUrl(), "files"))
+                            .fileName(f.getFileName())
+                            .fileType(f.getFileType())
+                            .fileSize(f.getFileSize())
+                            .targetType(f.getTargetType())
+                            .targetId(f.getTargetId())
+                            .question(question)
+                            .build())
+                    .toList();
+
+            Set<String> retainedKeys = mentoringFiles.stream()
+                    .map(MentoringFile::getFileUrl)
+                    .collect(Collectors.toSet());
+
+            question.getFiles().clear();
+            question.getFiles().addAll(mentoringFiles);
+
+            List<String> removedKeys = oldFileKeys.stream()
+                    .filter(key -> !retainedKeys.contains(key))
+                    .toList();
+
+            fileService.deleteAfterCommit(removedKeys);
+        }
+
+        return MentoringQuestionResponse.from(question, fileService::resolveFileUrl);
     }
 
     // 질문 삭제
@@ -131,11 +153,27 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
     @Transactional
     public void deleteQuestion(Long questionId) {
         MentoringQuestion question = mentoringQuestionRepository.findById(questionId)
-                .orElseThrow(() -> new MentoringQuestionNotFoundException("해당 질문을 찾을 수 없습니다."));
+                .orElseThrow(() ->
+                        new MentoringQuestionNotFoundException(
+                                "해당 질문을 찾을 수 없습니다."
+                        )
+                );
+
+        List<MentoringMessage> messages =
+                mentoringMessageRepository.findAllByQuestion(question);
+
+        List<String> fileKeys = Stream.concat(
+                question.getFiles().stream()
+                        .map(MentoringFile::getFileUrl),
+                messages.stream()
+                        .flatMap(message -> message.getFiles().stream())
+                        .map(MentoringFile::getFileUrl)
+        ).distinct().toList();
 
         mentoringMessageRepository.deleteAllByQuestion(question);
-
         mentoringQuestionRepository.delete(question);
+
+        fileService.deleteAfterCommit(fileKeys);
     }
 
     // 질문 상태 변경
@@ -154,7 +192,7 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
         return mentoringQuestionRepository
                 .findAllByMentoring_MentoringIdAndUser_UserId(mentoringId, userId)
                 .stream()
-                .map(MentoringQuestionResponse::from)
+                .map(question -> MentoringQuestionResponse.from(question, fileService::resolveFileUrl))
                 .toList();
     }
 }

@@ -7,6 +7,7 @@ import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.exception.SocialAccountLoginException;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.CustomOAuth2UserService;
+import kr.it.louter.global.properties.AwsS3Properties;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
@@ -19,10 +20,14 @@ import java.util.Map;
 @Service
 public class CustomOAuth2UserServiceImpl extends DefaultOAuth2UserService implements CustomOAuth2UserService {
     private final UserRepository userRepository;
-    String defaultProfileImg = "https://api.louter.site/files/download/67f96f60-ba6e-4e5a-add0-e117e6e56f9f.png";
+    private final AwsS3Properties awsS3Properties;
 
-    public CustomOAuth2UserServiceImpl(UserRepository userRepository) {
+    public CustomOAuth2UserServiceImpl(
+            UserRepository userRepository,
+            AwsS3Properties awsS3Properties
+    ) {
         this.userRepository = userRepository;
+        this.awsS3Properties = awsS3Properties;
     }
 
     @Override
@@ -43,7 +48,7 @@ public class CustomOAuth2UserServiceImpl extends DefaultOAuth2UserService implem
                         User.builder()
                                 .userEmail(userEmail)
                                 .userProvider(Provider.GOOGLE)
-                                .profileImageUrl(defaultProfileImg)
+                                .profileImageUrl(awsS3Properties.getS3().getDefaultProfileKey())
                                 .role(Role.STUDENT)
                                 .isRegistered(false)
                                 .build()

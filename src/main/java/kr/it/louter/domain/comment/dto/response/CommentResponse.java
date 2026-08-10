@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
+import java.util.function.Function;
 
 @Getter
 @Builder
@@ -42,10 +43,18 @@ public class CommentResponse {
     private Integer replyCount;
 
     public static CommentResponse from(Comment comment) {
-        return from(comment, 0);
+        return from(comment, 0, Function.identity());
     }
 
     public static CommentResponse from(Comment comment, int replyCount) {
+        return from(comment, replyCount, Function.identity());
+    }
+
+    public static CommentResponse from(
+            Comment comment,
+            int replyCount,
+            Function<String, String> fileUrlResolver
+    ) {
         String displayName = comment.getIsAnonymous()
                 ? comment.getAnonymousName()
                 : comment.getUser().getUserName();
@@ -58,7 +67,7 @@ public class CommentResponse {
                 .commentId(comment.getCommentId())
                 .userId(comment.getUser().getUserId())
                 .userName(displayName)
-                .userProfileImageUrl(displayProfile)
+                .userProfileImageUrl(fileUrlResolver.apply(displayProfile))
                 .content(comment.isDeleted() ? "삭제된 댓글입니다." : comment.getContent())
                 .depth(comment.getDepth())
                 .createdAt(comment.getCreatedAt())

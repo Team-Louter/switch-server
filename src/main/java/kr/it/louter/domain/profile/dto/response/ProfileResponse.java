@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.util.List;
+import java.util.function.Function;
 
 @Getter
 @Builder
@@ -28,7 +29,12 @@ public class ProfileResponse {
     private Long likedPostCount;
     private Long receivedLikeCount;
 
-    public static ProfileResponse from(User user, long postCount, long commentCount, long likePostCount, long receivedLikeCount ) {
+    public static ProfileResponse from(User user, long postCount, long commentCount, long likedPostCount, long receivedLikeCount) {
+        return from(user, postCount, commentCount, likedPostCount, receivedLikeCount, Function.identity());
+    }
+
+    public static ProfileResponse from(User user, long postCount, long commentCount, long likedPostCount,
+                                       long receivedLikeCount, Function<String, String> fileUrlResolver) {
         return ProfileResponse.builder()
                 .userId(user.getUserId())
                 .userName(user.getUserName())
@@ -36,14 +42,14 @@ public class ProfileResponse {
                 .grade(user.getGrade())
                 .classRoom(user.getClassRoom())
                 .number(user.getNumber())
-                .profileImageUrl(user.getProfileImageUrl())
+                .profileImageUrl(fileUrlResolver.apply(user.getProfileImageUrl()))
                 .majors(user.getMajors())
                 .githubUrl(user.getGithubUrl())
                 .linkedinUrl(user.getLinkedinUrl())
                 .role(user.getRole())
                 .postCount(postCount)
                 .commentCount(commentCount)
-                .likedPostCount(likePostCount)
+                .likedPostCount(likedPostCount)
                 .receivedLikeCount(receivedLikeCount)
                 .build();
     }
