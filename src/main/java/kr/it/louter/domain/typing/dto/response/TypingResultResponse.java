@@ -1,0 +1,25 @@
+package kr.it.louter.domain.typing.dto.response;
+
+import kr.it.louter.domain.typing.entity.TypingResult;
+import lombok.Builder;
+import lombok.Getter;
+
+import java.math.BigDecimal;
+
+@Getter
+@Builder
+public class TypingResultResponse {
+    private Long resultId;
+    private BigDecimal accuracy;
+    private Integer elapsedTime;
+    private BigDecimal averageSpeed;
+
+    public static TypingResultResponse from(TypingResult result) {
+        return TypingResultResponse.builder()
+                .resultId(result.getResultId())
+                .accuracy(result.getAccuracy())
+                .elapsedTime(result.getElapsedTime())
+                .averageSpeed(result.getAverageSpeed())
+                .build();
+    }
+}
