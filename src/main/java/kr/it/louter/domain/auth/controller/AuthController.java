@@ -130,19 +130,22 @@ public class AuthController {
     }
 
     // 이메일 전송
-    @GetMapping("/email")
+    @PostMapping("/email")
     public ResponseEntity<String> sendVerificationCode(
-            @RequestParam("userEmail") String userEmail) {
+            @RequestBody @Valid SendVerificationEmailRequest request
+    ) {
+        turnstileVerificationService.verify(
+                request.getTurnstileToken(),
+                EMAIL_VERIFICATION_ACTION
+        );
+
         try {
-            SendVerificationEmailRequest emailRequest = new SendVerificationEmailRequest();
-            emailRequest.setUserEmail(userEmail);
-
-            emailService.sendVerificationEmail(emailRequest);
-
+            emailService.sendVerificationEmail(request);
             return ResponseEntity.ok("전송 완료");
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("전송 실패: " + e.getMessage());
+        } catch (Exception exception) {
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("전송 실패");
         }
     }
 
