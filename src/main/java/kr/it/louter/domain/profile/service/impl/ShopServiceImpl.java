@@ -3,6 +3,7 @@ package kr.it.louter.domain.profile.service.impl;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
+import kr.it.louter.domain.profile.dto.response.ProfileItemResponse;
 import kr.it.louter.domain.profile.dto.response.ShopItemListResponse;
 import kr.it.louter.domain.profile.dto.response.ShopItemResponse;
 import kr.it.louter.domain.profile.entity.ItemType;
@@ -108,7 +109,7 @@ public class ShopServiceImpl implements ShopService {
 
     @Override
     @Transactional
-    public void purchaseItem(ItemType itemType, Long itemId) {
+    public ProfileItemResponse purchaseItem(ItemType itemType, Long itemId) {
         User user = authService.getCurrentUser();
 
         ProfileItems item = profileItemRepository.findById(itemId)
@@ -139,5 +140,9 @@ public class ShopServiceImpl implements ShopService {
                 .item(item)
                 .build();
         profileUserInventoryRepository.save(inventory);
+
+        ProfileItemResponse itemResponse = ProfileItemResponse.from(item);
+
+        return itemResponse;
     }
 }

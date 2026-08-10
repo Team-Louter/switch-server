@@ -1,7 +1,9 @@
 package kr.it.louter.domain.profile.controller;
 
+import kr.it.louter.domain.profile.dto.response.ProfileItemResponse;
 import kr.it.louter.domain.profile.dto.response.ShopItemListResponse;
 import kr.it.louter.domain.profile.entity.ItemType;
+import kr.it.louter.domain.profile.entity.ProfileItems;
 import kr.it.louter.domain.profile.service.ShopService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -21,10 +23,10 @@ public class ShopController {
     }
 
     @PostMapping("/{itemType}/{itemId}")
-    public ResponseEntity<String> purchaseItem(
+    public ProfileItemResponse purchaseItem(
             @PathVariable ItemType itemType,
             @PathVariable Long itemId) {
-        shopService.purchaseItem(itemType, itemId);
-        return ResponseEntity.ok("구매 완료");
+
+        return shopService.purchaseItem(itemType, itemId);
     }
 }
