@@ -9,6 +9,7 @@ import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.exception.UserNotFoundException;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.auth.service.EmailService;
+import kr.it.louter.domain.auth.service.TurnstileVerificationService;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.Response;
 import org.springframework.http.HttpHeaders;
@@ -24,8 +25,12 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/auth")
 public class AuthController {
+    private static final String LOGIN_ACTION = "login";
+    private static final String EMAIL_VERIFICATION_ACTION = "email_verification";
+
     private final AuthService authService;
     private final EmailService emailService;
+    private final TurnstileVerificationService turnstileVerificationService;
 
     // 회원가입
     @PostMapping("/signup")
@@ -37,6 +42,11 @@ public class AuthController {
     // 로그인
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody @Valid LoginRequest loginRequest, HttpServletResponse response) {
+        turnstileVerificationService.verify(
+                loginRequest.getTurnstileToken(),
+                LOGIN_ACTION
+        );
+
         Map<String, String> tokens = authService.login(loginRequest);
         String accessToken = tokens.get("access_token");
         String refreshToken = tokens.get("refresh_token");

@@ -17,4 +17,6 @@ public class LoginRequest {
 
     @NotNull
     private Provider userProvider;
+
+    private String turnstileToken;
 }
