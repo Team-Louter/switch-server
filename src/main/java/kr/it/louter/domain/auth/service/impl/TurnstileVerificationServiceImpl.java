@@ -76,9 +76,15 @@ public class TurnstileVerificationServiceImpl implements TurnstileVerificationSe
         if (!response.success() || !actionMatches || !hostnameMatches) {
             log.warn(
                     "Turnstile verification rejected: success={}, " +
-                            "actionMatches={}, hostnameMatches={}, errorCodes={}",
+                            "returnedAction={}, expectedAction={}, actionMatches={}, " +
+                            "returnedHostname={}, allowedHostnames={}, hostnameMatches={}, " +
+                            "errorCodes={}",
                     response.success(),
+                    response.action(),
+                    expectedAction,
                     actionMatches,
+                    response.hostname(),
+                    properties.getAllowedHostnames(),
                     hostnameMatches,
                     safeErrorCodes(response.errorCodes())
             );
