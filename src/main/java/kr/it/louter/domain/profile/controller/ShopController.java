@@ -3,10 +3,8 @@ package kr.it.louter.domain.profile.controller;
 import kr.it.louter.domain.profile.dto.response.ProfileItemResponse;
 import kr.it.louter.domain.profile.dto.response.ShopItemListResponse;
 import kr.it.louter.domain.profile.entity.ItemType;
-import kr.it.louter.domain.profile.entity.ProfileItems;
 import kr.it.louter.domain.profile.service.ShopService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController

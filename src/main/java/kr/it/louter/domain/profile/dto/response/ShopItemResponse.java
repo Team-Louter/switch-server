@@ -1,7 +1,7 @@
 package kr.it.louter.domain.profile.dto.response;
 
 import kr.it.louter.domain.profile.entity.ItemType;
-import kr.it.louter.domain.profile.entity.ProfileItems;
+import kr.it.louter.domain.profile.entity.ProfileItem;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -17,7 +17,7 @@ public class ShopItemResponse {
     private boolean isEquipped;
     private boolean isPurchasable;
 
-    public static ShopItemResponse from(ProfileItems item, boolean isOwned, boolean isEquipped, boolean isPurchasable) {
+    public static ShopItemResponse from(ProfileItem item, boolean isOwned, boolean isEquipped, boolean isPurchasable) {
         return ShopItemResponse.builder()
                 .itemId(item.getItemId())
                 .itemType(item.getItemType())

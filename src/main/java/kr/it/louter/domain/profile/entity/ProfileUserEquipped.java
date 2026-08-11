@@ -26,15 +26,15 @@ public class ProfileUserEquipped {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "equipped_border_id")
-    private ProfileItems equippedBorder;
+    private ProfileItem equippedBorder;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "equipped_name_color_id")
-    private ProfileItems equippedNameColor;
+    private ProfileItem equippedNameColor;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "equipped_title_id")
-    private ProfileItems equippedTitle;
+    private ProfileItem equippedTitle;
 
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)

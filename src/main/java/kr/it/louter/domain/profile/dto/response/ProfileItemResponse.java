@@ -1,7 +1,7 @@
 package kr.it.louter.domain.profile.dto.response;
 
 import kr.it.louter.domain.profile.entity.ItemType;
-import kr.it.louter.domain.profile.entity.ProfileItems;
+import kr.it.louter.domain.profile.entity.ProfileItem;
 import kr.it.louter.domain.profile.entity.UnlockConditions;
 import lombok.Builder;
 import lombok.Getter;
@@ -19,7 +19,7 @@ public class ProfileItemResponse {
     private Integer itemPrice;
     private UnlockConditions unlockConditions;
 
-    public static ProfileItemResponse from(ProfileItems item) {
+    public static ProfileItemResponse from(ProfileItem item) {
         return ProfileItemResponse.builder()
                 .itemId(item.getItemId())
                 .itemType(item.getItemType())

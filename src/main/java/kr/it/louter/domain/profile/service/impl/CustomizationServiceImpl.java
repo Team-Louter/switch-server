@@ -6,7 +6,7 @@ import kr.it.louter.domain.profile.dto.request.EquipItemRequest;
 import kr.it.louter.domain.profile.dto.response.CustomizableItemResponse;
 import kr.it.louter.domain.profile.dto.response.CustomizePageResponse;
 import kr.it.louter.domain.profile.dto.response.EquippedItemsResponse;
-import kr.it.louter.domain.profile.entity.ProfileItems;
+import kr.it.louter.domain.profile.entity.ProfileItem;
 import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
 import kr.it.louter.domain.profile.entity.UnlockConditions;
 import kr.it.louter.domain.profile.repository.ProfileItemRepository;
@@ -47,7 +47,7 @@ public class CustomizationServiceImpl implements CustomizationService {
                     return profileUserEquippedRepository.save(newEquipped);
                 });
 
-        List<ProfileItems> allItems = profileItemRepository.findAll();
+        List<ProfileItem> allItems = profileItemRepository.findAll();
 
         Set<Long> ownedItemIds = profileUserInventoryRepository.findItemIdsByUserId(userId)
                 .stream().collect(Collectors.toSet());
@@ -76,7 +76,7 @@ public class CustomizationServiceImpl implements CustomizationService {
         ProfileUserEquipped equipped = profileUserEquippedRepository.findByUserId(userId)
                 .orElseThrow(() -> new BusinessException("장착 정보를 찾을 수 없습니다"));
 
-        ProfileItems item = null;
+        ProfileItem item = null;
         if (request.getItemId() != null) {
             item = profileItemRepository.findById(request.getItemId())
                     .orElseThrow(() -> new ItemNotFoundException("아이템을 찾을 수 없습니다"));

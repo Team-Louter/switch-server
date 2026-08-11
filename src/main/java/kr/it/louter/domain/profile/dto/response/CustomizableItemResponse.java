@@ -1,7 +1,7 @@
 package kr.it.louter.domain.profile.dto.response;
 
 import kr.it.louter.domain.profile.entity.ItemType;
-import kr.it.louter.domain.profile.entity.ProfileItems;
+import kr.it.louter.domain.profile.entity.ProfileItem;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -14,7 +14,7 @@ public class CustomizableItemResponse {
     private String thumbnailUrl;
     private Integer itemPrice;
 
-    public static CustomizableItemResponse from(ProfileItems item) {
+    public static CustomizableItemResponse from(ProfileItem item) {
         return CustomizableItemResponse.builder()
                 .itemId(item.getItemId())
                 .itemType(item.getItemType())

@@ -26,7 +26,7 @@ public class ProfileUserInventory {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "item_id", nullable = false)
-    private ProfileItems item;
+    private ProfileItem item;
 
     @CreationTimestamp
     @Column(name = "acquired_at", nullable = false, updatable = false)

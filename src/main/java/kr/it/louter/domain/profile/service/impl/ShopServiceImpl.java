@@ -7,7 +7,7 @@ import kr.it.louter.domain.profile.dto.response.ProfileItemResponse;
 import kr.it.louter.domain.profile.dto.response.ShopItemListResponse;
 import kr.it.louter.domain.profile.dto.response.ShopItemResponse;
 import kr.it.louter.domain.profile.entity.ItemType;
-import kr.it.louter.domain.profile.entity.ProfileItems;
+import kr.it.louter.domain.profile.entity.ProfileItem;
 import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
 import kr.it.louter.domain.profile.entity.ProfileUserInventory;
 import kr.it.louter.domain.profile.entity.UnlockConditions;
@@ -41,7 +41,7 @@ public class ShopServiceImpl implements ShopService {
     @Override
     @Transactional(readOnly = true)
     public ShopItemListResponse getShopItems(ItemType type) {
-        List<ProfileItems> items = profileItemRepository.findAll();
+        List<ProfileItem> items = profileItemRepository.findAll();
 
         // type = null -> 전체 조회
         if (type != null) {
@@ -97,7 +97,7 @@ public class ShopServiceImpl implements ShopService {
         return ids;
     }
     
-    private boolean isPurchasable(ProfileItems item, boolean isOwned, int userPoint) {
+    private boolean isPurchasable(ProfileItem item, boolean isOwned, int userPoint) {
         if (isOwned) {
             return false;
         }
@@ -112,7 +112,7 @@ public class ShopServiceImpl implements ShopService {
     public ProfileItemResponse purchaseItem(ItemType itemType, Long itemId) {
         User user = authService.getCurrentUser();
 
-        ProfileItems item = profileItemRepository.findById(itemId)
+        ProfileItem item = profileItemRepository.findById(itemId)
                 .orElseThrow(() -> new ItemNotFoundException("해당 아이템을 찾을 수 없습니다"));
 
         if (item.getItemType() != itemType) {
