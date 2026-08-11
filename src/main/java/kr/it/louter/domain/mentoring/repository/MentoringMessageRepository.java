@@ -24,7 +24,7 @@ public interface MentoringMessageRepository extends JpaRepository<MentoringMessa
     void deleteAllByQuestion(MentoringQuestion question);
 
     @EntityGraph(attributePaths = {"question", "user", "files"})
-            List<MentoringMessage> findAllByQuestion_QuestionIdInOrderByCreatedAtDesc(List<Long> questionIds);
+    List<MentoringMessage> findAllByQuestion_QuestionIdInOrderByCreatedAtDesc(List<Long> questionIds);
 
     @EntityGraph(attributePaths = {"user", "files"})
     List<MentoringMessage> findAllByQuestion_QuestionIdOrderByCreatedAtAsc(Long questionId);

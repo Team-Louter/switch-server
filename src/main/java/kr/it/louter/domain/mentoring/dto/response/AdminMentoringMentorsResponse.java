@@ -5,6 +5,7 @@ import kr.it.louter.domain.mentoring.entity.MentorState;
 import lombok.Builder;
 import lombok.Getter;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Getter
@@ -17,6 +18,6 @@ public class AdminMentoringMentorsResponse {
 
     private Integer allQuestions;
     private Integer waitingAnswers;
-    private Integer recentActivity;
+    private LocalDateTime recentActivity;
     private MentorState state;
 }
