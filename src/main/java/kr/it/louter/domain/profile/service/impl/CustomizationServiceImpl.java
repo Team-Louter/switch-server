@@ -8,14 +8,12 @@ import kr.it.louter.domain.profile.dto.response.CustomizePageResponse;
 import kr.it.louter.domain.profile.dto.response.EquippedItemsResponse;
 import kr.it.louter.domain.profile.entity.ProfileItem;
 import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
-import kr.it.louter.domain.profile.entity.UnlockConditions;
 import kr.it.louter.domain.profile.repository.ProfileItemRepository;
 import kr.it.louter.domain.profile.repository.ProfileUserEquippedRepository;
 import kr.it.louter.domain.profile.repository.ProfileUserInventoryRepository;
+import kr.it.louter.domain.profile.service.CheckUnlockConditions;
 import kr.it.louter.domain.profile.service.CustomizationService;
-import kr.it.louter.global.exception.BusinessException;
-import kr.it.louter.global.exception.ItemNotFoundException;
-import kr.it.louter.global.exception.ItemTypeMismatchException;
+import kr.it.louter.global.exception.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +30,7 @@ public class CustomizationServiceImpl implements CustomizationService {
     private final ProfileItemRepository profileItemRepository;
     private final ProfileUserInventoryRepository profileUserInventoryRepository;
     private final ProfileUserEquippedRepository profileUserEquippedRepository;
+    private final CheckUnlockConditions checkUnlockConditions;
 
     @Override
     @Transactional
@@ -40,12 +39,9 @@ public class CustomizationServiceImpl implements CustomizationService {
         Long userId = currentUser.getUserId();
 
         ProfileUserEquipped equipped = profileUserEquippedRepository.findByUserId(userId)
-                .orElseGet(() -> {
-                    ProfileUserEquipped newEquipped = ProfileUserEquipped.builder()
-                            .user(currentUser)
-                            .build();
-                    return profileUserEquippedRepository.save(newEquipped);
-                });
+                .orElseThrow(() ->
+                    new ProfileUserEquippedNotFoundException("장착 정보를 찾을 수 없습니다")
+                );
 
         List<ProfileItem> allItems = profileItemRepository.findAll();
 
@@ -74,7 +70,7 @@ public class CustomizationServiceImpl implements CustomizationService {
         Long userId = user.getUserId();
 
         ProfileUserEquipped equipped = profileUserEquippedRepository.findByUserId(userId)
-                .orElseThrow(() -> new BusinessException("장착 정보를 찾을 수 없습니다"));
+                .orElseThrow(() -> new ProfileUserEquippedNotFoundException("장착 정보를 찾을 수 없습니다"));
 
         ProfileItem item = null;
         if (request.getItemId() != null) {
