@@ -190,7 +190,6 @@ public class ProfileServiceImpl implements ProfileService {
     }
 
     // 유저 포인트 조회
-    @Transactional(readOnly = true)
     @Override
     public int getUserPoint() {
         User currentUser = authService.getCurrentUser();
