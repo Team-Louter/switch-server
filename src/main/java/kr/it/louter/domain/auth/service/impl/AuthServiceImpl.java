@@ -205,6 +205,12 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public boolean existsByEmail(String userEmail) {
+        return userRepository.existsByUserEmail(userEmail);
+    }
+
+    @Override
     @Transactional
     public void findPassword(String userEmail) {
         User user = userRepository.findByUserEmail(userEmail)

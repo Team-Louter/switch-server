@@ -21,3 +21,6 @@ spring:
     redis:
       host: localhost
       port: 6379
+
+turnstile:
+  allowed-hostnames: ${TURNSTILE_ALLOWED_HOSTNAMES:localhost,127.0.0.1}

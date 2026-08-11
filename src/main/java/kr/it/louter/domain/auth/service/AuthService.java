@@ -27,6 +27,8 @@ public interface AuthService {
 
     String findEmail(String userName, Integer studentId);
 
+    boolean existsByEmail(String userEmail);
+
     void findPassword(String userEmail);
 
     void resetPassword(ResetPasswordRequest request);

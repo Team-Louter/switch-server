@@ -27,3 +27,6 @@ spring:
 
 server:
   port: 8080
+
+turnstile:
+  allowed-hostnames: ${TURNSTILE_ALLOWED_HOSTNAMES:switch.louter.site}

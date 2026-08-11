@@ -1,5 +1,6 @@
 package kr.it.louter.global.exception.handler;
 
+import kr.it.louter.domain.auth.exception.TurnstileVerificationException;
 import kr.it.louter.global.exception.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -101,5 +102,18 @@ public class GlobalExceptionHandler {
                 "error_name", "InternalServerError",
                 "message", "서버 오류가 발생했습니다."
         ));
+    }
+
+    @ExceptionHandler(TurnstileVerificationException.class)
+    public ResponseEntity<Object> handleTurnstileVerification(
+            TurnstileVerificationException exception
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of(
+                        "code", "TURNSTILE_VERIFICATION_FAILED",
+                        "message", exception.getMessage()
+                ));
     }
 }

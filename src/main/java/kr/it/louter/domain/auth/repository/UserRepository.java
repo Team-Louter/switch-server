@@ -23,6 +23,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     // 유저 존재 확인
     boolean existsByUserId(Long userId);
+    boolean existsByUserEmail(String userEmail);
     boolean existsByUserEmailAndUserProvider(String userEmail, Provider provider);
 
     // 기수로 조회
