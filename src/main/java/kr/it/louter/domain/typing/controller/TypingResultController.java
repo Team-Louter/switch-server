@@ -22,4 +22,9 @@ public class TypingResultController {
     public TypingRankingBoardResponse getRanking(@PathVariable TypingProblemType problemType) {
         return resultService.getRanking(problemType);
     }
+
+    @GetMapping()
+    public Integer getTotalPractice() {
+        return resultService.getTotalPractice();
+    }
 }
