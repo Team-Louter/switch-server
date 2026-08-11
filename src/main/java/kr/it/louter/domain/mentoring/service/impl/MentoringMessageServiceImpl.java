@@ -58,19 +58,19 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
                 .content(request.getContent())
                 .build();
 
-        List<MentoringFile> mentoringFiles = (request.getFiles() == null) ? List.of() :
-                request.getFiles()
-                        .stream()
-                        .map(f -> MentoringFile.builder()
-                                .fileUrl(f.getFileUrl())
-                                .fileName(f.getFileName())
-                                .fileType(f.getFileType())
-                                .fileSize(f.getFileSize())
-                                .targetType(f.getTargetType())
-                                .targetId(f.getTargetId())
-                                .message(message)
-                                .build())
-                        .toList();
+        List<MentoringFile> mentoringFiles = request.getFiles() == null
+                ? List.of()
+                : request.getFiles().stream()
+                .map(f -> MentoringFile.builder()
+                        .fileUrl(fileService.normalizeStorageValue(f.getFileUrl(), "files"))
+                        .fileName(f.getFileName())
+                        .fileType(f.getFileType())
+                        .fileSize(f.getFileSize())
+                        .targetType(f.getTargetType())
+                        .targetId(f.getTargetId())
+                        .message(message)
+                        .build())
+                .toList();
 
         message.setFiles(mentoringFiles);
 
