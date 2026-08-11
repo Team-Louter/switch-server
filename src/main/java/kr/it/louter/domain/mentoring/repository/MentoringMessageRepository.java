@@ -24,7 +24,7 @@ public interface MentoringMessageRepository extends JpaRepository<MentoringMessa
     void deleteAllByQuestion(MentoringQuestion question);
 
     @EntityGraph(attributePaths = {"question", "user", "files"})
-    List<MentoringMessage> findAllByQuestion_QuestionIdInOrderByCreatedAtDesc(List<Long> questionIds);
+            List<MentoringMessage> findAllByQuestion_QuestionIdInOrderByCreatedAtDesc(List<Long> questionIds);
 
     @EntityGraph(attributePaths = {"user", "files"})
     List<MentoringMessage> findAllByQuestion_QuestionIdOrderByCreatedAtAsc(Long questionId);
@@ -48,7 +48,8 @@ public interface MentoringMessageRepository extends JpaRepository<MentoringMessa
     );
 
     @Query("""
-          SELECT DISTINCT m
+
+            SELECT DISTINCT m
           FROM MentoringMessage m
           JOIN FETCH m.question q
           JOIN FETCH m.user u
@@ -73,8 +74,12 @@ public interface MentoringMessageRepository extends JpaRepository<MentoringMessa
             @Param("standard") LocalDateTime standard
     );
 
+    @EntityGraph(attributePaths = {"files"})
+    List<MentoringMessage> findAllByQuestion(MentoringQuestion question);
+
     interface MentorRecentActivity {
         Long getMentorId();
         LocalDateTime getRecentActivity();
     }
 }
+

@@ -11,6 +11,7 @@ import lombok.Getter;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.function.Function;
 
 @Getter
 @Builder
@@ -61,13 +62,28 @@ public class PostResponse {
     private List<PostFileResponse> files;
 
     public static PostResponse from(Post post, int likeCount, int commentCount, Boolean isHearted) {
-        return from(post, likeCount, commentCount, isHearted, post.getFiles());
+        return from(post, likeCount, commentCount, isHearted, post.getFiles(), Function.identity());
     }
 
     public static PostResponse from(Post post, int likeCount, int commentCount, Boolean isHearted, List<PostFile> postFiles) {
-        List<PostFileResponse> files = postFiles
-                .stream()
-                .map(PostFileResponse::from)
+        return from(post, likeCount, commentCount, isHearted, postFiles, Function.identity());
+    }
+
+    public static PostResponse from(
+            Post post,
+            int likeCount,
+            int commentCount,
+            Boolean isHearted,
+            Function<String, String> fileUrlResolver
+    ) {
+        return from(post, likeCount, commentCount, isHearted, post.getFiles(), fileUrlResolver);
+    }
+    
+    public static PostResponse from(Post post, int likeCount, int commentCount, Boolean isHearted,
+                                    List<PostFile> postFiles, Function<String, String> fileUrlResolver
+    ) {
+        List<PostFileResponse> files = postFiles.stream()
+                .map(file -> PostFileResponse.from(file, fileUrlResolver))
                 .toList();
 
         String displayName = post.getIsAnonymous()
@@ -75,14 +91,14 @@ public class PostResponse {
                 : post.getUser().getUserName();
 
         String displayProfile = post.getIsAnonymous()
-                ? "https://api.louter.site/files/download/ed056c21-9244-405b-8238-3bbfb4c440f3.png"
+                ? "profiles/anonymous.png"
                 : post.getUser().getProfileImageUrl();
 
         return PostResponse.builder()
                 .postId(post.getPostId())
                 .userId(post.getUser().getUserId())
                 .userName(displayName)
-                .userProfileImageUrl(displayProfile)
+                .userProfileImageUrl(fileUrlResolver.apply(displayProfile))
                 .postTitle(post.getPostTitle())
                 .postContent(post.getPostContent())
                 .category(post.getPostCategory())

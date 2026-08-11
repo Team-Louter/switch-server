@@ -8,4 +8,6 @@ public interface TypingResultService {
     TypingResultResponse getPreviousResult();
 
     TypingRankingBoardResponse getRanking(TypingProblemType problemType);
+
+    Integer getTotalPractice();
 }

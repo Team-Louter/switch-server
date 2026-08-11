@@ -3,6 +3,7 @@ package kr.it.louter.domain.mentoring.service.impl;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
+import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.mentoring.dto.request.CreateMessageRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateMessageRequest;
 import kr.it.louter.domain.mentoring.dto.response.MentoringMessageResponse;
@@ -21,6 +22,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -30,6 +33,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
     private final AuthService authService;
     private final MentoringMemberRepository mentoringMemberRepository;
     private final NotiDispatchService notiDispatchService;
+    private final FileService fileService;
 
     // 메세지 생 및 파일 저장
     @Override
@@ -89,7 +93,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
                         message.getContent()
                 ));
 
-        return MentoringMessageResponse.from(message);
+        return MentoringMessageResponse.from(message, fileService::resolveFileUrl);
     }
 
     // 전체 메세지 조회
@@ -97,7 +101,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
     @Transactional(readOnly = true)
     public List<MentoringMessageResponse> getMessages() {
         return mentoringMessageRepository.findAll().stream()
-                .map(MentoringMessageResponse::from)
+                .map(message -> MentoringMessageResponse.from(message, fileService::resolveFileUrl))
                 .toList();
     }
 
@@ -108,7 +112,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
         MentoringMessage message = mentoringMessageRepository.findById(messageId)
                 .orElseThrow(() -> new MentoringMessageNotFoundException("해당 멘토링 메세지를 찾을 수 없습니다."));
 
-        return MentoringMessageResponse.from(message);
+        return MentoringMessageResponse.from(message, fileService::resolveFileUrl);
     }
 
     // 메세지 내용 수정 (파일 수정 불가)
@@ -120,21 +124,38 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
 
         message.setContent(request.getContent());
 
-        List<MentoringFile> mentoringFiles = request.getFiles() == null
-                ? List.of()
-                : request.getFiles().stream()
-                .map(f -> MentoringFile.builder()
-                        .fileUrl(f.getFileUrl())
-                        .fileName(f.getFileName())
-                        .fileType(f.getFileType())
-                        .fileSize(f.getFileSize())
-                        .targetType(f.getTargetType())
-                        .targetId(f.getTargetId())
-                        .message(message)
-                        .build())
-                .toList();
+        if (request.getFiles() != null) {
+            List<String> oldFileKeys = message.getFiles().stream()
+                    .map(MentoringFile::getFileUrl)
+                    .toList();
 
-        return MentoringMessageResponse.from(message);
+            List<MentoringFile> mentoringFiles = request.getFiles().stream()
+                    .map(f -> MentoringFile.builder()
+                            .fileUrl(fileService.normalizeStorageValue(f.getFileUrl(), "files"))
+                            .fileName(f.getFileName())
+                            .fileType(f.getFileType())
+                            .fileSize(f.getFileSize())
+                            .targetType(f.getTargetType())
+                            .targetId(f.getTargetId())
+                            .message(message)
+                            .build())
+                    .toList();
+
+            Set<String> retainedKeys = mentoringFiles.stream()
+                    .map(MentoringFile::getFileUrl)
+                    .collect(Collectors.toSet());
+
+            message.getFiles().clear();
+            message.getFiles().addAll(mentoringFiles);
+
+            List<String> removedKeys = oldFileKeys.stream()
+                    .filter(key -> !retainedKeys.contains(key))
+                    .toList();
+
+            fileService.deleteAfterCommit(removedKeys);
+        }
+
+        return MentoringMessageResponse.from(message, fileService::resolveFileUrl);
     }
 
     // 메세지 삭제
@@ -142,8 +163,18 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
     @Transactional
     public void deleteMessage(Long messageId) {
         MentoringMessage message = mentoringMessageRepository.findById(messageId)
-                .orElseThrow(() -> new MentoringMessageNotFoundException("해당 멘토링 메세지를 찾을 수 없습니다."));
+                .orElseThrow(() ->
+                        new MentoringMessageNotFoundException(
+                                "해당 멘토링 메세지를 찾을 수 없습니다."
+                        )
+                );
+
+        List<String> fileKeys = message.getFiles().stream()
+                .map(MentoringFile::getFileUrl)
+                .toList();
 
         mentoringMessageRepository.delete(message);
+
+        fileService.deleteAfterCommit(fileKeys);
     }
 }

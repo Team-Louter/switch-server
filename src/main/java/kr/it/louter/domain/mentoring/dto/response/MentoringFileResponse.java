@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
+import java.util.function.Function;
 
 @Getter
 @Builder
@@ -20,11 +21,18 @@ public class MentoringFileResponse {
     private LocalDateTime createdAt;
 
     public static MentoringFileResponse from(MentoringFile mentoringFile) {
+        return from(mentoringFile, Function.identity());
+    }
+
+    public static MentoringFileResponse from(
+            MentoringFile mentoringFile,
+            Function<String, String> fileUrlResolver
+    ) {
         return MentoringFileResponse.builder()
                 .fileId(mentoringFile.getFileId())
                 .targetType(mentoringFile.getTargetType())
                 .targetId(mentoringFile.getTargetId())
-                .fileUrl(mentoringFile.getFileUrl())
+                .fileUrl(fileUrlResolver.apply(mentoringFile.getFileUrl()))
                 .fileName(mentoringFile.getFileName())
                 .fileType(mentoringFile.getFileType())
                 .fileSize(mentoringFile.getFileSize())
