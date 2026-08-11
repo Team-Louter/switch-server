@@ -81,9 +81,8 @@ public class CustomizationServiceImpl implements CustomizationService {
                 throw new ItemTypeMismatchException("아이템 타입이 일치하지 않습니다");
             }
 
-            List<Long> ownedItemIds = profileUserInventoryRepository.findItemIdsByUserId(userId);
-            if (!ownedItemIds.contains(request.getItemId())) {
-                throw new BusinessException("보유하지 않은 아이템입니다");
+            if (!profileUserInventoryRepository.existsByUserIdAndItemId(userId, request.getItemId())) {
+                throw new ItemNotOwnedException("보유하지 않은 아이템입니다");
             }
         }
 
