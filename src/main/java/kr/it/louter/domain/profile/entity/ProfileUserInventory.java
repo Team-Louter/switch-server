@@ -13,15 +13,23 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Table(name = "profile_user_inventory")
+@Table(
+        name = "profile_user_inventory",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_profile_user_item",
+                        columnNames = {"user_id", "item_id"}
+                )
+        }
+)
 public class ProfileUserInventory {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "user_item_id", unique = true)
+    @Column(name = "user_item_id")
     private Long userItemId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false, unique = true)
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
