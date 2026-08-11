@@ -117,9 +117,8 @@ public class ShopServiceImpl implements ShopService {
             throw new ItemTypeMismatchException("아이템 타입이 일치하지 않습니다");
         }
 
-        List<Long> ownedItemIds = profileUserInventoryRepository.findItemIdsByUserId(user.getUserId());
-        if (ownedItemIds.contains(itemId)) {
-            throw new AlreadyOwnedItemException("이미 보유한 아이템입니다");
+        if (!profileUserInventoryRepository.existsByUserIdAndItemId(user.getUserId(), itemId)) {
+            throw new ItemNotOwnedException("보유하지 않은 아이템입니다");
         }
 
         if (!checkUnlockConditions.isUnlocked( item.getUnlockConditions()) ) {
