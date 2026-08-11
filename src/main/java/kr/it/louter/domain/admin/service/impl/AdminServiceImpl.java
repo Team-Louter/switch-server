@@ -8,11 +8,15 @@ import kr.it.louter.domain.admin.dto.request.QuitMemberRequest;
 import kr.it.louter.domain.admin.dto.response.AdminResponse;
 import kr.it.louter.domain.admin.repository.AdminRepository;
 import kr.it.louter.domain.admin.service.AdminService;
+import kr.it.louter.domain.file.service.FileService;
+import kr.it.louter.domain.mentoring.repository.MentoringFileRepository;
+import kr.it.louter.domain.post.repository.PostFileRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -20,6 +24,9 @@ import java.util.List;
 public class AdminServiceImpl implements AdminService {
     private final AdminRepository adminRepository;
     private final UserRepository userRepository;
+    private final FileService fileService;
+    private final PostFileRepository postFileRepository;
+    private final MentoringFileRepository mentoringFileRepository;
 
     // 멤버 목록 조회
     @Override
@@ -53,6 +60,21 @@ public class AdminServiceImpl implements AdminService {
     @Transactional
     public void QuitMembers(QuitMemberRequest request) {
         List<User> users = userRepository.findAllById(request.getUserIds());
+        List<Long> userIds = users.stream()
+                .map(User::getUserId)
+                .toList();
+
+        List<String> fileKeys = new ArrayList<>(users.stream()
+                .map(User::getProfileImageUrl)
+                .toList());
+
+        if (!userIds.isEmpty()) {
+            fileKeys.addAll(postFileRepository.findFileUrlsByUserIds(userIds));
+            fileKeys.addAll(mentoringFileRepository.findFileUrlsByUserIds(userIds));
+        }
+
         userRepository.deleteAll(users);
+
+        fileService.deleteAfterCommit(fileKeys);
     }
 }

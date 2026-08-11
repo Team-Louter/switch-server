@@ -9,4 +9,6 @@ import lombok.Setter;
 public class SendVerificationEmailRequest {
     @NotBlank
     private String userEmail;
+
+    private String turnstileToken;
 }

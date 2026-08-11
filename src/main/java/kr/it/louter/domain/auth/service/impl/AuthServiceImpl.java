@@ -18,6 +18,7 @@ import kr.it.louter.domain.auth.service.ValidationService;
 import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
 import kr.it.louter.domain.profile.repository.ProfileUserEquippedRepository;
 import kr.it.louter.global.exception.AuthenticationException;
+import kr.it.louter.global.properties.AwsS3Properties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -42,6 +43,7 @@ public class AuthServiceImpl implements AuthService {
     private final JwtUtil jwtUtil;
     private final RedisService redisService;
     private final EmailService emailService;
+    private final AwsS3Properties awsS3Properties;
     private final ProfileUserEquippedRepository profileUserEquippedRepository; // 유저 생성시 ProfileUserEquipped 에 row를 추가하기 위한 의존성 주입
 
     @Override
@@ -61,7 +63,7 @@ public class AuthServiceImpl implements AuthService {
         String confirmPassword = signupRequest.getConfirmPassword();
         String userEmail = signupRequest.getUserEmail();
         Provider provider = Provider.SELF;
-        String defaultProfileImg = "https://api.louter.site/files/download/67f96f60-ba6e-4e5a-add0-e117e6e56f9f.png";
+        String defaultProfileKey = awsS3Properties.getS3().getDefaultProfileKey();
 
         validationService.checkNull(signupRequest);
         validationService.checkPassword(userPassword, confirmPassword);
@@ -76,7 +78,7 @@ public class AuthServiceImpl implements AuthService {
                 .userPassword(passwordEncoder.encode(userPassword))
                 .userEmail(userEmail)
                 .userProvider(provider)
-                .profileImageUrl(defaultProfileImg)
+                .profileImageUrl(defaultProfileKey)
                 .build();
 
         userRepository.save(user);
@@ -208,6 +210,12 @@ public class AuthServiceImpl implements AuthService {
             throw new SocialAccountLoginException("소셜 로그인 사용자입니다.");
         }
         return user.getUserEmail();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean existsByEmail(String userEmail) {
+        return userRepository.existsByUserEmail(userEmail);
     }
 
     @Override

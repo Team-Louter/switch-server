@@ -4,6 +4,7 @@ import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.comment.repository.CommentRepository;
+import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.heart.repository.HeartRepository;
 import kr.it.louter.domain.nickname.service.NicknameService;
 import kr.it.louter.domain.post.dto.request.PostRequest;
@@ -45,6 +46,7 @@ public class PostServiceImpl implements PostService {
     private final HeartRepository heartRepository;
     private final PostFileRepository postFileRepository;
     private final NicknameService nicknameService;
+    private final FileService fileService;
 
     @Override
     @Transactional
@@ -79,7 +81,7 @@ public class PostServiceImpl implements PostService {
                 ? new ArrayList<>()
                 :request.getFiles().stream()
                         .map(f -> PostFile.builder()
-                                .fileUrl(f.getFileUrl())
+                                .fileUrl(fileService.normalizeStorageValue(f.getFileUrl(), "posts"))
                                 .fileName(f.getFileName())
                                 .fileType(f.getFileType())
                                 .size(f.getFileSize())
@@ -88,7 +90,7 @@ public class PostServiceImpl implements PostService {
                 .collect(Collectors.toCollection(ArrayList::new));
         post.getFiles().addAll(postFiles);
         postRepository.save(post);
-        return PostResponse.from(post, 0, 0, false);
+        return PostResponse.from(post, 0, 0, false, fileService::resolveFileUrl);
     }
 
     // 게시글 전체 조회
@@ -102,7 +104,14 @@ public class PostServiceImpl implements PostService {
                 .toList();
 
         if (postIds.isEmpty()) {
-            return posts.map(post -> PostResponse.from(post, 0, 0, false, List.of()));
+            return posts.map(post -> PostResponse.from(
+                    post,
+                    0,
+                    0,
+                    false,
+                    List.of(),
+                    fileService::resolveFileUrl
+            ));
         }
 
         Map<Long, List<PostFile>> filesByPostId = findFilesByPostId(postIds);
@@ -118,7 +127,7 @@ public class PostServiceImpl implements PostService {
             int commentCount = commentCounts.getOrDefault(postId, 0);
             boolean isHearted = heartedPostIds.contains(postId);
             List<PostFile> files = filesByPostId.getOrDefault(postId, List.of());
-            return PostResponse.from(post, likeCount, commentCount, isHearted, files);
+            return PostResponse.from(post, likeCount, commentCount, isHearted, files, fileService::resolveFileUrl);
         });
     }
 
@@ -154,7 +163,7 @@ public class PostServiceImpl implements PostService {
                     int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount = commentRepository.countByPost_PostId(post.getPostId());
                     boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
-                    return PostResponse.from(post, likeCount, commentCount, isHearted);
+                    return PostResponse.from(post, likeCount, commentCount, isHearted, fileService::resolveFileUrl);
                 });
     }
 
@@ -171,7 +180,7 @@ public class PostServiceImpl implements PostService {
                     int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount = commentRepository.countByPost_PostId(post.getPostId());
                     boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
-                    return PostResponse.from(post, likeCount, commentCount, isHearted);
+                    return PostResponse.from(post, likeCount, commentCount, isHearted, fileService::resolveFileUrl);
                 });
     }
 
@@ -202,7 +211,7 @@ public class PostServiceImpl implements PostService {
         int commentCount = commentRepository.countByPost_PostId(postId);
         boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), postId);
         postRepository.increaseViewers(postId);
-        return PostResponse.from(post, likeCount, commentCount, isHearted);
+        return PostResponse.from(post, likeCount, commentCount, isHearted, fileService::resolveFileUrl);
     }
 
     // 게시글 검색
@@ -215,7 +224,7 @@ public class PostServiceImpl implements PostService {
                     int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount = commentRepository.countByPost_PostId(post.getPostId());
                     boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
-                    return PostResponse.from(post, likeCount, commentCount, isHearted);
+                    return PostResponse.from(post, likeCount, commentCount, isHearted, fileService::resolveFileUrl);
                 });
     }
 
@@ -231,7 +240,7 @@ public class PostServiceImpl implements PostService {
                     int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount = commentRepository.countByPost_PostId(post.getPostId());
                     boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
-                    return PostResponse.from(post, likeCount, commentCount, isHearted);
+                    return PostResponse.from(post, likeCount, commentCount, isHearted, fileService::resolveFileUrl);
                 })
                 .toList();
     }
@@ -279,23 +288,36 @@ public class PostServiceImpl implements PostService {
         post.setIsAnonymous(request.getIsAnonymous());
 
         if (request.getFiles() != null) {
+            List<String> oldFileKeys = post.getFiles().stream()
+                            .map(PostFile::getFileUrl)
+                                    .toList();
+            List<PostFile> newFiles = request.getFiles().stream()
+                            .map(f -> PostFile.builder()
+                                    .fileUrl(fileService.normalizeStorageValue(
+                                            f.getFileUrl(), "posts"
+                                    ))
+                                    .fileName(f.getFileName())
+                                    .fileType(f.getFileType())
+                                    .size(f.getFileSize())
+                                    .post(post)
+                                    .build())
+                    .toList();
+
+            Set<String> retainedKeys = newFiles.stream()
+                            .map(PostFile::getFileUrl)
+                            .collect(Collectors.toSet());
+
             post.getFiles().clear();
-            request.getFiles().forEach(f -> {
-                post.getFiles().add(
-                        PostFile.builder()
-                                .fileUrl(f.getFileUrl())
-                                .fileName(f.getFileName())
-                                .fileType(f.getFileType())
-                                .size(f.getFileSize())
-                                .post(post)
-                                .build()
-                );
-            });
+            post.getFiles().addAll(newFiles);
+            List<String> removedKeys = oldFileKeys.stream()
+                    .filter(key -> !retainedKeys.contains(key))
+                    .toList();
+            fileService.deleteAfterCommit(removedKeys);
         }
         int likeCount = heartRepository.countByPost_PostId(post.getPostId());
         int commentCount = commentRepository.countByPost_PostId(post.getPostId());
         boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
-        return PostResponse.from(post, likeCount, commentCount, isHearted);
+        return PostResponse.from(post, likeCount, commentCount, isHearted, fileService::resolveFileUrl);
     }
 
     // 게시글 삭제
@@ -311,7 +333,13 @@ public class PostServiceImpl implements PostService {
                 !(currentUser.getRole() == Role.LEADER || currentUser.getRole() == Role.MENTOR)) {
             throw new ForbiddenAccessException("현재 권한으로는 본인 게시글만 삭제할 수 있습니다.");
         }
+
+        List<String> fileKeys = post.getFiles().stream()
+                        .map(PostFile::getFileUrl)
+                                .toList();
+
         postRepository.delete(post);
+        fileService.deleteAfterCommit(fileKeys);
     }
 
     // 고정

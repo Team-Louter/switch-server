@@ -8,14 +8,19 @@ import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.auth.service.RedisService;
 import kr.it.louter.domain.comment.service.CommentService;
+import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.heart.service.HeartService;
+import kr.it.louter.domain.mentoring.repository.MentoringFileRepository;
+import kr.it.louter.domain.post.repository.PostFileRepository;
 import kr.it.louter.domain.post.service.PostService;
 import kr.it.louter.domain.profile.dto.request.UpdateProfileRequest;
 import kr.it.louter.domain.profile.dto.response.ProfileResponse;
 import kr.it.louter.domain.profile.dto.response.EquippedItemsResponse;
 import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
 import kr.it.louter.domain.profile.repository.ProfileUserEquippedRepository;
+import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
 import kr.it.louter.domain.profile.service.ProfileService;
+import kr.it.louter.global.exception.ProfileUserEquippedNotFoundException;
 import kr.it.louter.global.exception.ProfileUserEquippedNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ClassPathResource;
@@ -26,6 +31,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 
 @Service
@@ -40,6 +48,9 @@ public class ProfileServiceImpl implements ProfileService {
     private final TemplateEngine templateEngine;
     private final RedisService redisService;
     private final ProfileUserEquippedRepository profileUserEquippedRepository;
+    private final FileService fileService;
+    private final PostFileRepository postFileRepository;
+    private final MentoringFileRepository mentoringFileRepository;
 
     private static final String FROM_EMAIL = "teamlouter@gmail.com";
     private static final long EMAIL_CODE_TTL = 5 * 60 * 1000L;
@@ -51,31 +62,22 @@ public class ProfileServiceImpl implements ProfileService {
 
     // 프로필 조회
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public ProfileResponse getMyProfile() {
         User currentUser = authService.getCurrentUser();
         Long userId = currentUser.getUserId();
         ProfileUserEquipped equipped = profileUserEquippedRepository.findByUserId(userId)
                 .orElseThrow(() -> new ProfileUserEquippedNotFoundException("장착 정보를 찾을 수 없습니다"));
 
-        return ProfileResponse.builder()
-                .userId(userId)
-                .userName(currentUser.getUserName())
-                .userEmail(currentUser.getUserEmail())
-                .grade(currentUser.getGrade())
-                .classRoom(currentUser.getClassRoom())
-                .number(currentUser.getNumber())
-                .profileImageUrl(currentUser.getProfileImageUrl())
-                .majors(currentUser.getMajors())
-                .githubUrl(currentUser.getGithubUrl())
-                .linkedinUrl(currentUser.getLinkedinUrl())
-                .role(currentUser.getRole())
-                .postCount(postService.countMyPosts(userId))
-                .commentCount(commentService.countMyComments(userId))
-                .likedPostCount(heartService.countMyHearts(userId))
-                .receivedLikeCount(heartService.getMyReceivedLikeCount())
-                .equippedItems(EquippedItemsResponse.from(equipped))
-                .build();
+        return ProfileResponse.from(
+                currentUser,
+                postService.countMyPosts(userId),
+                commentService.countMyComments(userId),
+                heartService.countMyHearts(userId),
+                heartService.getMyReceivedLikeCount(),
+                equipped,
+                fileService::resolveFileUrl
+        );
     }
 
     // 프로필 수정
@@ -87,7 +89,18 @@ public class ProfileServiceImpl implements ProfileService {
             currentUser.setUserName(request.getUserName());
         }
         if (request.getProfileImageUrl() != null) {
-            currentUser.setProfileImageUrl(request.getProfileImageUrl());
+            String oldProfileImage = currentUser.getProfileImageUrl();
+
+            String newProfileImage = fileService.normalizeStorageValue(
+                    request.getProfileImageUrl(),
+                    "profiles"
+            );
+
+            currentUser.setProfileImageUrl(newProfileImage);
+
+            if (!Objects.equals(oldProfileImage, newProfileImage)) {
+                fileService.deleteAfterCommit(oldProfileImage);
+            }
         }
         if (request.getStudentId() != null) {
             currentUser.setStudentId(request.getStudentId());
@@ -105,15 +118,19 @@ public class ProfileServiceImpl implements ProfileService {
         }
 
 
+        Long userId = currentUser.getUserId();
         ProfileUserEquipped equipped = profileUserEquippedRepository.findByUserId(currentUser.getUserId())
                 .orElseThrow(() -> new ProfileUserEquippedNotFoundException("장착 정보를 찾을 수 없습니다"));
 
-        return ProfileResponse.from(currentUser,
-                postService.countMyPosts(currentUser.getUserId()),
-                commentService.countMyComments(currentUser.getUserId()),
-                heartService.countMyHearts(currentUser.getUserId()),
+        return ProfileResponse.from(
+                currentUser,
+                postService.countMyPosts(userId),
+                commentService.countMyComments(userId),
+                heartService.countMyHearts(userId),
                 heartService.getMyReceivedLikeCount(),
-                equipped);
+                equipped,
+                fileService::resolveFileUrl
+        );
     }
 
     // 회원 탈퇴 이메일 인증
@@ -162,9 +179,17 @@ public class ProfileServiceImpl implements ProfileService {
         if (savedCode == null || !savedCode.equals(inputCode)) {
             return false;
         }
+        Long userId = currentUser.getUserId();
+        List<Long> userIds = List.of(userId);
+        List<String> fileKeys = new ArrayList<>();
+        fileKeys.add(currentUser.getProfileImageUrl());
+        fileKeys.addAll(postFileRepository.findFileUrlsByUserIds(userIds));
+        fileKeys.addAll(mentoringFileRepository.findFileUrlsByUserIds(userIds));
+
         redisService.deleteRefreshToken(WITHDRAWAL_CODE_PREFIX + currentUser.getUserEmail());
         redisService.deleteRefreshToken(currentUser.getUserEmail());
-        userRepository.deleteById(currentUser.getUserId());
+        userRepository.deleteById(userId);
+        fileService.deleteAfterCommit(fileKeys);
         return true;
     }
 

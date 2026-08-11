@@ -41,15 +41,12 @@ spring:
 
   servlet:
     multipart:
-      max-file-size: 500MB
-      max-request-size: 500MB
+      max-file-size: ${FILE_MAX_SIZE:500MB}
+      max-request-size: ${FILE_MAX_REQUEST_SIZE:500MB}
 
 jwt:
   secret: ${JWT_SECRET}
   expiration: 60000000
-
-file:
-  upload-dir: ${FILE_UPLOAD_DIR:${user.home}/apps/louter/files}
 
 club:
   signup-code: ${CLUB_CODE}
@@ -60,3 +57,23 @@ openai:
 
 app:
   backend-url: https://api.louter.site
+
+aws:
+  region: ${AWS_REGION:ap-northeast-2}
+  s3:
+    bucket: ${AWS_S3_BUCKET}
+    default-profile-key: ${AWS_S3_DEFAULT_PROFILE_KEY:profiles/default.png}
+    presigned-url-expiration: 1h
+
+file:
+  upload-dir: ${FILE_UPLOAD_DIR:${user.home}/apps/louter/files}
+  max-size: ${FILE_MAX_SIZE:500MB}
+  allowed-extensions: jpg,jpeg,png,gif,webp,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip
+  allowed-content-types: image/jpeg,image/png,image/gif,image/webp,application/pdf,text/plain,application/zip,application/x-zip-compressed,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation
+
+  migration:
+    enabled: ${FILE_MIGRATION_ENABLED:false}
+    dry-run: ${FILE_MIGRATION_DRY_RUN:true}
+
+turnstile:
+  secret-key: ${TURNSTILE_SECRET_KEY}

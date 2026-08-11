@@ -1,0 +1,13 @@
+package kr.it.louter.domain.typing.service;
+
+import kr.it.louter.domain.typing.dto.response.TypingRankingBoardResponse;
+import kr.it.louter.domain.typing.dto.response.TypingResultResponse;
+import kr.it.louter.domain.typing.entity.TypingProblemType;
+
+public interface TypingResultService {
+    TypingResultResponse getPreviousResult();
+
+    TypingRankingBoardResponse getRanking(TypingProblemType problemType);
+
+    Integer getTotalPractice();
+}

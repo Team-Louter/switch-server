@@ -9,6 +9,7 @@ import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.exception.UserNotFoundException;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.auth.service.EmailService;
+import kr.it.louter.domain.auth.service.TurnstileVerificationService;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.Response;
 import org.springframework.http.HttpHeaders;
@@ -24,19 +25,26 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/auth")
 public class AuthController {
+    private static final String LOGIN_ACTION = "login";
+    private static final String EMAIL_VERIFICATION_ACTION = "email_verification";
+
     private final AuthService authService;
     private final EmailService emailService;
+    private final TurnstileVerificationService turnstileVerificationService;
 
-    // 회원가입
     @PostMapping("/signup")
     public ResponseEntity<Object> signup(@RequestBody @Valid SignupRequest signupRequest) {
         authService.signup(signupRequest);
         return ResponseEntity.ok(Map.of("success", true, "userEmail", signupRequest.getUserEmail()));
     }
 
-    // 로그인
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody @Valid LoginRequest loginRequest, HttpServletResponse response) {
+        turnstileVerificationService.verify(
+                loginRequest.getTurnstileToken(),
+                LOGIN_ACTION
+        );
+
         Map<String, String> tokens = authService.login(loginRequest);
         String accessToken = tokens.get("access_token");
         String refreshToken = tokens.get("refresh_token");
@@ -64,7 +72,6 @@ public class AuthController {
         return ResponseEntity.ok(LoginResponse.from(user, accessToken));
     }
 
-    // 로그아웃
     @PostMapping("/logout")
     public ResponseEntity<?> logout(@CookieValue(value = "access_token", required = false) String accessToken,
                                        HttpServletResponse response) {
@@ -91,7 +98,6 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("message", "로그아웃 성공"));
     }
 
-    // AccessToken 재발급
     @PostMapping("/refresh")
     public ResponseEntity<?> refresh(@CookieValue(value = "refresh_token") String refreshToken,
                                      HttpServletResponse response) {
@@ -107,7 +113,6 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("message", "토큰 재발급 성공", "access_token", newAccessToken));
     }
 
-    // Google OAuth 추가 회원 가입
     @PostMapping("/signup/extra")
     public ResponseEntity<Void> ExtraSignup(@AuthenticationPrincipal Long userId,
                                             @RequestBody @Valid GoogleExtraRequest request) {
@@ -119,24 +124,25 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
-    // 이메일 전송
-    @GetMapping("/email")
+    @PostMapping("/email")
     public ResponseEntity<String> sendVerificationCode(
-            @RequestParam("userEmail") String userEmail) {
+            @RequestBody @Valid SendVerificationEmailRequest request
+    ) {
+        turnstileVerificationService.verify(
+                request.getTurnstileToken(),
+                EMAIL_VERIFICATION_ACTION
+        );
+
         try {
-            SendVerificationEmailRequest emailRequest = new SendVerificationEmailRequest();
-            emailRequest.setUserEmail(userEmail);
-
-            emailService.sendVerificationEmail(emailRequest);
-
+            emailService.sendVerificationEmail(request);
             return ResponseEntity.ok("전송 완료");
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("전송 실패: " + e.getMessage());
+        } catch (Exception exception) {
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("전송 실패");
         }
     }
 
-    // 이메일 인증
     @GetMapping("/verify")
     public ResponseEntity<String> verifyCode(
             @RequestParam("userEmail") String userEmail,
@@ -148,11 +154,20 @@ public class AuthController {
         }
     }
 
-    // 이메일 찾기
     @PostMapping("/find-email")
     public ResponseEntity<Map<String, String>> findEmail(@RequestBody @Valid FindEmailRequest request) {
         String email = authService.findEmail(request.getUserName(), request.getStudentId());
         return ResponseEntity.ok(Map.of("email", email));
+    }
+
+    @GetMapping("/email/exists")
+    public ResponseEntity<Map<String, Boolean>> existsByEmail(
+            @RequestParam("userEmail") String userEmail
+    ) {
+        return ResponseEntity.ok(Map.of(
+                "exists",
+                authService.existsByEmail(userEmail)
+        ));
     }
 
     @PostMapping("/find-password")
@@ -161,7 +176,6 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
-    // 비밀번호 초기화
     @PostMapping("/reset-password")
     public ResponseEntity<Void> resetPassword(@RequestBody @Valid ResetPasswordRequest request) {
         authService.resetPassword(request);

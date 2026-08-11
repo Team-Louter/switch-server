@@ -15,4 +15,7 @@ public interface MentoringMessageRepository extends JpaRepository<MentoringMessa
     List<MentoringMessage> findAll();
 
     void deleteAllByQuestion(MentoringQuestion question);
+
+    @EntityGraph(attributePaths = {"files"})
+    List<MentoringMessage> findAllByQuestion(MentoringQuestion question);
 }

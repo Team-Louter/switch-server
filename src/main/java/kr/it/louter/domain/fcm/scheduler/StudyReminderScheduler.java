@@ -13,8 +13,11 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZoneId;
+import java.time.temporal.TemporalAdjusters;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -31,10 +34,15 @@ public class StudyReminderScheduler {
     @Transactional(readOnly = true)
     public void sendStudyReminder() {
         LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
-        int month = today.getMonthValue();
-        int weekNumber = ((today.getDayOfMonth() - 1) / 7) + 1;
+        StudyPeriod period = findCurrentStudyPeriod(today);
 
-        Set<Long> submittedUserIds = studyRepository.findAllByMonthAndWeekNumber(month,weekNumber)
+        if (period == null) {
+            log.info("학습일지 리마인더 생략 - 해당 날짜에 마감되는 주차 없음, date={}", today);
+            return;
+        }
+
+        Set<Long> submittedUserIds = studyRepository
+                .findAllByYearAndMonthAndWeekNumber(period.year(), period.month(), period.weekNumber())
                 .stream()
                 .map(Study::getUser)
                 .map(User::getUserId)
@@ -49,6 +57,39 @@ public class StudyReminderScheduler {
                         "학습일지 제출 알림",
                         "이번 주 학습일지를 아직 제출하지 않았어요. 빠르게 작성해주세요."
                 ));
-        log.info("학습일지 리마인더 발송 완료 - month={}, weekNumber={}", month, weekNumber);
+        log.info("학습일지 리마인더 발송 완료 - year={}, month={}, weekNumber={}",
+                period.year(), period.month(), period.weekNumber());
+    }
+
+    private StudyPeriod findCurrentStudyPeriod(LocalDate today) {
+        int year = today.getYear();
+        int month = today.getMonthValue();
+
+        for (int weekNumber = 1; weekNumber <= 6; weekNumber++) {
+            LocalDate deadlineDate = getDeadlineDate(year, month, weekNumber);
+
+            if (deadlineDate.equals(today)) {
+                return new StudyPeriod(year, month, weekNumber);
+            }
+        }
+
+        return null;
+    }
+
+    private LocalDate getDeadlineDate(Integer year, Integer month, Integer weekNumber) {
+        YearMonth yearMonth = YearMonth.of(year, month);
+
+        LocalDate firstDayOfMonth = yearMonth.atDay(1);
+
+        LocalDate calendarStart = firstDayOfMonth.with(
+                TemporalAdjusters.previousOrSame(DayOfWeek.SATURDAY)
+        );
+
+        LocalDate weekStart = calendarStart.plusWeeks(weekNumber - 1L);
+
+        return weekStart.plusDays(6);
+    }
+
+    private record StudyPeriod(int year, int month, int weekNumber) {
     }
 }
