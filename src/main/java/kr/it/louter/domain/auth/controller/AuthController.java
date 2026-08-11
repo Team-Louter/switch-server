@@ -7,6 +7,7 @@ import kr.it.louter.domain.auth.dto.request.*;
 import kr.it.louter.domain.auth.dto.response.LoginResponse;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.exception.UserNotFoundException;
+import kr.it.louter.domain.auth.jwt.JwtTokenProvider;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.auth.service.EmailService;
 import kr.it.louter.domain.auth.service.TurnstileVerificationService;
@@ -20,6 +21,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.time.Duration;
 
 @RestController
 @RequiredArgsConstructor
@@ -31,6 +33,7 @@ public class AuthController {
     private final AuthService authService;
     private final EmailService emailService;
     private final TurnstileVerificationService turnstileVerificationService;
+    private final JwtTokenProvider jwtTokenProvider;
 
     @PostMapping("/signup")
     public ResponseEntity<Object> signup(@RequestBody @Valid SignupRequest signupRequest) {
@@ -55,7 +58,9 @@ public class AuthController {
                 .httpOnly(true)
                 .secure(true)
                 .path("/")
-                .maxAge(60 * 60)
+                .maxAge(Duration.ofMillis(
+                        jwtTokenProvider.getAccessTokenExpiration()
+                ))
                 .sameSite("None")
                 .build();
 
@@ -63,7 +68,9 @@ public class AuthController {
                 .httpOnly(true)
                 .secure(true)
                 .path("/")
-                .maxAge(7 * 24 * 60 * 60)
+                .maxAge(Duration.ofMillis(
+                        jwtTokenProvider.getRefreshTokenExpiration()
+                ))
                 .sameSite("None")
                 .build();
 
@@ -106,7 +113,9 @@ public class AuthController {
                 .httpOnly(true)
                 .secure(true)
                 .path("/")
-                .maxAge(60 * 60)
+                .maxAge(Duration.ofMillis(
+                        jwtTokenProvider.getAccessTokenExpiration()
+                ))
                 .sameSite("None")
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, accessTokenCookie.toString());

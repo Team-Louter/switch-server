@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import kr.it.louter.domain.auth.dto.OAuthLoginResult;
 import kr.it.louter.domain.auth.dto.request.OAuthCodeExchangeRequest;
 import kr.it.louter.domain.auth.dto.response.LoginResponse;
+import kr.it.louter.domain.auth.jwt.JwtTokenProvider;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.auth.service.OAuthFrontendRedirectService;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
+import java.time.Duration;
 
 @RestController
 @RequiredArgsConstructor
@@ -28,6 +30,7 @@ public class OAuthController {
 
     private final OAuthFrontendRedirectService redirectService;
     private final AuthService authService;
+    private final JwtTokenProvider jwtTokenProvider;
 
     @GetMapping("/start")
     public ResponseEntity<Void> start(
@@ -71,7 +74,9 @@ public class OAuthController {
                 .httpOnly(true)
                 .secure(true)
                 .path("/")
-                .maxAge(60 * 60)
+                .maxAge(Duration.ofMillis(
+                        jwtTokenProvider.getAccessTokenExpiration()
+                ))
                 .sameSite("None")
                 .build();
 
@@ -80,7 +85,9 @@ public class OAuthController {
                 .httpOnly(true)
                 .secure(true)
                 .path("/")
-                .maxAge(7 * 24 * 60 * 60)
+                .maxAge(Duration.ofMillis(
+                        jwtTokenProvider.getRefreshTokenExpiration()
+                ))
                 .sameSite("None")
                 .build();
 

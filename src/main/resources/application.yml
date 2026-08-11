@@ -46,7 +46,8 @@ spring:
 
 jwt:
   secret: ${JWT_SECRET}
-  expiration: 60000000
+  access-expiration: ${JWT_ACCESS_EXPIRATION:3600000}
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
 
 club:
   signup-code: ${CLUB_CODE}
