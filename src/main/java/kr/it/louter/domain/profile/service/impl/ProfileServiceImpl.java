@@ -16,6 +16,7 @@ import kr.it.louter.domain.profile.dto.response.EquippedItemsResponse;
 import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
 import kr.it.louter.domain.profile.repository.ProfileUserEquippedRepository;
 import kr.it.louter.domain.profile.service.ProfileService;
+import kr.it.louter.global.exception.ProfileUserEquippedNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -55,12 +56,7 @@ public class ProfileServiceImpl implements ProfileService {
         User currentUser = authService.getCurrentUser();
         Long userId = currentUser.getUserId();
         ProfileUserEquipped equipped = profileUserEquippedRepository.findByUserId(userId)
-                .orElseGet(() -> {
-                    ProfileUserEquipped newEquipped = ProfileUserEquipped.builder()
-                            .user(currentUser)
-                            .build();
-                    return profileUserEquippedRepository.save(newEquipped);
-                });
+                .orElseThrow(() -> new ProfileUserEquippedNotFoundException("장착 정보를 찾을 수 없습니다"));
 
         return ProfileResponse.builder()
                 .userId(userId)
@@ -110,12 +106,7 @@ public class ProfileServiceImpl implements ProfileService {
 
 
         ProfileUserEquipped equipped = profileUserEquippedRepository.findByUserId(currentUser.getUserId())
-                .orElseGet(() -> {
-                    ProfileUserEquipped newEquipped = ProfileUserEquipped.builder()
-                            .user(currentUser)
-                            .build();
-                    return profileUserEquippedRepository.save(newEquipped);
-                });
+                .orElseThrow(() -> new ProfileUserEquippedNotFoundException("장착 정보를 찾을 수 없습니다"));
 
         return ProfileResponse.from(currentUser,
                 postService.countMyPosts(currentUser.getUserId()),
