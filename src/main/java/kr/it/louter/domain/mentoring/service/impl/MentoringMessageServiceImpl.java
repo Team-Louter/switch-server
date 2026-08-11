@@ -76,7 +76,9 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
 
         mentoringMessageRepository.save(message);
 
-        if (writer.getRole() == Role.MENTEE) {
+        Boolean writtenByQuestioner = question.getUser().getUserId().equals(user.getUserId());
+
+        if (writtenByQuestioner) {
             question.setStatus(QuestionStatus.PAUSED);
         } else {
             question.setStatus(QuestionStatus.ACTIVE);
