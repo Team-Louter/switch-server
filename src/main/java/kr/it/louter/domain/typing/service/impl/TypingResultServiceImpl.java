@@ -81,6 +81,14 @@ public class TypingResultServiceImpl implements TypingResultService {
                 .build();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Integer getTotalPractice() {
+        User currentUser = authService.getCurrentUser();
+
+        return roundRepository.countByUserAndResultIsNotNull(currentUser);
+    }
+
     private TypingRankingResponse toRankingResponse(
             TypingRankingProjection record,
             int rank

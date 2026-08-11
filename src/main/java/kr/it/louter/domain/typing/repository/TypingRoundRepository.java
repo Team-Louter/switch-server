@@ -2,6 +2,7 @@ package kr.it.louter.domain.typing.repository;
 
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.typing.entity.TypingProblemType;
+import kr.it.louter.domain.typing.entity.TypingResult;
 import kr.it.louter.domain.typing.entity.TypingRound;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -28,6 +29,8 @@ public interface TypingRoundRepository extends JpaRepository<TypingRound, Long> 
             ORDER BY MAX(result.averageSpeed) DESC
             """)
     List<TypingRankingProjection> findBestRankingByProblemType(@Param("problemType") TypingProblemType problemType);
+
+    Integer countByUserAndResultIsNotNull(User user);
 
     interface TypingRankingProjection {
         Long getUserId();
