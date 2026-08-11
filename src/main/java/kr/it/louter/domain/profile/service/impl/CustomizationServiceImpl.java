@@ -52,7 +52,7 @@ public class CustomizationServiceImpl implements CustomizationService {
 
         List<CustomizableItemResponse> purchasableItems = allItems.stream()
                 .filter(item -> !ownedItemIds.contains(item.getItemId()))
-                .filter(item -> item.getUnlockConditions() == UnlockConditions.NONE)
+                .filter(item -> checkUnlockConditions.isUnlocked(item.getUnlockConditions()))
                 .filter(item -> item.getItemPrice() <= userPoint)
                 .map(CustomizableItemResponse::from)
                 .collect(Collectors.toList());

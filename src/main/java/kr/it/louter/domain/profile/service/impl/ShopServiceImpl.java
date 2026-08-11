@@ -14,12 +14,9 @@ import kr.it.louter.domain.profile.entity.UnlockConditions;
 import kr.it.louter.domain.profile.repository.ProfileItemRepository;
 import kr.it.louter.domain.profile.repository.ProfileUserEquippedRepository;
 import kr.it.louter.domain.profile.repository.ProfileUserInventoryRepository;
+import kr.it.louter.domain.profile.service.CheckUnlockConditions;
 import kr.it.louter.domain.profile.service.ShopService;
-import kr.it.louter.global.exception.AlreadyOwnedItemException;
-import kr.it.louter.global.exception.ItemNotFoundException;
-import kr.it.louter.global.exception.ItemTypeMismatchException;
-import kr.it.louter.global.exception.LackOfPointException;
-import kr.it.louter.global.exception.UnlockConditionNotMetException;
+import kr.it.louter.global.exception.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +34,7 @@ public class ShopServiceImpl implements ShopService {
     private final ProfileUserEquippedRepository profileUserEquippedRepository;
     private final AuthService authService;
     private final UserRepository userRepository;
+    private final CheckUnlockConditions checkUnlockConditions;
 
     @Override
     @Transactional(readOnly = true)
@@ -101,7 +99,7 @@ public class ShopServiceImpl implements ShopService {
         if (isOwned) {
             return false;
         }
-        if (item.getUnlockConditions() != null && item.getUnlockConditions() != UnlockConditions.NONE) {
+        if (!checkUnlockConditions.isUnlocked(item.getUnlockConditions())) {
             return false;
         }
         return item.getItemPrice() <= userPoint;
@@ -124,7 +122,7 @@ public class ShopServiceImpl implements ShopService {
             throw new AlreadyOwnedItemException("이미 보유한 아이템입니다");
         }
 
-        if (item.getUnlockConditions() != UnlockConditions.NONE) {
+        if (!checkUnlockConditions.isUnlocked( item.getUnlockConditions()) ) {
             throw new UnlockConditionNotMetException("해금 조건을 충족하지 않았습니다");
         }
 

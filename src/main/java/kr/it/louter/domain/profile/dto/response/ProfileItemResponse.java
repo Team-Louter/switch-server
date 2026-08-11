@@ -6,6 +6,8 @@ import kr.it.louter.domain.profile.entity.UnlockConditions;
 import lombok.Builder;
 import lombok.Getter;
 
+import java.util.List;
+
 @Getter
 @Builder
 public class ProfileItemResponse {
@@ -17,7 +19,7 @@ public class ProfileItemResponse {
     private String valueImageUrl;
     private String valueText;
     private Integer itemPrice;
-    private UnlockConditions unlockConditions;
+    private List<UnlockConditions> unlockConditions;
 
     public static ProfileItemResponse from(ProfileItem item) {
         return ProfileItemResponse.builder()
