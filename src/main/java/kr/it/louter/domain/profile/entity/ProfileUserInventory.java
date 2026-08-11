@@ -17,11 +17,11 @@ import java.time.LocalDateTime;
 public class ProfileUserInventory {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "user_item_id")
+    @Column(name = "user_item_id", unique = true)
     private Long userItemId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
