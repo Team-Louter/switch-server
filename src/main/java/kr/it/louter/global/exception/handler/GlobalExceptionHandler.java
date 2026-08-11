@@ -1,6 +1,7 @@
 package kr.it.louter.global.exception.handler;
 
 import kr.it.louter.domain.auth.exception.TurnstileVerificationException;
+import kr.it.louter.domain.auth.exception.OAuthFlowException;
 import kr.it.louter.global.exception.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -16,6 +17,17 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    @ExceptionHandler(OAuthFlowException.class)
+    public ResponseEntity<Object> handleOAuthFlow(OAuthFlowException exception) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of(
+                        "code", exception.getCode(),
+                        "message", exception.getMessage()
+                ));
+    }
+
     @ExceptionHandler(NoAuthorityException.class)
     public ResponseEntity<Object> handleNoAuthority(NoAuthorityException e) {
         return ResponseEntity

@@ -46,7 +46,8 @@ spring:
 
 jwt:
   secret: ${JWT_SECRET}
-  expiration: 60000000
+  access-expiration: ${JWT_ACCESS_EXPIRATION:3600000}
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
 
 club:
   signup-code: ${CLUB_CODE}
@@ -57,6 +58,12 @@ openai:
 
 app:
   backend-url: https://api.louter.site
+
+oauth:
+  frontend:
+    default-redirect-uri: ${OAUTH_FRONTEND_DEFAULT_REDIRECT_URI:https://switch.louter.site/oauth/callback}
+    allowed-redirect-uris: ${OAUTH_FRONTEND_ALLOWED_REDIRECT_URIS:https://switch.louter.site/oauth/callback,http://localhost:5173/oauth/callback}
+    exchange-code-ttl-millis: ${OAUTH_EXCHANGE_CODE_TTL_MILLIS:60000}
 
 aws:
   region: ${AWS_REGION:ap-northeast-2}

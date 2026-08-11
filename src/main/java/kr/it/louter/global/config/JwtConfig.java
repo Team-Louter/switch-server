@@ -18,22 +18,27 @@ import org.springframework.context.annotation.Primary;
 @Setter
 public class JwtConfig {
     private String secret;
-    private Long expiration;
+    private Long accessExpiration;
+    private Long refreshExpiration;
 
     @Bean
     @Primary
     public JwtTokenProvider jwtTokenProvider() {
-        return new JwtTokenProvider(secret, expiration);
+        return new JwtTokenProvider(
+                secret,
+                accessExpiration,
+                refreshExpiration
+        );
     }
 
     @Bean
     public JwtUtil jwtUtil() {
-        return new JwtUtil(secret, expiration);
+        return new JwtUtil(secret, accessExpiration);
     }
 
     @Bean
     public JwtAuthenticationFilter jwtAuthenticationFilter() {
-        return new JwtAuthenticationFilter(secret, expiration);
+        return new JwtAuthenticationFilter(secret, accessExpiration);
     }
 
     @Bean
