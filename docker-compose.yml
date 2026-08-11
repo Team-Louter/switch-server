@@ -50,6 +50,9 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
       GOOGLE_REDIRECT_URI: https://louter.site/login/oauth2/code/google
+      OAUTH_FRONTEND_DEFAULT_REDIRECT_URI: ${OAUTH_FRONTEND_DEFAULT_REDIRECT_URI:-https://switch.louter.site/oauth/callback}
+      OAUTH_FRONTEND_ALLOWED_REDIRECT_URIS: ${OAUTH_FRONTEND_ALLOWED_REDIRECT_URIS:-https://switch.louter.site/oauth/callback,http://localhost:5173/oauth/callback}
+      OAUTH_EXCHANGE_CODE_TTL_MILLIS: ${OAUTH_EXCHANGE_CODE_TTL_MILLIS:-60000}
       OPENAI_API_KEY: ${OPENAI_API_KEY}
       CLUB_CODE: ${CLUB_CODE}
       BASE_URL: https://louter.site

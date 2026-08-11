@@ -58,6 +58,12 @@ openai:
 app:
   backend-url: https://api.louter.site
 
+oauth:
+  frontend:
+    default-redirect-uri: ${OAUTH_FRONTEND_DEFAULT_REDIRECT_URI:https://switch.louter.site/oauth/callback}
+    allowed-redirect-uris: ${OAUTH_FRONTEND_ALLOWED_REDIRECT_URIS:https://switch.louter.site/oauth/callback,http://localhost:5173/oauth/callback}
+    exchange-code-ttl-millis: ${OAUTH_EXCHANGE_CODE_TTL_MILLIS:60000}
+
 aws:
   region: ${AWS_REGION:ap-northeast-2}
   s3:
