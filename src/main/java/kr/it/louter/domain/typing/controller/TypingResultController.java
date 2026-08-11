@@ -23,7 +23,7 @@ public class TypingResultController {
         return resultService.getRanking(problemType);
     }
 
-    @GetMapping()
+    @GetMapping("/count")
     public Integer getTotalPractice() {
         return resultService.getTotalPractice();
     }

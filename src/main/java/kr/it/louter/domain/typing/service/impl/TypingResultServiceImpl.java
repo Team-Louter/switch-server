@@ -86,7 +86,7 @@ public class TypingResultServiceImpl implements TypingResultService {
     public Integer getTotalPractice() {
         User currentUser = authService.getCurrentUser();
 
-        return roundRepository.countByUserAndResultIsNotNull(currentUser);
+        return roundRepository.countByUser_UserIdAndResultIsNotNull(currentUser.getUserId());
     }
 
     private TypingRankingResponse toRankingResponse(

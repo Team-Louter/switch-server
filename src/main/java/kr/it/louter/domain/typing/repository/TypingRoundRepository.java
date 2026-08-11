@@ -30,7 +30,7 @@ public interface TypingRoundRepository extends JpaRepository<TypingRound, Long> 
             """)
     List<TypingRankingProjection> findBestRankingByProblemType(@Param("problemType") TypingProblemType problemType);
 
-    Integer countByUserAndResultIsNotNull(User user);
+    Integer countByUser_UserIdAndResultIsNotNull(Long userId);
 
     interface TypingRankingProjection {
         Long getUserId();
