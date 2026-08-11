@@ -32,8 +32,10 @@ class TurnstileVerificationServiceImplTest {
     private static final String ALLOWED_HOSTNAME = "switch.louter.site";
     private static final String EXPECTED_ACTION = "login";
     private static final String VALID_TOKEN = "valid-turnstile-token";
+    private static final String BYPASS_TOKEN = "b".repeat(64);
 
     private MockRestServiceServer mockServer;
+    private TurnstileProperties properties;
     private TurnstileVerificationServiceImpl turnstileVerificationService;
 
     @BeforeEach
@@ -41,7 +43,7 @@ class TurnstileVerificationServiceImplTest {
         RestClient.Builder restClientBuilder = RestClient.builder();
         mockServer = MockRestServiceServer.bindTo(restClientBuilder).build();
 
-        TurnstileProperties properties = new TurnstileProperties();
+        properties = new TurnstileProperties();
         properties.setSecretKey(SECRET_KEY);
         properties.setAllowedHostnames(Set.of(ALLOWED_HOSTNAME));
 
@@ -49,6 +51,40 @@ class TurnstileVerificationServiceImplTest {
                 restClientBuilder.build(),
                 properties
         );
+    }
+
+    @Test
+    void verifySkipsCloudflareWhenSwaggerBypassTokenMatches() {
+        properties.setSwaggerBypassEnabled(true);
+        properties.setSwaggerBypassToken(BYPASS_TOKEN);
+
+        assertThatCode(() -> turnstileVerificationService.verify(
+                BYPASS_TOKEN,
+                EXPECTED_ACTION
+        )).doesNotThrowAnyException();
+
+        mockServer.verify();
+    }
+
+    @Test
+    void verifyCallsCloudflareWhenSwaggerBypassTokenDoesNotMatch() {
+        properties.setSwaggerBypassEnabled(true);
+        properties.setSwaggerBypassToken(BYPASS_TOKEN);
+
+        mockServer.expect(requestTo(SITEVERIFY_URL))
+                .andRespond(withSuccess("""
+                        {
+                          "success": false,
+                          "error-codes": ["invalid-input-response"]
+                        }
+                        """, MediaType.APPLICATION_JSON));
+
+        assertVerificationFails(() -> turnstileVerificationService.verify(
+                "wrong-bypass-token",
+                EXPECTED_ACTION
+        ));
+
+        mockServer.verify();
     }
 
     @Test
