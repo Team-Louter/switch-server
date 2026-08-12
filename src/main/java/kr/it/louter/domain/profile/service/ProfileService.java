@@ -18,6 +18,5 @@ public interface ProfileService {
 
     int determineGenerationByStudentId(Integer studentId);
 
-    // 유저 포인트 조회
     int getUserPoint();
 }
