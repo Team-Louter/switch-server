@@ -43,10 +43,15 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody @Valid LoginRequest loginRequest, HttpServletResponse response) {
-        turnstileVerificationService.verify(
-                loginRequest.getTurnstileToken(),
-                LOGIN_ACTION
-        );
+//        turnstileVerificationService.verify(
+//                loginRequest.getTurnstileToken(),
+//                LOGIN_ACTION
+//        );
+        String turnstileToken = loginRequest.getTurnstileToken();
+
+        if (turnstileToken != null && !turnstileToken.isBlank()) {
+            turnstileVerificationService.verify(turnstileToken, LOGIN_ACTION);
+        }
 
         Map<String, String> tokens = authService.login(loginRequest);
         String accessToken = tokens.get("access_token");
