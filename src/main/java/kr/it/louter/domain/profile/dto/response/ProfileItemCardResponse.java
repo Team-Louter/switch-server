@@ -7,15 +7,15 @@ import lombok.Getter;
 
 @Getter
 @Builder
-public class CustomizableItemResponse {
+public class ProfileItemCardResponse {
     private Long itemId;
     private ItemType itemType;
     private String itemName;
     private String thumbnailUrl;
     private Integer itemPrice;
 
-    public static CustomizableItemResponse from(ProfileItem item) {
-        return CustomizableItemResponse.builder()
+    public static ProfileItemCardResponse from(ProfileItem item) {
+        return ProfileItemCardResponse.builder()
                 .itemId(item.getItemId())
                 .itemType(item.getItemType())
                 .itemName(item.getItemName())

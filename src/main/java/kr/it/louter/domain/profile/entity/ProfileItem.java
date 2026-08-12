@@ -48,5 +48,5 @@ public class ProfileItem {
     // 해금 조건
     @Convert(converter = UnlockConditionsConverter.class)
     @Column(name = "unlock_conditions", nullable = false)
-    private List<UnlockConditions> unlockConditions;
+    private List<UnlockCondition> unlockConditions;
 }

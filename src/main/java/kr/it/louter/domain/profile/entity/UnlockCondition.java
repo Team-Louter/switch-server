@@ -1,5 +1,5 @@
 package kr.it.louter.domain.profile.entity;
 
-public enum UnlockConditions {
+public enum UnlockCondition {
 
 }

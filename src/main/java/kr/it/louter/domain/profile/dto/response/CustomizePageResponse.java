@@ -9,5 +9,7 @@ import java.util.List;
 @Builder
 public class CustomizePageResponse {
     private EquippedItemsResponse equippedItems;
-    private List<CustomizableItemResponse> purchasableItems;
+    private List<ProfileItemCardResponse> ownedItems;
+    private List<ProfileItemCardResponse> purchasableItems;
+
 }

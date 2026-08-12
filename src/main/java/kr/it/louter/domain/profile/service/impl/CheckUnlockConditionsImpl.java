@@ -1,6 +1,6 @@
 package kr.it.louter.domain.profile.service.impl;
 
-import kr.it.louter.domain.profile.entity.UnlockConditions;
+import kr.it.louter.domain.profile.entity.UnlockCondition;
 import kr.it.louter.domain.profile.service.CheckUnlockConditions;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -12,12 +12,12 @@ import java.util.List;
 public class CheckUnlockConditionsImpl implements CheckUnlockConditions {
 
     @Override
-    public boolean isUnlocked(List<UnlockConditions> unlockConditionsList) {
+    public boolean isUnlocked(List<UnlockCondition> unlockConditionList) {
 
-        if (unlockConditionsList.isEmpty()) {
+        if (unlockConditionList.isEmpty()) {
             return true;
         }
-        for ( UnlockConditions unlockConditions : unlockConditionsList ) {
+        for ( UnlockCondition unlockConditions : unlockConditionList ) {
 
             // 해금 조건(UnlockConditions enum )이 추가되면, 여기에 검증 로직을 추가하면 됩니다
             // 안되면 else{return false;} 하면 돼요.

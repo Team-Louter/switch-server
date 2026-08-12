@@ -2,7 +2,7 @@ package kr.it.louter.domain.profile.entity.converter;
 
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
-import kr.it.louter.domain.profile.entity.UnlockConditions;
+import kr.it.louter.domain.profile.entity.UnlockCondition;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -10,12 +10,12 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Converter
-public class UnlockConditionsConverter implements AttributeConverter<List<UnlockConditions>, String> {
+public class UnlockConditionsConverter implements AttributeConverter<List<UnlockCondition>, String> {
 
     private static final String DELIMITER = ",";
 
     @Override
-    public String convertToDatabaseColumn(List<UnlockConditions> attribute) {
+    public String convertToDatabaseColumn(List<UnlockCondition> attribute) {
         if (attribute == null || attribute.isEmpty()) {
             return "";
         }
@@ -25,14 +25,14 @@ public class UnlockConditionsConverter implements AttributeConverter<List<Unlock
     }
     
     @Override
-    public List<UnlockConditions> convertToEntityAttribute(String dbData) {
+    public List<UnlockCondition> convertToEntityAttribute(String dbData) {
         if (dbData == null || dbData.trim().isEmpty()) {
             return Collections.emptyList();
         }
         return Arrays.stream(dbData.split(DELIMITER))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
-                .map(UnlockConditions::valueOf)
+                .map(UnlockCondition::valueOf)
                 .collect(Collectors.toList());
     }
 }

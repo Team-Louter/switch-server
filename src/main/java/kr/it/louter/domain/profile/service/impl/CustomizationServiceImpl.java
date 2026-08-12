@@ -3,7 +3,7 @@ package kr.it.louter.domain.profile.service.impl;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.profile.dto.request.EquipItemRequest;
-import kr.it.louter.domain.profile.dto.response.CustomizableItemResponse;
+import kr.it.louter.domain.profile.dto.response.ProfileItemCardResponse;
 import kr.it.louter.domain.profile.dto.response.CustomizePageResponse;
 import kr.it.louter.domain.profile.dto.response.EquippedItemsResponse;
 import kr.it.louter.domain.profile.entity.ProfileItem;
@@ -53,16 +53,23 @@ public class CustomizationServiceImpl implements CustomizationService {
 
         int userPoint = currentUser.getUserPoint();
 
-        List<CustomizableItemResponse> purchasableItems = allItems.stream()
+        List<ProfileItem> ownedItems = profileItemRepository.findAllById(ownedItemIds);
+
+        List<ProfileItemCardResponse> ownedItemCards = ownedItems.stream()
+                .map(ProfileItemCardResponse::from)
+                .toList();
+
+        List<ProfileItemCardResponse> purchasableItemCards = allItems.stream()
                 .filter(item -> !ownedItemIds.contains(item.getItemId()))
                 .filter(item -> checkUnlockConditions.isUnlocked(item.getUnlockConditions()))
                 .filter(item -> item.getItemPrice() <= userPoint)
-                .map(CustomizableItemResponse::from)
+                .map(ProfileItemCardResponse::from)
                 .collect(Collectors.toList());
 
         return CustomizePageResponse.builder()
                 .equippedItems(EquippedItemsResponse.from(equipped))
-                .purchasableItems(purchasableItems)
+                .ownedItems(ownedItemCards)
+                .purchasableItems(purchasableItemCards)
                 .build();
     }
 
