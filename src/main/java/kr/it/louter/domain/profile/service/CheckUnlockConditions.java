@@ -1,6 +1,6 @@
 package kr.it.louter.domain.profile.service;
 
-import kr.it.louter.domain.profile.entity.UnlockCondition;
+import kr.it.louter.domain.profile.entity.embedded.UnlockCondition;
 
 import java.util.List;
 

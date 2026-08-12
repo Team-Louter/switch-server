@@ -2,7 +2,7 @@ package kr.it.louter.domain.profile.dto.response;
 
 import kr.it.louter.domain.profile.entity.ItemType;
 import kr.it.louter.domain.profile.entity.ProfileItem;
-import kr.it.louter.domain.profile.entity.UnlockCondition;
+import kr.it.louter.domain.profile.entity.embedded.UnlockCondition;
 import lombok.Builder;
 import lombok.Getter;
 

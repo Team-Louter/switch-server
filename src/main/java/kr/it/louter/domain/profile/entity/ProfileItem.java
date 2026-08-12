@@ -1,7 +1,7 @@
 package kr.it.louter.domain.profile.entity;
 
 import jakarta.persistence.*;
-import kr.it.louter.domain.profile.entity.converter.UnlockConditionsConverter;
+import kr.it.louter.domain.profile.entity.embedded.UnlockCondition;
 import lombok.*;
 
 import java.util.List;
@@ -46,7 +46,12 @@ public class ProfileItem {
     private Integer itemPrice;
 
     // 해금 조건
-    @Convert(converter = UnlockConditionsConverter.class)
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(
+            name = "profile_item_unlock_condition",
+            joinColumns = @JoinColumn(name = "item_id")
+    )
+    @Builder.Default
     @Column(name = "unlock_conditions", nullable = false)
     private List<UnlockCondition> unlockConditions;
 }
