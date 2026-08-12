@@ -83,7 +83,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
                 .forEach(receiver -> notiDispatchService.send(
                         receiver,
                         NotiType.MENTORING,
-                        "새 멘토링 메시지가 등록되었습니다.",
+                        "새 멘토링 메시지가 등록되었습니다",
                         message.getContent(),
                         notificationContext
                 ));

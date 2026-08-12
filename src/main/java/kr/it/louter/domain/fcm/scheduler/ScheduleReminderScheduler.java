@@ -1,14 +1,10 @@
 package kr.it.louter.domain.fcm.scheduler;
 
-import kr.it.louter.domain.fcm.dto.request.FcmMessageRequest;
 import kr.it.louter.domain.fcm.service.FirebaseService;
 import kr.it.louter.domain.notification.entity.NotiType;
 import kr.it.louter.domain.notification.entity.NotificationTargetType;
-import kr.it.louter.domain.notification.service.EmailNotificationService;
-import kr.it.louter.domain.notification.service.InAppNotificationService;
 import kr.it.louter.domain.notification.service.NotiDispatchService;
 import kr.it.louter.domain.notification.service.NotificationContext;
-import kr.it.louter.domain.notification.service.PushNotificationService;
 import kr.it.louter.domain.schedule.entity.Schedule;
 import kr.it.louter.domain.schedule.entity.ScheduleUser;
 import kr.it.louter.domain.schedule.repository.ScheduleRepository;
@@ -21,7 +17,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Component

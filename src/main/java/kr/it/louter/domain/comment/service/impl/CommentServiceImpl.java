@@ -101,7 +101,7 @@ public class CommentServiceImpl implements CommentService {
             notiDispatchService.send(
                     receiver,
                     NotiType.COMMENT,
-                    "새 댓글이 달렸습니다.",
+                    "새 댓글이 달렸습니다",
                     comment.getContent(),
                     notificationContext
             );

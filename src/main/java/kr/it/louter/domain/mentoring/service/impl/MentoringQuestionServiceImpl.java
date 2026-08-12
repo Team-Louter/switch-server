@@ -86,7 +86,7 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
                 .forEach(receiver -> notiDispatchService.send(
                             receiver,
                             NotiType.MENTORING,
-                            "새 멘토링 질문이 등록되었습니다.",
+                            "새 멘토링 질문이 등록되었습니다",
                             question.getContent(),
                             notificationContext
                         ));
