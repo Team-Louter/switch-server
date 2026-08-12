@@ -37,7 +37,8 @@ public class ProfileItem {
 
     // 테두리 이미지
     @Column(name = "value_image_url", length = 2048)
-    private String valueImageUrl;
+    @Builder.Default
+    private String valueImageUrl = "https://api.louter.site/files/download/67f96f60-ba6e-4e5a-add0-e117e6e56f9f.png";
 
     // 칭호
     @Column(name = "value_text", length = 100)
