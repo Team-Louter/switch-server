@@ -15,6 +15,8 @@ public class MentoringQuestionResponse {
     private Long questionId;
     private Long mentoringId;
     private Long userId;
+    private String userName;
+    private String profileImageUrl;
     private QuestionStatus status;
     private String title;
     private String content;
@@ -34,6 +36,8 @@ public class MentoringQuestionResponse {
                 .questionId(question.getQuestionId())
                 .mentoringId(question.getMentoring().getMentoringId())
                 .userId(question.getUser().getUserId())
+                .userName(question.getUser().getUserName())
+                .profileImageUrl(fileUrlResolver.apply(question.getUser().getProfileImageUrl()))
                 .status(question.getStatus())
                 .title(question.getTitle())
                 .content(question.getContent())
