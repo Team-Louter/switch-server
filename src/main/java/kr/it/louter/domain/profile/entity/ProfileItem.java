@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import kr.it.louter.domain.profile.entity.embedded.UnlockCondition;
 import lombok.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -53,5 +54,5 @@ public class ProfileItem {
     )
     @Builder.Default
     @Column(name = "unlock_conditions", nullable = false)
-    private List<UnlockCondition> unlockConditions;
+    private List<UnlockCondition> unlockConditions = new ArrayList<>();
 }
