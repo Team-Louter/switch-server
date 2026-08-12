@@ -15,7 +15,10 @@ import kr.it.louter.domain.post.repository.PostFileRepository;
 import kr.it.louter.domain.post.service.PostService;
 import kr.it.louter.domain.profile.dto.request.UpdateProfileRequest;
 import kr.it.louter.domain.profile.dto.response.ProfileResponse;
+import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
+import kr.it.louter.domain.profile.repository.ProfileUserEquippedRepository;
 import kr.it.louter.domain.profile.service.ProfileService;
+import kr.it.louter.domain.profile.exception.ProfileUserEquippedNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -41,6 +44,7 @@ public class ProfileServiceImpl implements ProfileService {
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
     private final RedisService redisService;
+    private final ProfileUserEquippedRepository profileUserEquippedRepository;
     private final FileService fileService;
     private final PostFileRepository postFileRepository;
     private final MentoringFileRepository mentoringFileRepository;
@@ -59,6 +63,8 @@ public class ProfileServiceImpl implements ProfileService {
     public ProfileResponse getMyProfile() {
         User currentUser = authService.getCurrentUser();
         Long userId = currentUser.getUserId();
+        ProfileUserEquipped equipped = profileUserEquippedRepository.findByUserId(userId)
+                .orElseThrow(() -> new ProfileUserEquippedNotFoundException("장착 정보를 찾을 수 없습니다"));
 
         return ProfileResponse.from(
                 currentUser,
@@ -66,6 +72,7 @@ public class ProfileServiceImpl implements ProfileService {
                 commentService.countMyComments(userId),
                 heartService.countMyHearts(userId),
                 heartService.getMyReceivedLikeCount(),
+                equipped,
                 fileService::resolveFileUrl
         );
     }
@@ -106,7 +113,11 @@ public class ProfileServiceImpl implements ProfileService {
         if (request.getLinkedinId() != null) {
             currentUser.setLinkedinUrl(request.getLinkedinId());
         }
+
+
         Long userId = currentUser.getUserId();
+        ProfileUserEquipped equipped = profileUserEquippedRepository.findByUserId(currentUser.getUserId())
+                .orElseThrow(() -> new ProfileUserEquippedNotFoundException("장착 정보를 찾을 수 없습니다"));
 
         return ProfileResponse.from(
                 currentUser,
@@ -114,6 +125,7 @@ public class ProfileServiceImpl implements ProfileService {
                 commentService.countMyComments(userId),
                 heartService.countMyHearts(userId),
                 heartService.getMyReceivedLikeCount(),
+                equipped,
                 fileService::resolveFileUrl
         );
     }
@@ -188,5 +200,12 @@ public class ProfileServiceImpl implements ProfileService {
             case 1 -> 3;
             default -> throw new ValidationException("잘못된 학번입니다.");
         };
+    }
+
+    // 유저 포인트 조회
+    @Override
+    public int getUserPoint() {
+        User currentUser = authService.getCurrentUser();
+        return currentUser.getUserPoint();
     }
 }

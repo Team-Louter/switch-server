@@ -15,6 +15,8 @@ import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.auth.service.EmailService;
 import kr.it.louter.domain.auth.service.RedisService;
 import kr.it.louter.domain.auth.service.ValidationService;
+import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
+import kr.it.louter.domain.profile.repository.ProfileUserEquippedRepository;
 import kr.it.louter.global.exception.AuthenticationException;
 import kr.it.louter.global.properties.AwsS3Properties;
 import lombok.RequiredArgsConstructor;
@@ -42,6 +44,7 @@ public class AuthServiceImpl implements AuthService {
     private final RedisService redisService;
     private final EmailService emailService;
     private final AwsS3Properties awsS3Properties;
+    private final ProfileUserEquippedRepository profileUserEquippedRepository; // 유저 생성시 ProfileUserEquipped 에 row를 추가하기 위한 의존성 주입
 
     @Override
     @Transactional
@@ -79,6 +82,11 @@ public class AuthServiceImpl implements AuthService {
                 .build();
 
         userRepository.save(user);
+
+        ProfileUserEquipped equipped = ProfileUserEquipped.builder()
+                .user(user)
+                .build();
+        profileUserEquippedRepository.save(equipped);
     }
 
     @Override

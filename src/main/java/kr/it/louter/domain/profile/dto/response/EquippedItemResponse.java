@@ -1,0 +1,31 @@
+package kr.it.louter.domain.profile.dto.response;
+
+import kr.it.louter.domain.profile.entity.ItemType;
+import kr.it.louter.domain.profile.entity.ProfileItem;
+import lombok.Builder;
+import lombok.Getter;
+
+@Getter
+@Builder
+public class EquippedItemResponse {
+    private Long itemId;
+    private ItemType itemType;
+    private String itemName;
+    private String valueColor;
+    private String valueImageUrl;
+    private String valueText;
+
+    public static EquippedItemResponse from(ProfileItem item) {
+        if (item == null) {
+            return null;
+        }
+        return EquippedItemResponse.builder()
+                .itemId(item.getItemId())
+                .itemType(item.getItemType())
+                .itemName(item.getItemName())
+                .valueColor(item.getValueColor())
+                .valueImageUrl(item.getValueImageUrl())
+                .valueText(item.getValueText())
+                .build();
+    }
+}
