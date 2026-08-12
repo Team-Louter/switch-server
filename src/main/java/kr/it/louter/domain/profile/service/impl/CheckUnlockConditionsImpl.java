@@ -31,7 +31,7 @@ public class CheckUnlockConditionsImpl implements CheckUnlockConditions {
             return true;
         }
         for ( UnlockCondition unlockCondition : unlockConditionList ) {
-            long currentCount = getUserActivityCount(currentUser, unlockCondition.getConditionType());
+            long currentCount = getUserActivityCount(currentUser, unlockCondition.getUnlockConditionType());
 
             if (currentCount < unlockCondition.getRequiredCount()) {
                 return false;

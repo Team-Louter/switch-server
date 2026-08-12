@@ -19,7 +19,7 @@ public class UnlockCondition {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "unlock_condition_type", nullable = false)
-    private UnlockConditionType conditionType;
+    private UnlockConditionType unlockConditionType;
 
     @Column(name = "required_count", nullable = false)
     private int requiredCount;
