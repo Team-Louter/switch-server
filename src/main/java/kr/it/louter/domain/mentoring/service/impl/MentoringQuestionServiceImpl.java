@@ -15,7 +15,9 @@ import kr.it.louter.domain.mentoring.repository.MentoringQuestionRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringRepository;
 import kr.it.louter.domain.mentoring.service.MentoringQuestionService;
 import kr.it.louter.domain.notification.entity.NotiType;
+import kr.it.louter.domain.notification.entity.NotificationTargetType;
 import kr.it.louter.domain.notification.service.NotiDispatchService;
+import kr.it.louter.domain.notification.service.NotificationContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -70,6 +72,13 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
         question.setFiles(mentoringFiles);
         mentoringQuestionRepository.save(question);
 
+        NotificationContext notificationContext = NotificationContext.actor(
+                user,
+                NotificationTargetType.MENTORING_QUESTION,
+                question.getQuestionId(),
+                mentoring.getMentoringId()
+        );
+
         mentoringMemberRepository.findAllByMentoring(mentoring)
                 .stream()
                 .map(MentoringMember::getUser)
@@ -78,7 +87,8 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
                             receiver,
                             NotiType.MENTORING,
                             "새 멘토링 질문이 등록되었습니다.",
-                            question.getContent()
+                            question.getContent(),
+                            notificationContext
                         ));
 
         return MentoringQuestionResponse.from(question, fileService::resolveFileUrl);
