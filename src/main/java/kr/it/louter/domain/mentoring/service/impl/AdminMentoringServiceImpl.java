@@ -38,7 +38,7 @@ public class AdminMentoringServiceImpl implements AdminMentoringService {
 
     @Override
     public AdminMentoringOverviewResponse getOverview() {
-        int attentionMentors = (int)loadMentors()
+        int attentionMentors = (int) loadMentorData()
                 .stream()
                 .filter(mentor -> (mentor.getState() == MentorState.DELAYED)
                         || (mentor.getState() == MentorState.INACTIVE))
@@ -54,7 +54,7 @@ public class AdminMentoringServiceImpl implements AdminMentoringService {
 
     @Override
     public List<AdminMentoringMentorsResponse> getMentors(String mentorName, MentorState state) {
-        return loadMentors()
+        return loadMentorData()
                 .stream()
                 .filter(mentor -> {
                     if (mentorName == null || mentorName.isBlank()) {
@@ -93,7 +93,7 @@ public class AdminMentoringServiceImpl implements AdminMentoringService {
             String questionTitle,
             QuestionStatus status
     ) {
-        MentorData mentor = loadMentors().stream()
+        MentorData mentor = loadMentorData().stream()
                 .filter(data -> data.getUser()
                         .getUserId()
                         .equals(mentorId)
@@ -180,7 +180,7 @@ public class AdminMentoringServiceImpl implements AdminMentoringService {
                 .build();
     }
 
-    private List<MentorData> loadMentors() {
+    private List<MentorData> loadMentorData() {
         List<User> mentors = userRepository.findAllByRole(Role.MENTOR);
 
         List<MentoringMember> mentorMembers = memberRepository.findAllByRole(Role.MENTOR);
