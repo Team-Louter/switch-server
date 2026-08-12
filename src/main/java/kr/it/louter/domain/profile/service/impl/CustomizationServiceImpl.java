@@ -36,7 +36,7 @@ public class CustomizationServiceImpl implements CustomizationService {
     private final CheckUnlockConditions checkUnlockConditions;
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public CustomizePageResponse getCustomizePage() {
         User currentUser = authService.getCurrentUser();
         Long userId = currentUser.getUserId();
