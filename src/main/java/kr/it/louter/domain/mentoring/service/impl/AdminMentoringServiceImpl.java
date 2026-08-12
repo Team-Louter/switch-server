@@ -30,11 +30,11 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class AdminMentoringServiceImpl implements AdminMentoringService {
-    private UserRepository userRepository;
-    private MentoringMemberRepository memberRepository;
-    private MentoringQuestionRepository questionRepository;
-    private MentoringMessageRepository messageRepository;
-    private FileService fileService;
+    private final UserRepository userRepository;
+    private final MentoringMemberRepository memberRepository;
+    private final MentoringQuestionRepository questionRepository;
+    private final MentoringMessageRepository messageRepository;
+    private final FileService fileService;
 
     @Override
     public AdminMentoringOverviewResponse getOverview() {
