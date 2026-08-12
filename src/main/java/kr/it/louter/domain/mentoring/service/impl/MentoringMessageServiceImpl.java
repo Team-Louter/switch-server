@@ -1,6 +1,5 @@
 package kr.it.louter.domain.mentoring.service.impl;
 
-import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.file.service.FileService;
@@ -35,7 +34,6 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
     private final NotiDispatchService notiDispatchService;
     private final FileService fileService;
 
-    // 메세지 생 및 파일 저장
     @Override
     @Transactional
     public MentoringMessageResponse createMessage(CreateMessageRequest request){
@@ -93,7 +91,6 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
         return MentoringMessageResponse.from(message, fileService::resolveFileUrl);
     }
 
-    // 전체 메세지 조회
     @Override
     @Transactional(readOnly = true)
     public List<MentoringMessageResponse> getMessages() {
@@ -102,7 +99,6 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
                 .toList();
     }
 
-    // 메세지 개별 조회
     @Override
     @Transactional(readOnly = true)
     public MentoringMessageResponse getMessage(Long messageId) {
@@ -112,7 +108,6 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
         return MentoringMessageResponse.from(message, fileService::resolveFileUrl);
     }
 
-    // 메세지 내용 수정 (파일 수정 불가)
     @Override
     @Transactional
     public MentoringMessageResponse updateMessage(Long messageId, UpdateMessageRequest request) {
@@ -155,7 +150,6 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
         return MentoringMessageResponse.from(message, fileService::resolveFileUrl);
     }
 
-    // 메세지 삭제
     @Override
     @Transactional
     public void deleteMessage(Long messageId) {

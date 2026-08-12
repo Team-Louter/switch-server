@@ -36,7 +36,6 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
     private final NotiDispatchService notiDispatchService;
     private final FileService fileService;
 
-    // 질문 생성 및 파일 첨부
     @Override
     @Transactional
     public MentoringQuestionResponse createQuestion(CreateQuestionRequest request) {
@@ -52,7 +51,6 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
                 .content(request.getContent())
                 .build();
 
-        // 파일 존재 시 url 저장
         List<MentoringFile> mentoringFiles = request.getFiles() == null
                 ? List.of()
                 : request.getFiles().stream()
@@ -84,7 +82,6 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
         return MentoringQuestionResponse.from(question, fileService::resolveFileUrl);
     }
 
-    // 전체 질문 목록 조회
     @Override
     @Transactional(readOnly = true)
     public List<MentoringQuestionResponse> getQuestions() {
@@ -94,7 +91,6 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
                 .toList();
     }
 
-    // 질문 개별 조회
     @Override
     @Transactional(readOnly = true)
     public MentoringQuestionResponse getQuestion(Long questionId) {
@@ -104,7 +100,6 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
         return MentoringQuestionResponse.from(question, fileService::resolveFileUrl);
     }
 
-    // 질문 수정
     @Override
     @Transactional
     public MentoringQuestionResponse updateQuestion(Long questionId, UpdateQuestionRequest request) {
@@ -148,16 +143,11 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
         return MentoringQuestionResponse.from(question, fileService::resolveFileUrl);
     }
 
-    // 질문 삭제
     @Override
     @Transactional
     public void deleteQuestion(Long questionId) {
         MentoringQuestion question = mentoringQuestionRepository.findById(questionId)
-                .orElseThrow(() ->
-                        new MentoringQuestionNotFoundException(
-                                "해당 질문을 찾을 수 없습니다."
-                        )
-                );
+                .orElseThrow(() -> new MentoringQuestionNotFoundException("해당 질문을 찾을 수 없습니다."));
 
         List<MentoringMessage> messages =
                 mentoringMessageRepository.findAllByQuestion(question);
@@ -176,7 +166,6 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
         fileService.deleteAfterCommit(fileKeys);
     }
 
-    // 질문 상태 변경
     @Override
     @Transactional
     public void updateStatus(Long questionId, QuestionStatus status) {
@@ -185,7 +174,6 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
         question.setStatus(status);
     }
 
-    // 특정 멘티의 질문 조회
     @Override
     @Transactional(readOnly = true)
     public List<MentoringQuestionResponse> getQuestionsByMentee(Long mentoringId, Long userId) {

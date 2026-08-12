@@ -1,11 +1,9 @@
 package kr.it.louter.domain.mentoring.repository;
 
-import jakarta.persistence.Entity;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.mentoring.entity.MentoringMessage;
 import kr.it.louter.domain.mentoring.entity.MentoringQuestion;
 import kr.it.louter.domain.mentoring.entity.QuestionStatus;
-import org.aspectj.weaver.patterns.TypePatternQuestions;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

@@ -8,7 +8,6 @@ import kr.it.louter.domain.mentoring.entity.MentorState;
 import kr.it.louter.domain.mentoring.entity.QuestionStatus;
 import kr.it.louter.domain.mentoring.service.AdminMentoringService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

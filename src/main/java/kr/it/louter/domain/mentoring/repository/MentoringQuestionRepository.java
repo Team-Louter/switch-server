@@ -1,6 +1,5 @@
 package kr.it.louter.domain.mentoring.repository;
 
-import jdk.jshell.Snippet;
 import kr.it.louter.domain.mentoring.entity.MentoringQuestion;
 import kr.it.louter.domain.mentoring.entity.QuestionStatus;
 import org.springframework.data.jpa.repository.EntityGraph;

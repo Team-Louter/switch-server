@@ -1,6 +1,5 @@
 package kr.it.louter.domain.mentoring.repository;
 
-import jakarta.persistence.Entity;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.mentoring.entity.Mentoring;
 import kr.it.louter.domain.mentoring.entity.MentoringMember;
