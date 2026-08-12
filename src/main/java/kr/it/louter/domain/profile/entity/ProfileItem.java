@@ -53,6 +53,5 @@ public class ProfileItem {
             joinColumns = @JoinColumn(name = "item_id")
     )
     @Builder.Default
-    @Column(name = "unlock_conditions", nullable = false)
     private List<UnlockCondition> unlockConditions = new ArrayList<>();
 }
