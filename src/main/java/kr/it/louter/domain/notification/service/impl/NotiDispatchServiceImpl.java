@@ -4,7 +4,10 @@ import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.notification.entity.NotiType;
 import kr.it.louter.domain.notification.entity.NotificationSetting;
 import kr.it.louter.domain.notification.repository.NotiSetRepository;
+import kr.it.louter.domain.notification.service.EmailNotificationService;
+import kr.it.louter.domain.notification.service.InAppNotificationService;
 import kr.it.louter.domain.notification.service.NotiDispatchService;
+import kr.it.louter.domain.notification.service.NotificationContext;
 import kr.it.louter.domain.notification.service.PushNotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -14,11 +17,17 @@ import org.springframework.stereotype.Service;
 public class NotiDispatchServiceImpl implements NotiDispatchService {
     private final NotiSetRepository notiSetRepository;
     private final PushNotificationService pushNotificationService;
-    private final InAppNotificationServiceImpl inAppNotificationService;
-    private final EmailNotificationServiceImpl emailNotificationService;
+    private final InAppNotificationService inAppNotificationService;
+    private final EmailNotificationService emailNotificationService;
 
     @Override
-    public void send(User receiver, NotiType notiType, String title, String content) {
+    public void send(
+            User receiver,
+            NotiType notiType,
+            String title,
+            String content,
+            NotificationContext context
+    ) {
         if (receiver == null) {
             return;
         }
@@ -33,7 +42,7 @@ public class NotiDispatchServiceImpl implements NotiDispatchService {
         }
 
         if (setting.getInAppEnabled()) {
-            inAppNotificationService.save(receiver, notiType, title, content);
+            inAppNotificationService.save(receiver, notiType, title, content, context);
         }
 
         if (setting.getEmailEnabled()) {

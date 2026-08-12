@@ -17,7 +17,9 @@ import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.heart.repository.HeartRepository;
 import kr.it.louter.domain.nickname.service.NicknameService;
 import kr.it.louter.domain.notification.entity.NotiType;
+import kr.it.louter.domain.notification.entity.NotificationTargetType;
 import kr.it.louter.domain.notification.service.NotiDispatchService;
+import kr.it.louter.domain.notification.service.NotificationContext;
 import kr.it.louter.domain.post.entity.Post;
 import kr.it.louter.domain.post.exception.ForbiddenAccessException;
 import kr.it.louter.domain.post.exception.PostNotFoundException;
@@ -82,11 +84,26 @@ public class CommentServiceImpl implements CommentService {
         User receiver = parent != null ? parent.getUser() : post.getUser();
 
         if (receiver != null && !receiver.getUserId().equals(currentUser.getUserId())) {
+            NotificationContext notificationContext = Boolean.TRUE.equals(comment.getIsAnonymous())
+                    ? NotificationContext.anonymous(
+                            comment.getAnonymousName(),
+                            NotificationTargetType.COMMENT,
+                            comment.getCommentId(),
+                            post.getPostId()
+                    )
+                    : NotificationContext.actor(
+                            currentUser,
+                            NotificationTargetType.COMMENT,
+                            comment.getCommentId(),
+                            post.getPostId()
+                    );
+
             notiDispatchService.send(
                     receiver,
                     NotiType.COMMENT,
-                    "새 댓글이 달렸습니다.",
-                    comment.getContent()
+                    "새 댓글이 달렸습니다",
+                    comment.getContent(),
+                    notificationContext
             );
         }
         return CommentResponse.from(

@@ -4,8 +4,10 @@ import jakarta.persistence.*;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.global.common.BaseEntity;
 import lombok.*;
+import org.hibernate.annotations.DynamicUpdate;
 
 @Entity
+@DynamicUpdate
 @Getter
 @Setter
 @AllArgsConstructor

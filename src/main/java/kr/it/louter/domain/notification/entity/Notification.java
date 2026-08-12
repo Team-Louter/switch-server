@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.global.common.BaseEntity;
 import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDateTime;
 
@@ -11,9 +13,21 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @AllArgsConstructor
-@RequiredArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Builder
-@Table(name = "notifications")
+@Table(
+        name = "notifications",
+        indexes = {
+                @Index(
+                        name = "idx_notifications_user_created",
+                        columnList = "user_id, created_at, notification_id"
+                ),
+                @Index(
+                        name = "idx_notifications_user_read",
+                        columnList = "user_id, is_read"
+                )
+        }
+)
 public class Notification extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -40,4 +54,26 @@ public class Notification extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "actor_id")
+    @OnDelete(action = OnDeleteAction.SET_NULL)
+    private User actor;
+
+    @Column(name = "actor_anonymous", nullable = false)
+    @Builder.Default
+    private Boolean actorAnonymous = false;
+
+    @Column(name = "actor_display_name", length = 50)
+    private String actorDisplayName;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "target_type", length = 40)
+    private NotificationTargetType targetType;
+
+    @Column(name = "target_id")
+    private Long targetId;
+
+    @Column(name = "target_parent_id")
+    private Long targetParentId;
 }
