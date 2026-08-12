@@ -14,6 +14,8 @@ public class MentoringMessageResponse {
     private Long messageId;
     private Long questionId;
     private Long userId;
+    private String userName;
+    private String profileImageUrl;
     private String content;
     private List<MentoringFileResponse> files;
     private LocalDateTime createdAt;
@@ -31,6 +33,8 @@ public class MentoringMessageResponse {
                 .messageId(message.getMessageId())
                 .questionId(message.getQuestion().getQuestionId())
                 .userId(message.getUser().getUserId())
+                .userName(message.getUser().getUserName())
+                .profileImageUrl(fileUrlResolver.apply(message.getUser().getProfileImageUrl()))
                 .content(message.getContent())
                 .files(files)
                 .createdAt(message.getCreatedAt())
