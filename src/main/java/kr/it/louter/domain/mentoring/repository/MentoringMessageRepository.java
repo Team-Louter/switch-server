@@ -48,29 +48,21 @@ public interface MentoringMessageRepository extends JpaRepository<MentoringMessa
     );
 
     @Query("""
-
-            SELECT DISTINCT m
-          FROM MentoringMessage m
-          JOIN FETCH m.question q
-          JOIN FETCH m.user u
-          WHERE q.status = :status
-            AND m.createdAt = (
-                SELECT MAX(m2.createdAt)
-                FROM MentoringMessage m2
-                WHERE m2.question = q
-            )
-            AND m.createdAt <= :standard
-            AND EXISTS (
-                SELECT mm.memberId
-                FROM MentoringMember mm
-                WHERE mm.mentoring = q.mentoring
-                  AND mm.user = m.user
-                  AND mm.role = :mentorRole
-            )
-            """)
+        SELECT DISTINCT m
+        FROM MentoringMessage m
+        JOIN FETCH m.question q
+        JOIN FETCH m.user u
+        WHERE q.status = :status
+          AND m.createdAt = (
+              SELECT MAX(m2.createdAt)
+              FROM MentoringMessage m2
+              WHERE m2.question = q
+          )
+          AND m.user <> q.user
+          AND m.createdAt <= :standard
+        """)
     List<MentoringMessage> findAutoClosedCandidates(
             @Param("status") QuestionStatus status,
-            @Param("mentorRole") Role mentorRole,
             @Param("standard") LocalDateTime standard
     );
 
