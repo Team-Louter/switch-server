@@ -82,6 +82,7 @@ public class AuthServiceImpl implements AuthService {
                 .userEmail(userEmail)
                 .userProvider(provider)
                 .profileImageUrl(defaultProfileKey)
+                .userPoint(0)
                 .build();
 
         userRepository.save(user);
@@ -188,6 +189,9 @@ public class AuthServiceImpl implements AuthService {
         user.setGeneration(determineGenerationByStudentId(request.getStudentId()));
         user.setStudentId(request.getStudentId());
         user.setRole(role);
+        if (user.getUserPoint() == null) {
+            user.setUserPoint(0);
+        }
         user.setRegistered(true);
         userRepository.save(user);
     }

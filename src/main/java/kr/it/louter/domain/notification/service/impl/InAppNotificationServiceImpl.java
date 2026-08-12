@@ -95,6 +95,23 @@ public class InAppNotificationServiceImpl implements InAppNotificationService {
 
     @Override
     @Transactional
+    public void unreadNotification(Long notificationId) {
+        User currentUser = authService.getCurrentUser();
+
+        Notification notification = notiRepository.findByNotificationIdAndUser_UserId(
+                        notificationId,
+                        currentUser.getUserId()
+                )
+                .orElseThrow(() -> new NotificationNotFoundException("해당 알림을 찾을 수 없습니다."));
+
+        if (Boolean.TRUE.equals(notification.getIsRead())) {
+            notification.setIsRead(false);
+            notification.setReadAt(null);
+        }
+    }
+
+    @Override
+    @Transactional
     public int readAllNotifications() {
         User currentUser = authService.getCurrentUser();
 

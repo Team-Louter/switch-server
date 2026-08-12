@@ -10,7 +10,6 @@ import java.util.Optional;
 
 @Repository
 public interface ProfileUserEquippedRepository extends JpaRepository<ProfileUserEquipped, Long> {
-    // 장착된 아이템 조회
     @Query("""
     select p from ProfileUserEquipped p
     left join fetch p.equippedBorder

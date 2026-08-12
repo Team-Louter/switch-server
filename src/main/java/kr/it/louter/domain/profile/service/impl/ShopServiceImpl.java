@@ -40,26 +40,21 @@ public class ShopServiceImpl implements ShopService {
     public ShopItemListResponse getShopItems(ItemType type) {
         List<ProfileItem> items = profileItemRepository.findAll();
 
-        // type = null -> 전체 조회
         if (type != null) {
             items = items.stream()
                     .filter(item -> item.getItemType() == type)
                     .toList();
         }
 
-        // 유저 및 id 조회
         User user = authService.getCurrentUser();
         Long userId = user.getUserId();
 
-        // 소유중인 아이템 id 세트 만들기
         Set<Long> ownedItemIds = new HashSet<>(
                 profileUserInventoryRepository.findItemIdsByUserId(userId));
 
-        // 장착중인 아이템 id 조회
         ProfileUserEquipped equipped = profileUserEquippedRepository.findByUserId(userId).orElse(null);
         Set<Long> equippedItemIds = collectEquippedItemIds(equipped);
 
-        // 포인트 조회
         int userPoint = user.getUserPoint();
 
         List<ShopItemResponse> itemResponses = items.stream()
