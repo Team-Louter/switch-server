@@ -3,6 +3,7 @@ package kr.it.louter.domain.profile.dto.response;
 import kr.it.louter.domain.auth.entity.Major;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -28,13 +29,14 @@ public class ProfileResponse {
     private Long commentCount;
     private Long likedPostCount;
     private Long receivedLikeCount;
+    private EquippedItemsResponse equippedItems;
 
-    public static ProfileResponse from(User user, long postCount, long commentCount, long likedPostCount, long receivedLikeCount) {
-        return from(user, postCount, commentCount, likedPostCount, receivedLikeCount, Function.identity());
+    public static ProfileResponse from(User user, long postCount, long commentCount, long likedPostCount, long receivedLikeCount, ProfileUserEquipped equippedItems) {
+        return from(user, postCount, commentCount, likedPostCount, receivedLikeCount, equippedItems, Function.identity());
     }
 
     public static ProfileResponse from(User user, long postCount, long commentCount, long likedPostCount,
-                                       long receivedLikeCount, Function<String, String> fileUrlResolver) {
+                                       long receivedLikeCount, ProfileUserEquipped equippedItems , Function<String, String> fileUrlResolver) {
         return ProfileResponse.builder()
                 .userId(user.getUserId())
                 .userName(user.getUserName())
@@ -51,6 +53,7 @@ public class ProfileResponse {
                 .commentCount(commentCount)
                 .likedPostCount(likedPostCount)
                 .receivedLikeCount(receivedLikeCount)
+                .equippedItems(EquippedItemsResponse.from(equippedItems))
                 .build();
     }
 }
