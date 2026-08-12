@@ -53,8 +53,15 @@ public class InAppNotificationController {
     }
 
     @PutMapping("/{notificationId}/read")
+    @Operation(summary = "개별 알림 읽음 처리")
     public void readNotification(@PathVariable Long notificationId) {
         inAppNotificationService.readNotification(notificationId);
+    }
+
+    @PutMapping("/{notificationId}/unread")
+    @Operation(summary = "개별 알림 읽지 않음 처리")
+    public void unreadNotification(@PathVariable Long notificationId) {
+        inAppNotificationService.unreadNotification(notificationId);
     }
 
     @DeleteMapping("/{notificationId}")
