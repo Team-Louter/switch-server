@@ -2,6 +2,8 @@ package kr.it.louter.domain.notification.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import kr.it.louter.domain.notification.dto.response.NotificationResponse;
+import kr.it.louter.domain.notification.dto.response.ReadAllNotificationsResponse;
+import kr.it.louter.domain.notification.dto.response.UnreadNotificationCountResponse;
 import kr.it.louter.domain.notification.service.InAppNotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
@@ -32,6 +34,22 @@ public class InAppNotificationController {
             ) Pageable pageable
     ) {
         return inAppNotificationService.getNotifications(pageable);
+    }
+
+    @GetMapping("/unread-count")
+    @Operation(summary = "미확인 알림 개수 조회")
+    public UnreadNotificationCountResponse getUnreadCount() {
+        return new UnreadNotificationCountResponse(
+                inAppNotificationService.getUnreadCount()
+        );
+    }
+
+    @PutMapping("/read-all")
+    @Operation(summary = "모든 미확인 알림 읽음 처리")
+    public ReadAllNotificationsResponse readAllNotifications() {
+        return new ReadAllNotificationsResponse(
+                inAppNotificationService.readAllNotifications()
+        );
     }
 
     @PutMapping("/{notificationId}/read")

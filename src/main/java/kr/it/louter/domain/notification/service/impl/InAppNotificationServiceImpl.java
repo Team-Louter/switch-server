@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Slf4j
 @Service
@@ -29,6 +30,7 @@ public class InAppNotificationServiceImpl implements InAppNotificationService {
     private final FileService fileService;
     private final AwsS3Properties awsS3Properties;
     private static final int MAX_CONTENT_LENGTH= 300;
+    private static final ZoneId SERVICE_ZONE = ZoneId.of("Asia/Seoul");
 
     @Override
     @Transactional
@@ -87,8 +89,29 @@ public class InAppNotificationServiceImpl implements InAppNotificationService {
 
         if (!notification.getIsRead()) {
             notification.setIsRead(true);
-            notification.setReadAt(LocalDateTime.now());
+            notification.setReadAt(LocalDateTime.now(SERVICE_ZONE));
         }
+    }
+
+    @Override
+    @Transactional
+    public int readAllNotifications() {
+        User currentUser = authService.getCurrentUser();
+
+        return notiRepository.markAllAsRead(
+                currentUser.getUserId(),
+                LocalDateTime.now(SERVICE_ZONE)
+        );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long getUnreadCount() {
+        User currentUser = authService.getCurrentUser();
+
+        return notiRepository.countByUser_UserIdAndIsReadFalse(
+                currentUser.getUserId()
+        );
     }
 
     @Override

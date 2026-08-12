@@ -19,5 +19,9 @@ public interface InAppNotificationService {
 
     void readNotification(Long notificationId);
 
+    int readAllNotifications();
+
+    long getUnreadCount();
+
     void deleteNotification(Long notificationId);
 }
