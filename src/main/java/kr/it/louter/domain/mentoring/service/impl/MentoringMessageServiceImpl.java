@@ -48,8 +48,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
             throw new MentoringQuestionAlreadyClosedException("종료된 질문에는 메시지를 작성할 수 없습니다.");
         }
 
-        MentoringMember writer = mentoringMemberRepository
-                .findByMentoringAndUser_UserId(question.getMentoring(), user.getUserId())
+        mentoringMemberRepository.findByMentoringAndUser_UserId(question.getMentoring(), user.getUserId())
                 .orElseThrow(() -> new NotMentoringMemberException("해당 멘토링 방의 멤버가 아닙니다."));
 
         MentoringMessage message = MentoringMessage.builder()
@@ -78,11 +77,7 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
 
         Boolean writtenByQuestioner = question.getUser().getUserId().equals(user.getUserId());
 
-        if (writtenByQuestioner) {
-            question.setStatus(QuestionStatus.PAUSED);
-        } else {
-            question.setStatus(QuestionStatus.ACTIVE);
-        }
+        question.setStatus(writtenByQuestioner ? QuestionStatus.PAUSED : QuestionStatus.ACTIVE);
 
         mentoringMemberRepository.findAllByMentoring(question.getMentoring())
                 .stream()
