@@ -15,7 +15,6 @@ public class EquippedItemResponse {
     private String valueImageUrl;
     private String valueText;
 
-    // 장착 아이템의 표시 정보를 응답 형태로 변환한다.
     public static EquippedItemResponse from(ProfileItem item) {
         if (item == null) {
             return null;

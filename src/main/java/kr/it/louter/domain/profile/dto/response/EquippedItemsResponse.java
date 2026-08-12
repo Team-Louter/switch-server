@@ -11,7 +11,7 @@ public class EquippedItemsResponse {
     private EquippedItemResponse border;
     private EquippedItemResponse title;
 
-    // 장착 정보가 없거나 일부 슬롯이 비어 있어도 안전하게 응답을 만든다.
+
     public static EquippedItemsResponse from(ProfileUserEquipped equipped) {
         return EquippedItemsResponse.builder()
                 .nameColor(EquippedItemResponse.from(equipped.getEquippedNameColor()))
