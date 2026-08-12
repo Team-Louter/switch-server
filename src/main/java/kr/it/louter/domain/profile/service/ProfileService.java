@@ -17,4 +17,7 @@ public interface ProfileService {
     boolean verifyAndDelete(String inputCode);
 
     int determineGenerationByStudentId(Integer studentId);
+
+    // 유저 포인트 조회
+    int getUserPoint();
 }
