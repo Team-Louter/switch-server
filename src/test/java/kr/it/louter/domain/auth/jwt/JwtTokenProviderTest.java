@@ -1,5 +1,7 @@
 package kr.it.louter.domain.auth.jwt;
 
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -22,13 +24,29 @@ class JwtTokenProviderTest {
         String accessToken = provider.generateAccessToken(1L, "STUDENT");
         String refreshToken = provider.generateRefreshToken(1L);
 
+        assertThat(getTokenLifetime(provider, accessToken))
+                .isEqualTo(ACCESS_EXPIRATION);
+        assertThat(getTokenLifetime(provider, refreshToken))
+                .isEqualTo(REFRESH_EXPIRATION);
         assertThat(provider.getExpiration(accessToken))
-                .isBetween(ACCESS_EXPIRATION - 1_000L, ACCESS_EXPIRATION);
+                .isPositive()
+                .isLessThanOrEqualTo(ACCESS_EXPIRATION);
         assertThat(provider.getExpiration(refreshToken))
-                .isBetween(REFRESH_EXPIRATION - 1_000L, REFRESH_EXPIRATION);
+                .isPositive()
+                .isLessThanOrEqualTo(REFRESH_EXPIRATION);
         assertThat(provider.getAccessTokenExpiration())
                 .isEqualTo(ACCESS_EXPIRATION);
         assertThat(provider.getRefreshTokenExpiration())
                 .isEqualTo(REFRESH_EXPIRATION);
+    }
+
+    private long getTokenLifetime(JwtTokenProvider provider, String token) {
+        Claims claims = Jwts.parserBuilder()
+                .setSigningKey(provider.key)
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+
+        return claims.getExpiration().getTime() - claims.getIssuedAt().getTime();
     }
 }
