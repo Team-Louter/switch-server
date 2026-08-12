@@ -84,4 +84,10 @@ public class ProfileController {
         }
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("인증 실패");
     }
+
+    @GetMapping("/points")
+    public int getUserPoint() {
+        return profileService.getUserPoint();
+    }
+
 }

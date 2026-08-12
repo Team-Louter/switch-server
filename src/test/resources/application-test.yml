@@ -41,7 +41,8 @@ spring:
 
 jwt:
   secret: "qwertyuiopasdfghjklzxcvbnmqazwsxedcrfvtgbyhnujmikol"
-  expiration: 60000000
+  access-expiration: 3600000
+  refresh-expiration: 604800000
 
 file:
   upload-dir: /tmp/louter/files

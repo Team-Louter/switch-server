@@ -79,6 +79,9 @@ public class User extends BaseEntity {
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
 
+    @Column(name = "user_point")
+    private Integer userPoint;
+
     // 유도 속성. 학번으로 학년, 반, 번호 추출
     @Transient
     public int getGrade() {

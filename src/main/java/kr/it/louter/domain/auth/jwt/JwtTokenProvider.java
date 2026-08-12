@@ -10,9 +10,13 @@ import java.util.Date;
 public class JwtTokenProvider extends JwtUtil{
     private final Long refreshTokenExpiration;
 
-    public JwtTokenProvider(String secretKey, Long expiration) {
-        super(secretKey, expiration);
-        this.refreshTokenExpiration = expiration * 7;
+    public JwtTokenProvider(
+            String secretKey,
+            Long accessTokenExpiration,
+            Long refreshTokenExpiration
+    ) {
+        super(secretKey, accessTokenExpiration);
+        this.refreshTokenExpiration = refreshTokenExpiration;
     }
 
     public String generateAccessToken(Long userId, String role) {
@@ -100,5 +104,9 @@ public class JwtTokenProvider extends JwtUtil{
 
     public Long getRefreshTokenExpiration() {
         return refreshTokenExpiration;
+    }
+
+    public Long getAccessTokenExpiration() {
+        return expiration;
     }
 }

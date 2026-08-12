@@ -1,6 +1,7 @@
 package kr.it.louter.domain.auth.service.impl;
 
 import kr.it.louter.domain.auth.dto.request.GoogleExtraRequest;
+import kr.it.louter.domain.auth.dto.OAuthLoginResult;
 import kr.it.louter.domain.auth.dto.request.LoginRequest;
 import kr.it.louter.domain.auth.dto.request.ResetPasswordRequest;
 import kr.it.louter.domain.auth.dto.request.SignupRequest;
@@ -13,8 +14,11 @@ import kr.it.louter.domain.auth.jwt.JwtUtil;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.auth.service.EmailService;
+import kr.it.louter.domain.auth.service.OAuthCodeService;
 import kr.it.louter.domain.auth.service.RedisService;
 import kr.it.louter.domain.auth.service.ValidationService;
+import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
+import kr.it.louter.domain.profile.repository.ProfileUserEquippedRepository;
 import kr.it.louter.global.exception.AuthenticationException;
 import kr.it.louter.global.properties.AwsS3Properties;
 import lombok.RequiredArgsConstructor;
@@ -40,8 +44,10 @@ public class AuthServiceImpl implements AuthService {
     private final ValidationService validationService;
     private final JwtUtil jwtUtil;
     private final RedisService redisService;
+    private final OAuthCodeService oauthCodeService;
     private final EmailService emailService;
     private final AwsS3Properties awsS3Properties;
+    private final ProfileUserEquippedRepository profileUserEquippedRepository; // 유저 생성시 ProfileUserEquipped 에 row를 추가하기 위한 의존성 주입
 
     @Override
     @Transactional
@@ -76,9 +82,15 @@ public class AuthServiceImpl implements AuthService {
                 .userEmail(userEmail)
                 .userProvider(provider)
                 .profileImageUrl(defaultProfileKey)
+                .userPoint(0)
                 .build();
 
         userRepository.save(user);
+
+        ProfileUserEquipped equipped = ProfileUserEquipped.builder()
+                .user(user)
+                .build();
+        profileUserEquippedRepository.save(equipped);
     }
 
     @Override
@@ -105,16 +117,27 @@ public class AuthServiceImpl implements AuthService {
 
         userRepository.updateLastLoginAt(user.getUserId(), LocalDateTime.now());
 
-        String accessToken = jwtTokenProvider.generateAccessToken(user.getUserId(), user.getRole().name());
-        String refreshToken = jwtTokenProvider.generateRefreshToken(user.getUserId());
+        return issueTokens(user);
+    }
 
-        String rtKey = "RefreshToken:" + user.getUserId();
-        redisService.setRefreshToken(rtKey, refreshToken, jwtTokenProvider.getRefreshTokenExpiration());
-        Map<String, String> tokens = new HashMap<>();
-        tokens.put("access_token", accessToken);
-        tokens.put("refresh_token", refreshToken);
+    @Override
+    @Transactional
+    public OAuthLoginResult exchangeGoogleOAuthCode(String code) {
+        Long userId = oauthCodeService.consume(code);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new OAuthFlowException(
+                        "OAUTH_USER_NOT_FOUND",
+                        "OAuth 사용자 정보를 찾을 수 없습니다."
+                ));
 
-        return tokens;
+        userRepository.updateLastLoginAt(user.getUserId(), LocalDateTime.now());
+        Map<String, String> tokens = issueTokens(user);
+
+        return new OAuthLoginResult(
+                user,
+                tokens.get("access_token"),
+                tokens.get("refresh_token")
+        );
     }
 
     @Override
@@ -166,6 +189,9 @@ public class AuthServiceImpl implements AuthService {
         user.setGeneration(determineGenerationByStudentId(request.getStudentId()));
         user.setStudentId(request.getStudentId());
         user.setRole(role);
+        if (user.getUserPoint() == null) {
+            user.setUserPoint(0);
+        }
         user.setRegistered(true);
         userRepository.save(user);
     }
@@ -244,5 +270,27 @@ public class AuthServiceImpl implements AuthService {
         userRepository.save(user);
 
         redisService.deleteRefreshToken(key);
+    }
+
+    private Map<String, String> issueTokens(User user) {
+        String accessToken = jwtTokenProvider.generateAccessToken(
+                user.getUserId(),
+                user.getRole().name()
+        );
+        String refreshToken = jwtTokenProvider.generateRefreshToken(
+                user.getUserId()
+        );
+
+        String rtKey = "RefreshToken:" + user.getUserId();
+        redisService.setRefreshToken(
+                rtKey,
+                refreshToken,
+                jwtTokenProvider.getRefreshTokenExpiration()
+        );
+
+        Map<String, String> tokens = new HashMap<>();
+        tokens.put("access_token", accessToken);
+        tokens.put("refresh_token", refreshToken);
+        return tokens;
     }
 }

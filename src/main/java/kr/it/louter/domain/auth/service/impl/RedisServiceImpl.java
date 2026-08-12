@@ -23,6 +23,11 @@ public class RedisServiceImpl implements RedisService {
     }
 
     @Override
+    public String getAndDelete(String key) {
+        return redisTemplate.opsForValue().getAndDelete(key);
+    }
+
+    @Override
     public void deleteRefreshToken(String key) {
         redisTemplate.delete(key);
     }

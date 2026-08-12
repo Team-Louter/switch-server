@@ -16,7 +16,9 @@ import kr.it.louter.domain.mentoring.repository.MentoringMessageRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringQuestionRepository;
 import kr.it.louter.domain.mentoring.service.MentoringMessageService;
 import kr.it.louter.domain.notification.entity.NotiType;
+import kr.it.louter.domain.notification.entity.NotificationTargetType;
 import kr.it.louter.domain.notification.service.NotiDispatchService;
+import kr.it.louter.domain.notification.service.NotificationContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -77,6 +79,13 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
 
         question.setStatus(writtenByQuestioner ? QuestionStatus.PAUSED : QuestionStatus.ACTIVE);
 
+        NotificationContext notificationContext = NotificationContext.actor(
+                user,
+                NotificationTargetType.MENTORING_MESSAGE,
+                message.getMessageId(),
+                question.getQuestionId()
+        );
+
         mentoringMemberRepository.findAllByMentoring(question.getMentoring())
                 .stream()
                 .map(MentoringMember::getUser)
@@ -84,8 +93,9 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
                 .forEach(receiver -> notiDispatchService.send(
                         receiver,
                         NotiType.MENTORING,
-                        "새 멘토링 메시지가 등록되었습니다.",
-                        message.getContent()
+                        "새 멘토링 메시지가 등록되었습니다",
+                        message.getContent(),
+                        notificationContext
                 ));
 
         return MentoringMessageResponse.from(message, fileService::resolveFileUrl);

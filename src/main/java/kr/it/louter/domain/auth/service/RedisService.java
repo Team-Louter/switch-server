@@ -5,6 +5,8 @@ public interface RedisService {
 
     String getRefreshToken(String key);
 
+    String getAndDelete(String key);
+
     void deleteRefreshToken(String key);
 
     void addToBlacklist(String token, long expiration);

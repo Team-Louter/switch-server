@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.List;
 
 @Slf4j
@@ -20,6 +22,7 @@ public class TurnstileVerificationServiceImpl implements TurnstileVerificationSe
             "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
     private static final int MAX_TOKEN_LENGTH = 2048;
+    private static final int MIN_BYPASS_TOKEN_LENGTH = 64;
 
     private final RestClient restClient;
     private final TurnstileProperties properties;
@@ -35,6 +38,14 @@ public class TurnstileVerificationServiceImpl implements TurnstileVerificationSe
     @Override
     public void verify(String token, String expectedAction) {
         validateToken(token);
+
+        if (isSwaggerBypassToken(token)) {
+            log.warn(
+                    "Turnstile Swagger bypass accepted: expectedAction={}",
+                    expectedAction
+            );
+            return;
+        }
 
         SiteverifyResponse response;
 
@@ -76,9 +87,15 @@ public class TurnstileVerificationServiceImpl implements TurnstileVerificationSe
         if (!response.success() || !actionMatches || !hostnameMatches) {
             log.warn(
                     "Turnstile verification rejected: success={}, " +
-                            "actionMatches={}, hostnameMatches={}, errorCodes={}",
+                            "returnedAction={}, expectedAction={}, actionMatches={}, " +
+                            "returnedHostname={}, allowedHostnames={}, hostnameMatches={}, " +
+                            "errorCodes={}",
                     response.success(),
+                    response.action(),
+                    expectedAction,
                     actionMatches,
+                    response.hostname(),
+                    properties.getAllowedHostnames(),
                     hostnameMatches,
                     safeErrorCodes(response.errorCodes())
             );
@@ -97,6 +114,23 @@ public class TurnstileVerificationServiceImpl implements TurnstileVerificationSe
             log.warn("Turnstile verification rejected: token too long");
             throw new TurnstileVerificationException();
         }
+    }
+
+    private boolean isSwaggerBypassToken(String token) {
+        if (!properties.isSwaggerBypassEnabled()) {
+            return false;
+        }
+
+        String configuredToken = properties.getSwaggerBypassToken();
+        if (configuredToken == null
+                || configuredToken.length() < MIN_BYPASS_TOKEN_LENGTH) {
+            return false;
+        }
+
+        return MessageDigest.isEqual(
+                configuredToken.getBytes(StandardCharsets.UTF_8),
+                token.getBytes(StandardCharsets.UTF_8)
+        );
     }
 
     private List<String> safeErrorCodes(List<String> errorCodes) {

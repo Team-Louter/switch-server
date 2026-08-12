@@ -21,4 +21,8 @@ public class TurnstileProperties {
 
     @NotEmpty
     private Set<String> allowedHostnames = Set.of();
+
+    private boolean swaggerBypassEnabled = false;
+
+    private String swaggerBypassToken = "";
 }
