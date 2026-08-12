@@ -211,69 +211,42 @@ public class AdminMentoringServiceImpl implements AdminMentoringService {
 
             Map<Long, MentoringMessage> latestMessages = getLatestMessages(questions);
 
-            MentorState mentorState =
-                    calculateMentorState(
-                            mentor.getUserId(),
-                            questions,
-                            latestMessages
-                    );
-
-            result.add(
-                    new MentorData(
-                            mentor,
-                            questions,
-                            recentActivities.get(
-                                    mentor.getUserId()
-                            ),
-                            mentorState
-                    )
+            MentorState mentorState = calculateMentorState(
+                    mentor.getUserId(),
+                    questions,
+                    latestMessages
             );
+
+            result.add(new MentorData(mentor, questions, recentActivities.get(mentor.getUserId()), mentorState));
         }
 
         return result;
     }
 
-    private List<MentoringQuestion> getQuestions(
-            List<Long> mentoringIds
-    ) {
+    private List<MentoringQuestion> getQuestions(List<Long> mentoringIds) {
         if (mentoringIds.isEmpty()) {
             return List.of();
         }
 
-        return questionRepository
-                .findAllByMentoring_MentoringIdInOrderByCreatedAtDesc(
-                        mentoringIds
-                );
+        return questionRepository.findAllByMentoring_MentoringIdInOrderByCreatedAtDesc(mentoringIds);
     }
 
-    private Map<Long, LocalDateTime> getRecentActivities(
-            List<Long> mentorIds
-    ) {
+    private Map<Long, LocalDateTime> getRecentActivities(List<Long> mentorIds) {
         if (mentorIds.isEmpty()) {
             return Map.of();
         }
 
-        return messageRepository
-                .findRecentActivities(
-                        mentorIds,
-                        Role.MENTOR
-                )
+        return messageRepository.findRecentActivities(mentorIds, Role.MENTOR)
                 .stream()
                 .collect(
                         Collectors.toMap(
-                                MentoringMessageRepository
-                                        .MentorRecentActivity
-                                        ::getMentorId,
-                                MentoringMessageRepository
-                                        .MentorRecentActivity
-                                        ::getRecentActivity
+                                MentoringMessageRepository.MentorRecentActivity::getMentorId,
+                                MentoringMessageRepository.MentorRecentActivity::getRecentActivity
                         )
                 );
     }
 
-    private Map<Long, MentoringMessage> getLatestMessages(
-            List<MentoringQuestion> questions
-    ) {
+    private Map<Long, MentoringMessage> getLatestMessages(List<MentoringQuestion> questions) {
         List<Long> questionIds = questions.stream()
                 .map(MentoringQuestion::getQuestionId)
                 .toList();
@@ -282,26 +255,18 @@ public class AdminMentoringServiceImpl implements AdminMentoringService {
             return Map.of();
         }
 
-        return messageRepository
-                .findAllByQuestion_QuestionIdInOrderByCreatedAtDesc(
-                        questionIds
-                )
+        return messageRepository.findAllByQuestion_QuestionIdInOrderByCreatedAtDesc(questionIds)
                 .stream()
                 .collect(
                         Collectors.toMap(
-                                message ->
-                                        message.getQuestion()
-                                                .getQuestionId(),
+                                message -> message.getQuestion().getQuestionId(),
                                 Function.identity(),
                                 (first, second) -> first
                         )
                 );
     }
 
-    private Map<Long, List<MentoringMessage>>
-    getMessagesByQuestion(
-            List<MentoringQuestion> questions
-    ) {
+    private Map<Long, List<MentoringMessage>> getMessagesByQuestion(List<MentoringQuestion> questions) {
         List<Long> questionIds = questions.stream()
                 .map(MentoringQuestion::getQuestionId)
                 .toList();
@@ -310,16 +275,11 @@ public class AdminMentoringServiceImpl implements AdminMentoringService {
             return Map.of();
         }
 
-        return messageRepository
-                .findAllByQuestion_QuestionIdInOrderByCreatedAtDesc(
-                        questionIds
-                )
+        return messageRepository.findAllByQuestion_QuestionIdInOrderByCreatedAtDesc(questionIds)
                 .stream()
                 .collect(
                         Collectors.groupingBy(
-                                message ->
-                                        message.getQuestion()
-                                                .getQuestionId()
+                                message -> message.getQuestion().getQuestionId()
                         )
                 );
     }
@@ -328,23 +288,13 @@ public class AdminMentoringServiceImpl implements AdminMentoringService {
             MentoringQuestion question,
             Long mentorId
     ) {
-        return question.getStatus() == QuestionStatus.PAUSED
-                && !question.getUser()
-                .getUserId()
-                .equals(mentorId);
+        return (question.getStatus() == QuestionStatus.PAUSED) &&
+                (!question.getUser().getUserId().equals(mentorId));
     }
 
-    private int countWaitingQuestions(
-            List<MentoringQuestion> questions,
-            Long mentorId
-    ) {
+    private int countWaitingQuestions(List<MentoringQuestion> questions, Long mentorId) {
         return (int) questions.stream()
-                .filter(question ->
-                        isWaitingForMentor(
-                                question,
-                                mentorId
-                        )
-                )
+                .filter(question -> isWaitingForMentor(question, mentorId))
                 .count();
     }
 
