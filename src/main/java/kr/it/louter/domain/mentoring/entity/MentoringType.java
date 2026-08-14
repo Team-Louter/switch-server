@@ -1,6 +1,6 @@
 package kr.it.louter.domain.mentoring.entity;
 
-public enum Target {
+public enum MentoringType {
     QUESTION,
     MESSAGE
 }

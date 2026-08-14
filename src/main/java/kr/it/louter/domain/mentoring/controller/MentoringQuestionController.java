@@ -4,7 +4,7 @@ import jakarta.validation.Valid;
 import kr.it.louter.domain.mentoring.dto.request.CreateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateQuestionRequest;
 import kr.it.louter.domain.mentoring.dto.response.MentoringQuestionResponse;
-import kr.it.louter.domain.mentoring.entity.Status;
+import kr.it.louter.domain.mentoring.entity.QuestionStatus;
 import kr.it.louter.domain.mentoring.service.MentoringQuestionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -28,7 +28,7 @@ public class MentoringQuestionController {
     @PatchMapping("/{questionId}/status")
     public ResponseEntity<Void> updateStatus(
             @PathVariable Long questionId,
-            @RequestParam Status status
+            @RequestParam QuestionStatus status
     ) {
         mentoringQuestionService.updateStatus(questionId, status);
         return ResponseEntity.ok().build();

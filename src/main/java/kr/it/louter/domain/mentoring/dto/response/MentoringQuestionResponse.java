@@ -1,7 +1,7 @@
 package kr.it.louter.domain.mentoring.dto.response;
 
 import kr.it.louter.domain.mentoring.entity.MentoringQuestion;
-import kr.it.louter.domain.mentoring.entity.Status;
+import kr.it.louter.domain.mentoring.entity.QuestionStatus;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -15,7 +15,9 @@ public class MentoringQuestionResponse {
     private Long questionId;
     private Long mentoringId;
     private Long userId;
-    private Status status;
+    private String userName;
+    private String profileImageUrl;
+    private QuestionStatus status;
     private String title;
     private String content;
     private List<MentoringFileResponse> files;
@@ -34,6 +36,8 @@ public class MentoringQuestionResponse {
                 .questionId(question.getQuestionId())
                 .mentoringId(question.getMentoring().getMentoringId())
                 .userId(question.getUser().getUserId())
+                .userName(question.getUser().getUserName())
+                .profileImageUrl(fileUrlResolver.apply(question.getUser().getProfileImageUrl()))
                 .status(question.getStatus())
                 .title(question.getTitle())
                 .content(question.getContent())

@@ -23,7 +23,7 @@ public class MentoringFile {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "target_type")
-    private Target targetType;
+    private MentoringType targetType;
 
     @Column(name = "target_id")
     private Long targetId;

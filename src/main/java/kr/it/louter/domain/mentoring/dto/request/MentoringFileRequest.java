@@ -1,15 +1,13 @@
 package kr.it.louter.domain.mentoring.dto.request;
 
-import kr.it.louter.domain.mentoring.entity.Target;
+import kr.it.louter.domain.mentoring.entity.MentoringType;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.util.List;
 
 @Getter
 @Setter
 public class MentoringFileRequest {
-    private Target targetType;
+    private MentoringType targetType;
     private Long targetId;
     private String fileUrl;
     private String fileName;
