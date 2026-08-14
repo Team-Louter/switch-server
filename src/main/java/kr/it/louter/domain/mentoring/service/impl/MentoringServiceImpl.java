@@ -34,7 +34,6 @@ public class MentoringServiceImpl implements MentoringService {
     private final MentoringFileRepository mentoringFileRepository;
     private final FileService fileService;
 
-    // 멘토링 방 생성 및 멤버 등록
     @Override
     @Transactional
     public MentoringResponse createMentoring(MentoringRequest request) {
@@ -42,7 +41,6 @@ public class MentoringServiceImpl implements MentoringService {
 
         List<User> invitedUsers = userRepository.findAllById(request.getMemberIds());
 
-        // 이름 미입력시 자동 생성
         String name = resolveName(request.getMentoringName(), currentUser, invitedUsers);
 
         Mentoring mentoring = Mentoring.builder()
@@ -58,7 +56,6 @@ public class MentoringServiceImpl implements MentoringService {
         return MentoringResponse.from(mentoring);
     }
 
-    // 내가 속한 멘토링 방 목록 조회
     @Override
     @Transactional(readOnly = true)
     public List<MentoringResponse> getMentorings() {
@@ -69,7 +66,6 @@ public class MentoringServiceImpl implements MentoringService {
                 .toList();
     }
 
-    // 멘토링 방 멤버 조회(mentor, mentee 구분)
     @Override
     @Transactional(readOnly = true)
     public List<MentoringMemberResponse> getMembers(Long mentoringId, Role role) {
@@ -82,7 +78,6 @@ public class MentoringServiceImpl implements MentoringService {
                 .toList();
     }
 
-    // 멘토링 방 이름 수정
     @Override
     @Transactional
     public MentoringResponse updateMentoring(Long mentoringId, MentoringRequest request) {
@@ -95,18 +90,15 @@ public class MentoringServiceImpl implements MentoringService {
             mentoring.setMentoringName(request.getMentoringName());
         }
 
-        // 현재 멤버 조회
         List<MentoringMember> currentMembers = mentoringMemberRepository.findAllByMentoring((mentoring));
         List<Long> currentMemberIds = currentMembers.stream()
                 .map(m -> m.getUser().getUserId())
                 .toList();
 
-        // 멤버 추가
         List<Long> toAdd = request.getMemberIds().stream()
                 .filter(id -> !currentMemberIds.contains(id))
                 .toList();
 
-        // 멤버 삭제
         List<Long> toDelete = currentMemberIds.stream()
                 .filter(id -> !request.getMemberIds().contains(id))
                 .toList();
@@ -122,7 +114,6 @@ public class MentoringServiceImpl implements MentoringService {
         return MentoringResponse.from(mentoring);
     }
 
-    // 멘토링 방 삭제 (멤버 전체 삭제 후 방 삭제)
     @Override
     @Transactional
     public void deleteMentoring(Long mentoringId) {
@@ -148,7 +139,6 @@ public class MentoringServiceImpl implements MentoringService {
         mentoringMemberRepository.save(member);
     }
 
-    // 방 이름 결정
     private String resolveName(String requestedName, User currentUser, List<User> invitedUsers) {
         if (requestedName != null && !requestedName.isBlank()) {
             return requestedName;

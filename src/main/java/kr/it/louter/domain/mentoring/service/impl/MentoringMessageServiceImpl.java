@@ -6,12 +6,11 @@ import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.mentoring.dto.request.CreateMessageRequest;
 import kr.it.louter.domain.mentoring.dto.request.UpdateMessageRequest;
 import kr.it.louter.domain.mentoring.dto.response.MentoringMessageResponse;
-import kr.it.louter.domain.mentoring.entity.MentoringFile;
-import kr.it.louter.domain.mentoring.entity.MentoringMember;
-import kr.it.louter.domain.mentoring.entity.MentoringMessage;
-import kr.it.louter.domain.mentoring.entity.MentoringQuestion;
+import kr.it.louter.domain.mentoring.entity.*;
 import kr.it.louter.domain.mentoring.exception.MentoringMessageNotFoundException;
+import kr.it.louter.domain.mentoring.exception.MentoringQuestionAlreadyClosedException;
 import kr.it.louter.domain.mentoring.exception.MentoringQuestionNotFoundException;
+import kr.it.louter.domain.mentoring.exception.NotMentoringMemberException;
 import kr.it.louter.domain.mentoring.repository.MentoringMemberRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringMessageRepository;
 import kr.it.louter.domain.mentoring.repository.MentoringQuestionRepository;
@@ -37,7 +36,6 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
     private final NotiDispatchService notiDispatchService;
     private final FileService fileService;
 
-    // 메세지 생 및 파일 저장
     @Override
     @Transactional
     public MentoringMessageResponse createMessage(CreateMessageRequest request){
@@ -45,6 +43,13 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
 
         MentoringQuestion question = mentoringQuestionRepository.findById(request.getQuestionId())
                 .orElseThrow(() -> new MentoringQuestionNotFoundException("질문을 찾을 수 없습니다."));
+
+        if (question.getStatus() == QuestionStatus.DONE) {
+            throw new MentoringQuestionAlreadyClosedException("종료된 질문에는 메시지를 작성할 수 없습니다.");
+        }
+
+        mentoringMemberRepository.findByMentoringAndUser_UserId(question.getMentoring(), user.getUserId())
+                .orElseThrow(() -> new NotMentoringMemberException("해당 멘토링 방의 멤버가 아닙니다."));
 
         MentoringMessage message = MentoringMessage.builder()
                 .question(question)
@@ -67,7 +72,12 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
                 .toList();
 
         message.setFiles(mentoringFiles);
+
         mentoringMessageRepository.save(message);
+
+        Boolean writtenByQuestioner = question.getUser().getUserId().equals(user.getUserId());
+
+        question.setStatus(writtenByQuestioner ? QuestionStatus.PAUSED : QuestionStatus.ACTIVE);
 
         NotificationContext notificationContext = NotificationContext.actor(
                 user,
@@ -91,7 +101,6 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
         return MentoringMessageResponse.from(message, fileService::resolveFileUrl);
     }
 
-    // 전체 메세지 조회
     @Override
     @Transactional(readOnly = true)
     public List<MentoringMessageResponse> getMessages() {
@@ -100,7 +109,6 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
                 .toList();
     }
 
-    // 메세지 개별 조회
     @Override
     @Transactional(readOnly = true)
     public MentoringMessageResponse getMessage(Long messageId) {
@@ -110,7 +118,6 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
         return MentoringMessageResponse.from(message, fileService::resolveFileUrl);
     }
 
-    // 메세지 내용 수정 (파일 수정 불가)
     @Override
     @Transactional
     public MentoringMessageResponse updateMessage(Long messageId, UpdateMessageRequest request) {
@@ -153,7 +160,6 @@ public class MentoringMessageServiceImpl implements MentoringMessageService {
         return MentoringMessageResponse.from(message, fileService::resolveFileUrl);
     }
 
-    // 메세지 삭제
     @Override
     @Transactional
     public void deleteMessage(Long messageId) {
