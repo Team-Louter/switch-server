@@ -38,7 +38,7 @@ public class AdminMentoringServiceImpl implements AdminMentoringService {
 
     @Override
     public AdminMentoringOverviewResponse getOverview() {
-        int attentionMentors = (int) loadMentorData()
+        int attentionMentors = (int) loadMentorsData()
                 .stream()
                 .filter(mentor -> (mentor.getState() == MentorState.DELAYED)
                         || (mentor.getState() == MentorState.INACTIVE))
@@ -54,7 +54,7 @@ public class AdminMentoringServiceImpl implements AdminMentoringService {
 
     @Override
     public List<AdminMentoringMentorsResponse> getMentors(String mentorName, MentorState state) {
-        return loadMentorData()
+        return loadMentorsData()
                 .stream()
                 .filter(mentor -> {
                     if (mentorName == null || mentorName.isBlank()) {
@@ -93,13 +93,7 @@ public class AdminMentoringServiceImpl implements AdminMentoringService {
             String questionTitle,
             QuestionStatus status
     ) {
-        MentorData mentor = loadMentorData().stream()
-                .filter(data -> data.getUser()
-                        .getUserId()
-                        .equals(mentorId)
-                )
-                .findFirst()
-                .orElseThrow(() -> new UserNotFoundException("해당 멘토를 찾을 수 없습니다."));
+        MentorData mentor = loadMentorData(mentorId);
 
         Map<Long, List<MentoringMessage>> messagesByQuestion = getMessagesByQuestion(mentor.getQuestions());
 
@@ -180,7 +174,7 @@ public class AdminMentoringServiceImpl implements AdminMentoringService {
                 .build();
     }
 
-    private List<MentorData> loadMentorData() {
+    private List<MentorData> loadMentorsData() {
         List<User> mentors = userRepository.findAllByRole(Role.MENTOR);
 
         List<MentoringMember> mentorMembers = memberRepository.findAllByRole(Role.MENTOR);
@@ -221,6 +215,31 @@ public class AdminMentoringServiceImpl implements AdminMentoringService {
         }
 
         return result;
+    }
+
+    private MentorData loadMentorData(Long mentorId) {
+        User mentor = userRepository.findByIdWithMajors(mentorId)
+                .filter(user -> user.getRole() == Role.MENTOR)
+                .orElseThrow(() -> new UserNotFoundException("해당 멘토를 찾을 수 없습니다."));
+
+        List<MentoringMember> members = memberRepository.findAllByUser_UserIdAndRole(mentorId, Role.MENTOR);
+
+        List<Long> mentorIds = members.stream()
+                .map(member -> member.getMentoring().getMentoringId())
+                .distinct()
+                .toList();
+
+        List<MentoringQuestion> questions = getQuestions(mentorIds);
+
+        Map<Long, MentoringMessage> latestMessage = getLatestMessages(questions);
+
+        MentorState mentorState = calculateMentorState(mentorId, questions, latestMessage);
+
+        LocalDateTime recentActivity = getRecentActivities(List.of(mentorId)).get(mentorId);
+
+        return new MentorData(mentor, questions, recentActivity, mentorState);
+
+
     }
 
     private List<MentoringQuestion> getQuestions(List<Long> mentoringIds) {
