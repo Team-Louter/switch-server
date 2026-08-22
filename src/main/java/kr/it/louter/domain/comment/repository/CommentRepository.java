@@ -14,19 +14,14 @@ import java.util.List;
 
 @Repository
 public interface CommentRepository extends JpaRepository<Comment, Long> {
-    // 부모 댓글만 조회
     List<Comment> findByPost_PostIdAndParentIsNullOrderByCreatedAtAsc(Long postId);
 
-    // 대댓글 조회
     List<Comment> findByParent_CommentIdOrderByCreatedAtAsc(Long commentId);
 
-    // 특정 유저가 작성한 댓글 조회
     Page<Comment> findByUser_UserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
 
-    // 특정 게시글의 전체 댓글 수
     int countByPost_PostId(Long postId);
 
-    // 게시글별 댓글 수 일괄 조회
     @Query("""
         select c.post.postId as postId, count(c) as totalCount
         from Comment c
@@ -35,9 +30,30 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     """)
     List<PostCountProjection> findCommentCountsByPostIds(@Param("postIds") Collection<Long> postIds);
 
-    // 자손 노드 수
     int countByParent_CommentId(Long commentId);
 
-    // 특정 유저가 작성한 댓글 개수 조회
     long countByUser_UserId(Long userId);
+
+    @Query(value = """
+        WITH RECURSIVE descendants AS (
+            SELECT c.comment_id
+            FROM comments c
+            WHERE c.parent_id = :commentId
+              AND c.post_id = :postId
+
+            UNION ALL
+
+            SELECT c.comment_id
+            FROM comments c
+            INNER JOIN descendants d
+                ON c.parent_id = d.comment_id
+            WHERE c.post_id = :postId
+        )
+        SELECT COUNT(*)
+        FROM descendants
+        """, nativeQuery = true)
+    long countAllDescendants(
+            @Param("postId") Long postId,
+            @Param("commentId") Long commentId
+    );
 }

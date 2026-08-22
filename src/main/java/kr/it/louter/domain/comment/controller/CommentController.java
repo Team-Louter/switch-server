@@ -3,6 +3,7 @@ package kr.it.louter.domain.comment.controller;
 import jakarta.validation.Valid;
 import kr.it.louter.domain.comment.dto.request.CreateCommentRequest;
 import kr.it.louter.domain.comment.dto.request.UpdateCommentRequest;
+import kr.it.louter.domain.comment.dto.response.CommentReplyCountResponse;
 import kr.it.louter.domain.comment.dto.response.CommentResponse;
 import kr.it.louter.domain.comment.service.CommentService;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,11 @@ public class CommentController {
     @GetMapping("/{commentId}/replies")
     public List<CommentResponse> getReplies(@PathVariable Long postId, @PathVariable Long commentId) {
         return commentService.getReplies(postId, commentId);
+    }
+
+    @GetMapping("/{commentId}/total-reply-count")
+    public CommentReplyCountResponse getTotalReplyCount(@PathVariable Long postId, @PathVariable Long commentId) {
+        return commentService.getTotalReplyCount(postId, commentId);
     }
 
     @PutMapping("/{commentId}")
