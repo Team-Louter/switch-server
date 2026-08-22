@@ -10,6 +10,7 @@ import kr.it.louter.domain.nickname.service.NicknameService;
 import kr.it.louter.domain.post.dto.request.PostRequest;
 import kr.it.louter.domain.post.dto.response.MyPostResponse;
 import kr.it.louter.domain.post.dto.response.PostResponse;
+import kr.it.louter.domain.post.dto.response.PostStatsResponse;
 import kr.it.louter.domain.post.entity.Post;
 import kr.it.louter.domain.post.entity.PostCategory;
 import kr.it.louter.domain.post.entity.PostFile;
@@ -212,6 +213,18 @@ public class PostServiceImpl implements PostService {
         boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), postId);
         postRepository.increaseViewers(postId);
         return PostResponse.from(post, likeCount, commentCount, isHearted, fileService::resolveFileUrl);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PostStatsResponse getPostStats(Long postId) {
+        Post post = postRepository.findByPostId(postId)
+                .orElseThrow(() ->
+                        new PostNotFoundException("해당 게시글을 찾을 수 없습니다."));
+
+        int likeCount = heartRepository.countByPost_PostId(postId);
+
+        return PostStatsResponse.from(post, likeCount);
     }
 
     // 게시글 검색

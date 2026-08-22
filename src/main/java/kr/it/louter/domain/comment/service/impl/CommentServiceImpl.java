@@ -5,6 +5,7 @@ import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.comment.dto.request.CreateCommentRequest;
 import kr.it.louter.domain.comment.dto.request.UpdateCommentRequest;
+import kr.it.louter.domain.comment.dto.response.CommentReplyCountResponse;
 import kr.it.louter.domain.comment.dto.response.CommentResponse;
 import kr.it.louter.domain.comment.dto.response.MyCommentResponse;
 import kr.it.louter.domain.comment.entity.Comment;
@@ -166,6 +167,24 @@ public class CommentServiceImpl implements CommentService {
     @Transactional(readOnly = true)
     public long countMyComments(Long userId) {
         return commentRepository.countByUser_UserId(userId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CommentReplyCountResponse getTotalReplyCount(Long postId, Long commentId) {
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new PostNotFoundException("해당 게시글을 찾을 수 없습니다."));
+
+        Comment comment = commentRepository.findById(commentId)
+                .orElseThrow(() -> new CommentNotFoundException("해당 댓글을 찾을 수 없습니다."));
+
+        if (!comment.getPost().getPostId().equals(postId)) {
+            throw new CommentNotInPostException("해당 게시글의 댓글이 아닙니다.");
+        }
+
+        long count = commentRepository.countAllDescendants(postId, commentId);
+
+        return CommentReplyCountResponse.from(comment, count);
     }
 
     // 댓글 수정

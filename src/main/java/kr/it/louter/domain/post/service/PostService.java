@@ -3,6 +3,7 @@ package kr.it.louter.domain.post.service;
 import kr.it.louter.domain.post.dto.request.PostRequest;
 import kr.it.louter.domain.post.dto.response.MyPostResponse;
 import kr.it.louter.domain.post.dto.response.PostResponse;
+import kr.it.louter.domain.post.dto.response.PostStatsResponse;
 import kr.it.louter.domain.post.entity.PostCategory;
 import kr.it.louter.domain.post.entity.PostTag;
 import org.springframework.data.domain.Page;
@@ -26,6 +27,8 @@ public interface PostService {
 
     // 하나의 게시글 상세 조회
     PostResponse getPost(Long postId);
+
+    PostStatsResponse getPostStats(Long postId);
 
     // 게시글 검색
     Page<PostResponse> searchPostsByKeyword(String keyword, Pageable pageable);

@@ -3,6 +3,7 @@ package kr.it.louter.domain.comment.service;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.comment.dto.request.CreateCommentRequest;
 import kr.it.louter.domain.comment.dto.request.UpdateCommentRequest;
+import kr.it.louter.domain.comment.dto.response.CommentReplyCountResponse;
 import kr.it.louter.domain.comment.dto.response.CommentResponse;
 import kr.it.louter.domain.comment.dto.response.MyCommentResponse;
 import kr.it.louter.domain.post.entity.Post;
@@ -29,6 +30,8 @@ public interface CommentService {
 
     // 특정 유저가 작성한 게시글 개수 조회
     long countMyComments(Long userId);
+
+    CommentReplyCountResponse getTotalReplyCount(Long postId, Long commentId);
 
     // 댓글 수정
     CommentResponse updateComment(Long postId, Long commentId, UpdateCommentRequest request);
