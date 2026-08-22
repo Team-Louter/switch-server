@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import kr.it.louter.domain.post.dto.request.PostRequest;
 import kr.it.louter.domain.post.dto.response.PostResponse;
+import kr.it.louter.domain.post.dto.response.PostStatsResponse;
 import kr.it.louter.domain.post.entity.PostCategory;
 import kr.it.louter.domain.post.entity.PostTag;
 import kr.it.louter.domain.post.service.PostService;
@@ -58,6 +59,11 @@ public class PostController {
     @GetMapping("/{postId}")
     public PostResponse getPost(@PathVariable Long postId) {
         return postService.getPost(postId);
+    }
+
+    @GetMapping("/{postId}/stats")
+    public PostStatsResponse getPostStats(@PathVariable Long postId) {
+        return postService.getPostStats(postId);
     }
 
     @GetMapping("/search")
