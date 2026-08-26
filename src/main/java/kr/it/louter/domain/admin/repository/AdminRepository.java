@@ -12,7 +12,8 @@ import java.util.List;
 public interface AdminRepository extends JpaRepository<User, Long> {
     @Query("""
         select u from User u
-        where (:keyword is null
+        where u.role != Role.STUDENT
+          and (:keyword is null
             or u.userName like concat('%', :keyword, '%')
             or cast(u.studentId as string) like concat('%', :keyword, '%'))
     """)
