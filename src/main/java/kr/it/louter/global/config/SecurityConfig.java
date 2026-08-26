@@ -111,7 +111,8 @@ public class SecurityConfig {
 
         configuration.setAllowedOrigins(List.of(
                 "https://switch.louter.site",
-                "http://localhost:5173"
+                "http://localhost:5173",
+                "https://api.louter.site"
         ));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
