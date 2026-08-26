@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.util.List;
+import java.util.function.Function;
 
 @Getter
 @Builder
@@ -22,13 +23,17 @@ public class ProfileItemResponse {
     private List<UnlockCondition> unlockConditions;
 
     public static ProfileItemResponse from(ProfileItem item) {
+        return from(item, Function.identity());
+    }
+
+    public static ProfileItemResponse from(ProfileItem item, Function<String, String> fileUrlResolver) {
         return ProfileItemResponse.builder()
                 .itemId(item.getItemId())
                 .itemType(item.getItemType())
                 .itemName(item.getItemName())
-                .thumbnailUrl(item.getThumbnailUrl())
+                .thumbnailUrl(fileUrlResolver.apply(item.getThumbnailUrl()))
                 .valueColor(item.getValueColor())
-                .valueImageUrl(item.getValueImageUrl())
+                .valueImageUrl(fileUrlResolver.apply(item.getValueImageUrl()))
                 .valueText(item.getValueText())
                 .itemPrice(item.getItemPrice())
                 .unlockConditions(item.getUnlockConditions())

@@ -2,6 +2,7 @@ package kr.it.louter.domain.profile.service.impl;
 
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
+import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.profile.dto.request.EquipItemRequest;
 import kr.it.louter.domain.profile.dto.response.ProfileItemCardResponse;
 import kr.it.louter.domain.profile.dto.response.CustomizePageResponse;
@@ -34,6 +35,7 @@ public class CustomizationServiceImpl implements CustomizationService {
     private final ProfileUserInventoryRepository profileUserInventoryRepository;
     private final ProfileUserEquippedRepository profileUserEquippedRepository;
     private final CheckUnlockConditions checkUnlockConditions;
+    private final FileService fileService;
 
     @Override
     @Transactional(readOnly = true)
@@ -56,18 +58,18 @@ public class CustomizationServiceImpl implements CustomizationService {
         List<ProfileItem> ownedItems = profileItemRepository.findAllById(ownedItemIds);
 
         List<ProfileItemCardResponse> ownedItemCards = ownedItems.stream()
-                .map(ProfileItemCardResponse::from)
+                .map(item -> ProfileItemCardResponse.from(item, fileService::resolveFileUrl))
                 .toList();
 
         List<ProfileItemCardResponse> purchasableItemCards = allItems.stream()
                 .filter(item -> !ownedItemIds.contains(item.getItemId()))
                 .filter(item -> checkUnlockConditions.isUnlocked(item.getUnlockConditions()))
                 .filter(item -> item.getItemPrice() <= userPoint)
-                .map(ProfileItemCardResponse::from)
+                .map(item -> ProfileItemCardResponse.from(item, fileService::resolveFileUrl))
                 .collect(Collectors.toList());
 
         return CustomizePageResponse.builder()
-                .equippedItems(EquippedItemsResponse.from(equipped))
+                .equippedItems(EquippedItemsResponse.from(equipped, fileService::resolveFileUrl))
                 .ownedItems(ownedItemCards)
                 .purchasableItems(purchasableItemCards)
                 .build();
@@ -103,6 +105,6 @@ public class CustomizationServiceImpl implements CustomizationService {
         }
 
         profileUserEquippedRepository.save(equipped);
-        return EquippedItemsResponse.from(equipped);
+        return EquippedItemsResponse.from(equipped, fileService::resolveFileUrl);
     }
 }

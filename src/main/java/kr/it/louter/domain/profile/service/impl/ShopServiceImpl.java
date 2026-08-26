@@ -3,6 +3,7 @@ package kr.it.louter.domain.profile.service.impl;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
+import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.profile.dto.response.ProfileItemResponse;
 import kr.it.louter.domain.profile.dto.response.ShopItemListResponse;
 import kr.it.louter.domain.profile.dto.response.ShopItemResponse;
@@ -34,6 +35,7 @@ public class ShopServiceImpl implements ShopService {
     private final AuthService authService;
     private final UserRepository userRepository;
     private final CheckUnlockConditions checkUnlockConditions;
+    private final FileService fileService;
 
     @Override
     @Transactional(readOnly = true)
@@ -62,7 +64,8 @@ public class ShopServiceImpl implements ShopService {
                         item,
                         ownedItemIds.contains(item.getItemId()),
                         equippedItemIds.contains(item.getItemId()),
-                        isPurchasable(item, ownedItemIds.contains(item.getItemId()), userPoint)
+                        isPurchasable(item, ownedItemIds.contains(item.getItemId()), userPoint),
+                        fileService::resolveFileUrl
                 ))
                 .toList();
 
@@ -132,7 +135,7 @@ public class ShopServiceImpl implements ShopService {
                 .build();
         profileUserInventoryRepository.save(inventory);
 
-        ProfileItemResponse itemResponse = ProfileItemResponse.from(item);
+        ProfileItemResponse itemResponse = ProfileItemResponse.from(item, fileService::resolveFileUrl);
 
         return itemResponse;
     }

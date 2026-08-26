@@ -53,7 +53,7 @@ public class ProfileResponse {
                 .commentCount(commentCount)
                 .likedPostCount(likedPostCount)
                 .receivedLikeCount(receivedLikeCount)
-                .equippedItems(EquippedItemsResponse.from(equippedItems))
+                .equippedItems(EquippedItemsResponse.from(equippedItems, fileUrlResolver))
                 .build();
     }
 }

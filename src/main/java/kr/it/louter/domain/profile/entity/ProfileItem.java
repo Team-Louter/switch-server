@@ -34,8 +34,7 @@ public class ProfileItem {
     private String valueColor;
 
     @Column(name = "value_image_url", length = 2048)
-    @Builder.Default
-    private String valueImageUrl = "https://api.louter.site/files/download/67f96f60-ba6e-4e5a-add0-e117e6e56f9f.png";
+    private String valueImageUrl;
 
     @Column(name = "value_text", length = 100)
     private String valueText;
