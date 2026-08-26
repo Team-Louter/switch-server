@@ -5,6 +5,8 @@ import kr.it.louter.domain.profile.entity.ProfileItem;
 import lombok.Builder;
 import lombok.Getter;
 
+import java.util.function.Function;
+
 @Getter
 @Builder
 public class ProfileItemCardResponse {
@@ -15,11 +17,15 @@ public class ProfileItemCardResponse {
     private Integer itemPrice;
 
     public static ProfileItemCardResponse from(ProfileItem item) {
+        return from(item, Function.identity());
+    }
+
+    public static ProfileItemCardResponse from(ProfileItem item, Function<String, String> fileUrlResolver) {
         return ProfileItemCardResponse.builder()
                 .itemId(item.getItemId())
                 .itemType(item.getItemType())
                 .itemName(item.getItemName())
-                .thumbnailUrl(item.getThumbnailUrl())
+                .thumbnailUrl(fileUrlResolver.apply(item.getThumbnailUrl()))
                 .itemPrice(item.getItemPrice())
                 .build();
     }

@@ -5,6 +5,8 @@ import kr.it.louter.domain.profile.entity.ProfileItem;
 import lombok.Builder;
 import lombok.Getter;
 
+import java.util.function.Function;
+
 @Getter
 @Builder
 public class ShopItemResponse {
@@ -18,11 +20,16 @@ public class ShopItemResponse {
     private boolean isPurchasable;
 
     public static ShopItemResponse from(ProfileItem item, boolean isOwned, boolean isEquipped, boolean isPurchasable) {
+        return from(item, isOwned, isEquipped, isPurchasable, Function.identity());
+    }
+
+    public static ShopItemResponse from(ProfileItem item, boolean isOwned, boolean isEquipped,
+                                        boolean isPurchasable, Function<String, String> fileUrlResolver) {
         return ShopItemResponse.builder()
                 .itemId(item.getItemId())
                 .itemType(item.getItemType())
                 .itemName(item.getItemName())
-                .thumbnailUrl(item.getThumbnailUrl())
+                .thumbnailUrl(fileUrlResolver.apply(item.getThumbnailUrl()))
                 .itemPrice(item.getItemPrice())
                 .isOwned(isOwned)
                 .isEquipped(isEquipped)
