@@ -39,7 +39,13 @@ public class MentoringServiceImpl implements MentoringService {
     public MentoringResponse createMentoring(MentoringRequest request) {
         User currentUser = authService.getCurrentUser();
 
-        List<User> invitedUsers = userRepository.findAllById(request.getMemberIds());
+        List<Long> invitedUserIds = request.getMemberIds()
+                .stream()
+                .filter(id -> !id.equals(currentUser.getUserId()))
+                .distinct()
+                .toList();
+
+        List<User> invitedUsers = userRepository.findAllById(invitedUserIds);
 
         String name = resolveName(request.getMentoringName(), currentUser, invitedUsers);
 
