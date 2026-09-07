@@ -86,3 +86,8 @@ turnstile:
   secret-key: ${TURNSTILE_SECRET_KEY}
   swagger-bypass-enabled: ${TURNSTILE_SWAGGER_BYPASS_ENABLED:false}
   swagger-bypass-token: ${TURNSTILE_SWAGGER_BYPASS_TOKEN:}
+
+discord:
+  study-reminder:
+    enabled: ${DISCORD_STUDY_REMINDER_ENABLED:false}
+    webhook-url: ${DISCORD_STUDY_REMINDER_WEBHOOK_URL:}

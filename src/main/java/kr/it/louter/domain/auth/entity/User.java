@@ -76,6 +76,9 @@ public class User extends BaseEntity {
     @Column(name = "fcm_token")
     private String fcmToken;
 
+    @Column(name = "discord_user_id", length = 50, unique = true)
+    private String discordUserId;
+
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
 
