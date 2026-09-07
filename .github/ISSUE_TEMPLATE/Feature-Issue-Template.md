@@ -1,7 +1,7 @@
 ---
 name: Feature Issue Template
 about: 새로운 기능을 구현할 때 사용하는 이슈 템플릿입니다.
-title: 'feat: '
+title: 'feature: '
 labels: enhancement
 assignees: ''
 
