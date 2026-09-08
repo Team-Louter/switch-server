@@ -27,7 +27,7 @@ public class ProfileItem {
     @Column(name = "item_name", nullable = false, length = 100)
     private String itemName;
 
-    @Column(name = "thumbnail_url", nullable = false, length = 2048)
+    @Column(name = "thumbnail_url", length = 2048)
     private String thumbnailUrl;
 
     @Enumerated(EnumType.STRING)
