@@ -30,8 +30,9 @@ public class ProfileItem {
     @Column(name = "thumbnail_url", nullable = false, length = 2048)
     private String thumbnailUrl;
 
-    @Column(name = "value_color", length = 20)
-    private String valueColor;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "value_color")
+    private NameColor valueColor;
 
     @Column(name = "value_image_url", length = 2048)
     private String valueImageUrl;
