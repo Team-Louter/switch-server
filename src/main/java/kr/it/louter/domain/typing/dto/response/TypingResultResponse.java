@@ -1,5 +1,6 @@
 package kr.it.louter.domain.typing.dto.response;
 
+import kr.it.louter.domain.typing.entity.TypingProblemType;
 import kr.it.louter.domain.typing.entity.TypingResult;
 import lombok.Builder;
 import lombok.Getter;
@@ -13,13 +14,24 @@ public class TypingResultResponse {
     private BigDecimal accuracy;
     private Integer elapsedTime;
     private BigDecimal averageSpeed;
+    private TypingProblemType problemType;
+    private Integer rank;
+    private Long totalPracticeCount;
 
-    public static TypingResultResponse from(TypingResult result) {
+    public static TypingResultResponse from(
+            TypingResult result,
+            TypingProblemType problemType,
+            Integer rank,
+            Long totalPracticeCount
+    ) {
         return TypingResultResponse.builder()
                 .resultId(result.getResultId())
                 .accuracy(result.getAccuracy())
                 .elapsedTime(result.getElapsedTime())
                 .averageSpeed(result.getAverageSpeed())
+                .problemType(problemType)
+                .rank(rank)
+                .totalPracticeCount(totalPracticeCount)
                 .build();
     }
 }
