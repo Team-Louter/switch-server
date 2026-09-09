@@ -1,6 +1,7 @@
 package kr.it.louter.domain.profile.dto.response;
 
 import kr.it.louter.domain.profile.entity.ItemType;
+import kr.it.louter.domain.profile.entity.NameColor;
 import kr.it.louter.domain.profile.entity.ProfileItem;
 import lombok.Builder;
 import lombok.Getter;
@@ -14,6 +15,7 @@ public class ShopItemResponse {
     private ItemType itemType;
     private String itemName;
     private String thumbnailUrl;
+    private NameColor valueColor;
     private Integer itemPrice;
     private boolean isOwned;
     private boolean isEquipped;
@@ -30,6 +32,7 @@ public class ShopItemResponse {
                 .itemType(item.getItemType())
                 .itemName(item.getItemName())
                 .thumbnailUrl(fileUrlResolver.apply(item.getThumbnailUrl()))
+                .valueColor(item.getValueColor())
                 .itemPrice(item.getItemPrice())
                 .isOwned(isOwned)
                 .isEquipped(isEquipped)

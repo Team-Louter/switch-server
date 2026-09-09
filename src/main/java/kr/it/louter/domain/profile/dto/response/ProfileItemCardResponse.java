@@ -1,6 +1,7 @@
 package kr.it.louter.domain.profile.dto.response;
 
 import kr.it.louter.domain.profile.entity.ItemType;
+import kr.it.louter.domain.profile.entity.NameColor;
 import kr.it.louter.domain.profile.entity.ProfileItem;
 import lombok.Builder;
 import lombok.Getter;
@@ -15,6 +16,7 @@ public class ProfileItemCardResponse {
     private String itemName;
     private String thumbnailUrl;
     private Integer itemPrice;
+    private NameColor valueColor;
 
     public static ProfileItemCardResponse from(ProfileItem item) {
         return from(item, Function.identity());
@@ -27,6 +29,7 @@ public class ProfileItemCardResponse {
                 .itemName(item.getItemName())
                 .thumbnailUrl(fileUrlResolver.apply(item.getThumbnailUrl()))
                 .itemPrice(item.getItemPrice())
+                .valueColor(item.getValueColor())
                 .build();
     }
 }
