@@ -3,9 +3,11 @@ package kr.it.louter.domain.profile.dto.response;
 import kr.it.louter.domain.profile.entity.ItemType;
 import kr.it.louter.domain.profile.entity.NameColor;
 import kr.it.louter.domain.profile.entity.ProfileItem;
+import kr.it.louter.domain.profile.entity.embedded.UnlockCondition;
 import lombok.Builder;
 import lombok.Getter;
 
+import java.util.List;
 import java.util.function.Function;
 
 @Getter
@@ -20,6 +22,8 @@ public class ShopItemResponse {
     private boolean isOwned;
     private boolean isEquipped;
     private boolean isPurchasable;
+    private List<UnlockCondition> unlockConditions;
+
 
     public static ShopItemResponse from(ProfileItem item, boolean isOwned, boolean isEquipped, boolean isPurchasable) {
         return from(item, isOwned, isEquipped, isPurchasable, Function.identity());
@@ -37,6 +41,7 @@ public class ShopItemResponse {
                 .isOwned(isOwned)
                 .isEquipped(isEquipped)
                 .isPurchasable(isPurchasable)
+                .unlockConditions(item.getUnlockConditions())
                 .build();
     }
 }
