@@ -18,6 +18,15 @@ public class TypingResultResponse {
     private Integer rank;
     private Long totalPracticeCount;
 
+    public static TypingResultResponse from(TypingResult result) {
+        return TypingResultResponse.builder()
+                .resultId(result.getResultId())
+                .accuracy(result.getAccuracy())
+                .elapsedTime(result.getElapsedTime())
+                .averageSpeed(result.getAverageSpeed())
+                .build();
+    }
+
     public static TypingResultResponse from(
             TypingResult result,
             TypingProblemType problemType,
