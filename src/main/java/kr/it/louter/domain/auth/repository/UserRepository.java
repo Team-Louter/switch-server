@@ -44,4 +44,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Transactional
     @Query("UPDATE User u SET u.lastLoginAt = :now WHERE u.userId = :userId")
     void updateLastLoginAt(@Param("userId") Long userId, @Param("now") LocalDateTime now);
+
+    List<User> findAllByUserEmailIgnoreCaseOrRecoveryEmailIgnoreCase(
+            String userEmail,
+            String recoveryEmail
+    );
+
+    boolean existsByUserEmailIgnoreCaseOrRecoveryEmailIgnoreCase(
+            String userEmail,
+            String recoveryEmail
+    );
 }

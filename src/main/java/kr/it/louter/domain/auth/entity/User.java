@@ -79,6 +79,9 @@ public class User extends BaseEntity {
     @Column(name = "discord_user_id", length = 50, unique = true)
     private String discordUserId;
 
+    @Column(name = "recovery_email", length = 254, unique = true)
+    private String recoveryEmail;
+
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
 
