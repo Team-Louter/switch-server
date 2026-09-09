@@ -237,37 +237,40 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional
-    public void findPassword(String userEmail) {
-        User user = userRepository.findByUserEmail(userEmail)
-                .orElseThrow(() -> new UserNotFoundException("해당 정보를 가진 사용자가 없습니다."));
-        if (user.getUserProvider() != Provider.SELF) {
-            throw new SocialAccountLoginException("소셜 로그인 사용자입니다.");
-        }
-        String token = UUID.randomUUID().toString();
-        log.info("Reset Token: {}", token);
-        String key = "PasswordReset:" + token;
-        redisService.setRefreshToken(key, userEmail, 30 * 60 * 1000L);
+    public void findPassword(String email) {
+        String loginEmail = normalizeLoginEmail(email);
+        User user = findUserByLoginEmail(loginEmail);
 
-        emailService.sendPasswordResetEmail(userEmail, token);
+        if (user.getUserProvider() == Provider.GOOGLE && !matchesRecoveryEmail(user, loginEmail)) {
+            throw new SocialAccountLoginException("Google 가입 사용자는 복구 이메일을 사용해주세요.");
+        }
+
+        if (user.getUserPassword() == null) {
+            throw new ValidationException("설정된 비밀번호가 없습니다.");
+        }
+
+        String token = UUID.randomUUID().toString();
+        String key = "PasswordReset:" + token;
+
+        redisService.setRefreshToken(key, loginEmail, 30 * 60 * 1000L);
+        emailService.sendPasswordResetEmail(loginEmail, token);
     }
 
     @Override
     @Transactional
     public void resetPassword(ResetPasswordRequest request) {
         String key = "PasswordReset:" + request.getToken();
-        String userEmail = redisService.getRefreshToken(key);
+        String loginEmail = redisService.getRefreshToken(key);
 
-        if (userEmail == null) {
+        if (loginEmail == null) {
             throw new InvalidTokenException("링크가 만료되었거나 유효하지 않습니다.");
         }
 
         validationService.checkPassword(request.getNewPassword(), request.getConfirmPassword());
-        User user = userRepository.findByUserEmail(userEmail)
-                .orElseThrow(() -> new UserNotFoundException("유저를 찾을 수 없습니다."));
-
+        User user = findUserByLoginEmail(loginEmail);
         user.setUserPassword(passwordEncoder.encode(request.getNewPassword()));
-        userRepository.save(user);
 
+        userRepository.save(user);
         redisService.deleteRefreshToken(key);
     }
 
