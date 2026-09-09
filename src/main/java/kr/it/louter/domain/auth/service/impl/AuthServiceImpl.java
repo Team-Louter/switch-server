@@ -245,10 +245,6 @@ public class AuthServiceImpl implements AuthService {
             throw new SocialAccountLoginException("Google 가입 사용자는 복구 이메일을 사용해주세요.");
         }
 
-        if (user.getUserPassword() == null) {
-            throw new ValidationException("설정된 비밀번호가 없습니다.");
-        }
-
         String token = UUID.randomUUID().toString();
         String key = "PasswordReset:" + token;
 
@@ -272,28 +268,6 @@ public class AuthServiceImpl implements AuthService {
 
         userRepository.save(user);
         redisService.deleteRefreshToken(key);
-    }
-
-    private Map<String, String> issueTokens(User user) {
-        String accessToken = jwtTokenProvider.generateAccessToken(
-                user.getUserId(),
-                user.getRole().name()
-        );
-        String refreshToken = jwtTokenProvider.generateRefreshToken(
-                user.getUserId()
-        );
-
-        String rtKey = "RefreshToken:" + user.getUserId();
-        redisService.setRefreshToken(
-                rtKey,
-                refreshToken,
-                jwtTokenProvider.getRefreshTokenExpiration()
-        );
-
-        Map<String, String> tokens = new HashMap<>();
-        tokens.put("access_token", accessToken);
-        tokens.put("refresh_token", refreshToken);
-        return tokens;
     }
 
     private User findUserByLoginEmail(String loginEmail) {

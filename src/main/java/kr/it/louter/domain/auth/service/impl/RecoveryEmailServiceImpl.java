@@ -1,9 +1,7 @@
 package kr.it.louter.domain.auth.service.impl;
 
 import kr.it.louter.domain.auth.dto.request.SendRecoveryEmailVerificationRequest;
-import kr.it.louter.domain.auth.dto.request.SetRecoveryEmailPasswordRequest;
 import kr.it.louter.domain.auth.dto.request.VerifyRecoveryEmailRequest;
-import kr.it.louter.domain.auth.entity.Provider;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.exception.*;
 import kr.it.louter.domain.auth.repository.UserRepository;
@@ -12,7 +10,6 @@ import kr.it.louter.domain.auth.service.RecoveryEmailService;
 import kr.it.louter.domain.auth.service.ValidationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +24,6 @@ public class RecoveryEmailServiceImpl implements RecoveryEmailService {
     private final UserRepository userRepository;
     private final EmailService emailService;
     private final ValidationService validationService;
-    private final PasswordEncoder passwordEncoder;
 
     @Override
     public void sendVerificationCode(Long userId, SendRecoveryEmailVerificationRequest request) {
@@ -73,28 +69,6 @@ public class RecoveryEmailServiceImpl implements RecoveryEmailService {
         } catch (DataIntegrityViolationException exception) {
             throw new AlreadyUsingEmailException("이미 사용 중인 복구 이메일입니다.");
         }
-    }
-
-    @Override
-    @Transactional
-    public void setPassword(Long userId, SetRecoveryEmailPasswordRequest request) {
-        User user = getUser(userId);
-
-        if (user.getUserProvider() != Provider.GOOGLE) {
-            throw new ValidationException("Google 가입 사용자만 이 기능을 사용할 수 있습니다.");
-        }
-
-        if (user.getRecoveryEmail() == null) {
-            throw new RecoveryEmailVerificationException("복구 이메일 인증이 필요합니다.");
-        }
-
-        if (user.getUserPassword() != null) {
-            throw new PasswordAlreadyExistsException("이미 비밀번호가 설정되어 있습니다.");
-        }
-
-        validationService.checkPassword(request.getNewPassword(), request.getConfirmPassword());
-        user.setUserPassword(passwordEncoder.encode(request.getNewPassword()));
-        userRepository.save(user);
     }
 
     private User getUser(Long userId) {

@@ -2,7 +2,6 @@ package kr.it.louter.domain.auth.controller;
 
 import jakarta.validation.Valid;
 import kr.it.louter.domain.auth.dto.request.SendRecoveryEmailVerificationRequest;
-import kr.it.louter.domain.auth.dto.request.SetRecoveryEmailPasswordRequest;
 import kr.it.louter.domain.auth.dto.request.VerifyRecoveryEmailRequest;
 import kr.it.louter.domain.auth.exception.UserNotFoundException;
 import kr.it.louter.domain.auth.service.RecoveryEmailService;
@@ -40,16 +39,6 @@ public class RecoveryEmailController {
         validateUserId(userId);
         recoveryEmailService.verifyAndRegister(userId, request);
 
-        return ResponseEntity.ok().build();
-    }
-
-    @PostMapping("/password")
-    public ResponseEntity<Void> setPassword(@AuthenticationPrincipal Long userId,
-                                            @RequestBody @Valid SetRecoveryEmailPasswordRequest request
-    ) {
-        validateUserId(userId);
-
-        recoveryEmailService.setPassword(userId, request);
         return ResponseEntity.ok().build();
     }
 
