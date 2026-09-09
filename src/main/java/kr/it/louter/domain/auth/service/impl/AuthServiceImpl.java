@@ -98,20 +98,17 @@ public class AuthServiceImpl implements AuthService {
     public Map<String, String> login(LoginRequest loginRequest) {
         validationService.checkNull(loginRequest);
 
-        String userEmail = loginRequest.getUserEmail();
-        String userPassword = loginRequest.getUserPassword();
+        String loginEmail = normalizeLoginEmail(loginRequest.getUserEmail());
 
-        Optional<User> tempUser = userRepository.findByUserEmail(userEmail);
-        if (tempUser.isEmpty()) {
-            throw new UserNotFoundException("유저 조회 실패");
+        User user = findUserByLoginEmail(loginEmail);
+
+        if (user.getUserProvider() == Provider.GOOGLE && !matchesRecoveryEmail(user, loginEmail)) {
+            throw new SocialAccountLoginException("Google 가입 사용자는 복구 이메일로 로그인해주세요.");
         }
 
-        User user = tempUser.get();
-        if (user.getUserProvider() != Provider.SELF) {
-            throw new SocialAccountLoginException("소셜 로그인 사용자입니다. Google 로그인을 이용해주세요.");
-        }
-
-        if (!passwordEncoder.matches(userPassword, user.getUserPassword())) {
+        if (user.getUserPassword() == null
+                || !passwordEncoder.matches(loginRequest.getUserPassword(), user.getUserPassword()
+        )) {
             throw new UserNotFoundException("유저 조회 실패");
         }
 
@@ -168,9 +165,8 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public User getUser(String userEmail) {
-        return userRepository.findByUserEmail(userEmail)
-                .orElseThrow(() -> new UserNotFoundException("유저 조회 실패"));
+    public User getUser(String loginEmail) {
+        return findUserByLoginEmail(normalizeLoginEmail(loginEmail));
     }
 
     @Transactional
@@ -232,8 +228,11 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional(readOnly = true)
-    public boolean existsByEmail(String userEmail) {
-        return userRepository.existsByUserEmail(userEmail);
+    public boolean existsByEmail(String email) {
+        String normalizedEmail = normalizeLoginEmail(email);
+
+        return userRepository
+                .existsByUserEmailIgnoreCaseOrRecoveryEmailIgnoreCase(normalizedEmail, normalizedEmail);
     }
 
     @Override
@@ -292,5 +291,24 @@ public class AuthServiceImpl implements AuthService {
         tokens.put("access_token", accessToken);
         tokens.put("refresh_token", refreshToken);
         return tokens;
+    }
+
+    private User findUserByLoginEmail(String loginEmail) {
+        List<User> users = userRepository
+                        .findAllByUserEmailIgnoreCaseOrRecoveryEmailIgnoreCase(loginEmail, loginEmail);
+
+        if (users.size() != 1) {
+            throw new UserNotFoundException("유저 조회 실패");
+        }
+
+        return users.getFirst();
+    }
+
+    private boolean matchesRecoveryEmail(User user, String loginEmail) {
+        return user.getRecoveryEmail() != null && user.getRecoveryEmail().equalsIgnoreCase(loginEmail);
+    }
+
+    private String normalizeLoginEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
     }
 }
