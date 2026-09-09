@@ -16,7 +16,7 @@ public class TypingResultResponse {
     private BigDecimal averageSpeed;
     private TypingProblemType problemType;
     private Integer rank;
-    private Long totalPracticeCount;
+    private Integer totalPracticeCount;
 
     public static TypingResultResponse from(TypingResult result) {
         return TypingResultResponse.builder()
@@ -31,7 +31,7 @@ public class TypingResultResponse {
             TypingResult result,
             TypingProblemType problemType,
             Integer rank,
-            Long totalPracticeCount
+            Integer totalPracticeCount
     ) {
         return TypingResultResponse.builder()
                 .resultId(result.getResultId())
