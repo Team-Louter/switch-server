@@ -7,6 +7,7 @@ import kr.it.louter.domain.profile.dto.request.EquipItemRequest;
 import kr.it.louter.domain.profile.dto.response.ProfileItemCardResponse;
 import kr.it.louter.domain.profile.dto.response.CustomizePageResponse;
 import kr.it.louter.domain.profile.dto.response.EquippedItemsResponse;
+import kr.it.louter.domain.profile.entity.ItemAcquisitionType;
 import kr.it.louter.domain.profile.entity.ProfileItem;
 import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
 import kr.it.louter.domain.profile.exception.ItemNotFoundException;
@@ -63,6 +64,7 @@ public class CustomizationServiceImpl implements CustomizationService {
 
         List<ProfileItemCardResponse> purchasableItemCards = allItems.stream()
                 .filter(item -> !ownedItemIds.contains(item.getItemId()))
+                .filter(item -> item.getAcquisitionType() == ItemAcquisitionType.PURCHASABLE)
                 .filter(item -> checkUnlockConditions.isUnlocked(item.getUnlockConditions()))
                 .filter(item -> item.getItemPrice() <= userPoint)
                 .map(item -> ProfileItemCardResponse.from(item, fileService::resolveFileUrl))

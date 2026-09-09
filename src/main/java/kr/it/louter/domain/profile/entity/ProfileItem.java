@@ -43,6 +43,11 @@ public class ProfileItem {
     @Column(name = "item_price", nullable = false)
     private Integer itemPrice;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "acquisition_type", nullable = false)
+    @Builder.Default
+    private ItemAcquisitionType acquisitionType = ItemAcquisitionType.PURCHASABLE;
+
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(
             name = "profile_item_unlock_condition",
