@@ -43,7 +43,7 @@ public class TypingProblemServiceImpl implements TypingProblemService {
     @Override
     @Transactional(readOnly = true)
     public List<TypingProblemResponse> getRandomProblems(TypingProblemType type) {
-        int limit = ((type == TypingProblemType.DAILY) ? 25 : 3);
+        int limit = ((type == TypingProblemType.DAILY) ? 13 : 3);
 
         return problemRepository
                 .findRandomProblems(type, PageRequest.of(0, limit))
