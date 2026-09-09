@@ -24,54 +24,57 @@ public class EmailServiceImpl implements EmailService {
 
     private static final String FROM_EMAIL = "teamlouter@gmail.com";
     private static final long EMAIL_CODE_TTL = 5 * 60 * 1000L;
-    private static final String EMAIL_CODE_PREFIX = "email:verify:";
+    private static final String EMAIL_CODE_PREFIX = "email:verify:signup:";
+    private static final String RECOVERY_EMAIL_CODE_PREFIX = "email:verify:recovery:";
 
     protected String generateCode() {
         return String.format("%06d", new Random().nextInt(1000000));
     }
 
     @Override
-    public String sendVerificationEmail(SendVerificationEmailRequest request) {
-        String code = generateCode();
-        redisService.setRefreshToken(EMAIL_CODE_PREFIX + request.getUserEmail(), code, EMAIL_CODE_TTL);
+    public String sendVerificationEmail(
+            SendVerificationEmailRequest request
+    ) {
+        String email = request.getUserEmail();
 
-        try {
-            MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-
-            helper.setFrom(FROM_EMAIL);
-            helper.setTo(request.getUserEmail());
-            helper.setSubject("Louter 이메일 인증코드 : " + code);
-
-            Context context = new Context();
-            context.setVariable("code", code);
-
-            String html = templateEngine.process("verify", context);
-            helper.setText(html, true);
-
-            helper.addInline(
-                    "image",
-                    new ClassPathResource("static/Louter.png")
-            );
-            mailSender.send(message);
-            return code;
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new MailSendException("전송 중 오류: " + e.getMessage());
-        }
+        return sendVerificationCode(
+                email,
+                EMAIL_CODE_PREFIX + email
+        );
     }
 
     @Override
-    public Boolean verifyEmail(String email, String inputCode) {
-        String savedCode = redisService.getRefreshToken(EMAIL_CODE_PREFIX + email);
-        if (savedCode == null) {
-            return false;
-        }
-        boolean isMatch = savedCode.equals(inputCode);
-        if (isMatch) {
-            redisService.deleteRefreshToken(EMAIL_CODE_PREFIX + email);
-        }
-        return isMatch;
+    public void sendRecoveryEmailVerification(
+            Long userId,
+            String recoveryEmail
+    ) {
+        sendVerificationCode(
+                recoveryEmail,
+                recoveryEmailKey(userId, recoveryEmail)
+        );
+    }
+
+    @Override
+    public Boolean verifyEmail(
+            String email,
+            String inputCode
+    ) {
+        return verifyCode(
+                EMAIL_CODE_PREFIX + email,
+                inputCode
+        );
+    }
+
+    @Override
+    public boolean verifyRecoveryEmail(
+            Long userId,
+            String recoveryEmail,
+            String inputCode
+    ) {
+        return verifyCode(
+                recoveryEmailKey(userId, recoveryEmail),
+                inputCode
+        );
     }
 
     @Override
@@ -129,5 +132,74 @@ public class EmailServiceImpl implements EmailService {
             return content;
         }
         return content.substring(0, maxLength - 3) + "...";
+    }
+
+    private String sendVerificationCode(String recipient, String redisKey) {
+        String code = generateCode();
+
+        redisService.setRefreshToken(
+                redisKey,
+                code,
+                EMAIL_CODE_TTL
+        );
+
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper =
+                    new MimeMessageHelper(message, true, "UTF-8");
+
+            helper.setFrom(FROM_EMAIL);
+            helper.setTo(recipient);
+            helper.setSubject("Louter 이메일 인증코드 : " + code);
+
+            Context context = new Context();
+            context.setVariable("code", code);
+
+            String html = templateEngine.process("verify", context);
+            helper.setText(html, true);
+
+            helper.addInline(
+                    "image",
+                    new ClassPathResource("static/Louter.png")
+            );
+
+            mailSender.send(message);
+            return code;
+        } catch (Exception exception) {
+            redisService.deleteRefreshToken(redisKey);
+
+            throw new MailSendException(
+                    "전송 중 오류: " + exception.getMessage()
+            );
+        }
+    }
+
+    private boolean verifyCode(
+            String redisKey,
+            String inputCode
+    ) {
+        String savedCode =
+                redisService.getRefreshToken(redisKey);
+
+        if (savedCode == null) {
+            return false;
+        }
+
+        if (!savedCode.equals(inputCode)) {
+            return false;
+        }
+
+        redisService.deleteRefreshToken(redisKey);
+        return true;
+    }
+
+    private String recoveryEmailKey(
+            Long userId,
+            String recoveryEmail
+    ) {
+        return RECOVERY_EMAIL_CODE_PREFIX
+                + userId
+                + ":"
+                + recoveryEmail;
     }
 }
