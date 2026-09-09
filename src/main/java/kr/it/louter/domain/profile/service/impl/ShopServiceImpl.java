@@ -7,6 +7,7 @@ import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.profile.dto.response.ProfileItemResponse;
 import kr.it.louter.domain.profile.dto.response.ShopItemListResponse;
 import kr.it.louter.domain.profile.dto.response.ShopItemResponse;
+import kr.it.louter.domain.profile.entity.ItemAcquisitionType;
 import kr.it.louter.domain.profile.entity.ItemType;
 import kr.it.louter.domain.profile.entity.ProfileItem;
 import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
@@ -96,6 +97,9 @@ public class ShopServiceImpl implements ShopService {
         if (isOwned) {
             return false;
         }
+        if (item.getAcquisitionType() == ItemAcquisitionType.ASSIGNED_ONLY) {
+            return false;
+        }
         if (!checkUnlockConditions.isUnlocked(item.getUnlockConditions())) {
             return false;
         }
@@ -112,6 +116,10 @@ public class ShopServiceImpl implements ShopService {
 
         if (item.getItemType() != itemType) {
             throw new ItemTypeMismatchException("아이템 타입이 일치하지 않습니다");
+        }
+
+        if (item.getAcquisitionType() == ItemAcquisitionType.ASSIGNED_ONLY) {
+            throw new ItemNotPurchasableException("직접 지급 전용 아이템은 구매할 수 없습니다");
         }
 
         if (profileUserInventoryRepository.existsByUserIdAndItemId(user.getUserId(), itemId)) {

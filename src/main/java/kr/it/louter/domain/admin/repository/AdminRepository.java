@@ -16,6 +16,15 @@ public interface AdminRepository extends JpaRepository<User, Long> {
           and (:keyword is null
             or u.userName like concat('%', :keyword, '%')
             or cast(u.studentId as string) like concat('%', :keyword, '%'))
+        order by
+            u.generation asc,
+            case
+                when u.role = Role.LEADER then 1
+                when u.role = Role.MENTOR then 2
+                when u.role = Role.MENTEE then 3
+                else 4
+            end,
+            u.studentId asc
     """)
     List<User> searchMembers(@Param("keyword") String keyword);
 }
