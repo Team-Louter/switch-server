@@ -35,7 +35,24 @@ public class TypingResultServiceImpl implements TypingResultService {
                 .findFirstByUserAndResultIsNotNullOrderByResultCreatedAtDesc(currentUser)
                 .orElseThrow(() -> new TypingRoundNotFoundException("이전 타자연습 기록이 존재하지 않습니다."));
 
-        return TypingResultResponse.from(previousRound.getResult());
+        TypingProblemType problemType = previousRound.getProblemType();
+
+        List<TypingRankingResponse> rankings = createRankings(problemType);
+
+        Integer rank = rankings.stream()
+                .filter(ranking -> ranking.getUserId().equals(currentUser.getUserId()))
+                .map(TypingRankingResponse::getRank)
+                .findFirst()
+                .orElse(null);
+
+        Integer totalPracticeCount = roundRepository.countByUser_UserIdAndResultIsNotNull(currentUser.getUserId());
+
+        return TypingResultResponse.from(
+                previousRound.getResult(),
+                problemType,
+                rank,
+                totalPracticeCount
+        );
     }
 
     @Override
@@ -43,25 +60,7 @@ public class TypingResultServiceImpl implements TypingResultService {
     public TypingRankingBoardResponse getRanking(TypingProblemType problemType) {
         User currentUser = authService.getCurrentUser();
 
-        List<TypingRankingProjection> rankingRecords = roundRepository.findBestRankingByProblemType(problemType);
-
-        List<TypingRankingResponse> rankings = new ArrayList<>();
-
-        BigDecimal previousSpeed = null;
-        int currentRank = 0;
-
-        for (int i = 0; i < rankingRecords.size(); i++) {
-            TypingRankingProjection record = rankingRecords.get(i);
-            BigDecimal currentSpeed = record.getAverageSpeed();
-
-            if (previousSpeed == null || previousSpeed.compareTo(currentSpeed) != 0) {
-                currentRank = i + 1;
-            }
-
-            rankings.add(toRankingResponse(record, currentRank));
-
-            previousSpeed = currentSpeed;
-        }
+        List<TypingRankingResponse> rankings = createRankings(problemType);
 
         List<TypingRankingResponse> topRankings = rankings
                 .stream()
@@ -87,6 +86,32 @@ public class TypingResultServiceImpl implements TypingResultService {
         User currentUser = authService.getCurrentUser();
 
         return roundRepository.countByUser_UserIdAndResultIsNotNull(currentUser.getUserId());
+    }
+
+    private List<TypingRankingResponse> createRankings(TypingProblemType problemType) {
+        List<TypingRankingProjection> rankingRecords = roundRepository.findBestRankingByProblemType(problemType);
+
+        List<TypingRankingResponse> rankings = new ArrayList<>();
+
+        BigDecimal previousSpeed = null;
+        int currentRank = 0;
+
+        for (int i = 0; i < rankingRecords.size(); i++) {
+
+            TypingRankingProjection record = rankingRecords.get(i);
+
+            BigDecimal currentSpeed = record.getAverageSpeed();
+
+            if (previousSpeed == null || previousSpeed.compareTo(currentSpeed) != 0) {
+                currentRank = i + 1;
+            }
+
+            rankings.add(toRankingResponse(record, currentRank));
+
+            previousSpeed = currentSpeed;
+        }
+
+        return rankings;
     }
 
     private TypingRankingResponse toRankingResponse(
