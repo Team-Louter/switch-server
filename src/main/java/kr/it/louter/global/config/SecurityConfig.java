@@ -50,7 +50,8 @@ public class SecurityConfig {
                 .httpBasic(httpBasic -> httpBasic.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/favicon.ico").permitAll()
-                        .requestMatchers("/auth/signup/extra").hasAnyRole("STUDENT", "MENTEE", "MENTOR", "LEADER")
+                        .requestMatchers("/auth/signup/extra",
+                                "/auth/recovery-email/**").hasAnyRole("STUDENT", "MENTEE", "MENTOR", "LEADER")
                         .requestMatchers("/",
                                 "/auth/**",
                                 "/email/**",
