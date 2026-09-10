@@ -35,6 +35,8 @@ import java.util.*;
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
+    private static final String PASSWORD_RESET_KEY_PREFIX = "PasswordReset:v2:";
+
     @Value("${club.signup-code}")
     private String clubCode;
 
@@ -246,24 +248,48 @@ public class AuthServiceImpl implements AuthService {
         }
 
         String token = UUID.randomUUID().toString();
-        String key = "PasswordReset:" + token;
+        String key = PASSWORD_RESET_KEY_PREFIX + token;
+        String resetTarget = user.getUserId() + ":" + loginEmail;
 
-        redisService.setRefreshToken(key, loginEmail, 30 * 60 * 1000L);
+        redisService.setRefreshToken(key, resetTarget, 30 * 60 * 1000L);
         emailService.sendPasswordResetEmail(loginEmail, token);
     }
 
     @Override
     @Transactional
     public void resetPassword(ResetPasswordRequest request) {
-        String key = "PasswordReset:" + request.getToken();
-        String loginEmail = redisService.getRefreshToken(key);
+        String key = PASSWORD_RESET_KEY_PREFIX + request.getToken();
+        String resetTarget = redisService.getRefreshToken(key);
 
-        if (loginEmail == null) {
+        if (resetTarget == null) {
+            throw new InvalidTokenException("링크가 만료되었거나 유효하지 않습니다.");
+        }
+
+        String[] targetParts = resetTarget.split(":", 2);
+        if (targetParts.length != 2 || targetParts[1].isBlank()) {
+            throw new InvalidTokenException("링크가 만료되었거나 유효하지 않습니다.");
+        }
+
+        Long userId;
+        try {
+            userId = Long.parseLong(targetParts[0]);
+        } catch (NumberFormatException exception) {
             throw new InvalidTokenException("링크가 만료되었거나 유효하지 않습니다.");
         }
 
         validationService.checkPassword(request.getNewPassword(), request.getConfirmPassword());
-        User user = findUserByLoginEmail(loginEmail);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new InvalidTokenException("링크가 만료되었거나 유효하지 않습니다."));
+
+        String loginEmail = targetParts[1];
+        boolean emailStillLinked = matchesRecoveryEmail(user, loginEmail)
+                || (user.getUserProvider() == Provider.SELF
+                && user.getUserEmail().equalsIgnoreCase(loginEmail));
+
+        if (!emailStillLinked) {
+            throw new InvalidTokenException("이메일 정보가 변경되었습니다. 재설정 링크를 다시 요청해주세요.");
+        }
+
         user.setUserPassword(passwordEncoder.encode(request.getNewPassword()));
 
         userRepository.save(user);
