@@ -270,6 +270,22 @@ public class AuthServiceImpl implements AuthService {
         redisService.deleteRefreshToken(key);
     }
 
+    private Map<String, String> issueTokens(User user) {
+        String accessToken = jwtTokenProvider.generateAccessToken(user.getUserId(), user.getRole().name());
+
+        String refreshToken = jwtTokenProvider.generateRefreshToken(user.getUserId());
+
+        String refreshTokenKey = "RefreshToken:" + user.getUserId();
+
+        redisService.setRefreshToken(refreshTokenKey, refreshToken, jwtTokenProvider.getRefreshTokenExpiration());
+
+        Map<String, String> tokens = new HashMap<>();
+        tokens.put("access_token", accessToken);
+        tokens.put("refresh_token", refreshToken);
+
+        return tokens;
+    }
+
     private User findUserByLoginEmail(String loginEmail) {
         List<User> users = userRepository
                         .findAllByUserEmailIgnoreCaseOrRecoveryEmailIgnoreCase(loginEmail, loginEmail);
