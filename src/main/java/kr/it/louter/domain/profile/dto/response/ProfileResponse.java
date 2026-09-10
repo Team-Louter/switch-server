@@ -16,6 +16,7 @@ public class ProfileResponse {
     private Long userId;
     private String userName;
     private String userEmail;
+    private String recoveryEmail;
     private Integer grade;
     private Integer classRoom;
     private Integer number;
@@ -41,6 +42,7 @@ public class ProfileResponse {
                 .userId(user.getUserId())
                 .userName(user.getUserName())
                 .userEmail(user.getUserEmail())
+                .recoveryEmail(user.getRecoveryEmail())
                 .grade(user.getGrade())
                 .classRoom(user.getClassRoom())
                 .number(user.getNumber())
