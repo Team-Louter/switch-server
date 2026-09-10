@@ -26,7 +26,7 @@ public class Post extends BaseEntity {
     @Column(name = "post_title", nullable = false, length = 50)
     private String postTitle;
 
-    @Column(name = "post_content", nullable = false, length = 2000)
+    @Column(name = "post_content", nullable = false, columnDefinition = "MEDIUMTEXT")
     private String postContent;
 
     @Enumerated(EnumType.STRING)
