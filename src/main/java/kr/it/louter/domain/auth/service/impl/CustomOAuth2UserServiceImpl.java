@@ -26,7 +26,6 @@ import java.util.Map;
 public class CustomOAuth2UserServiceImpl extends DefaultOAuth2UserService implements CustomOAuth2UserService {
     private final UserRepository userRepository;
     private final ProfileUserEquippedRepository profileUserEquippedRepository;
-    String defaultProfileImg = "https://api.louter.site/files/download/67f96f60-ba6e-4e5a-add0-e117e6e56f9f.png";
     private final AwsS3Properties awsS3Properties;
 
     public CustomOAuth2UserServiceImpl(

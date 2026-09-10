@@ -18,9 +18,6 @@ import java.util.Locale;
 @Service
 @RequiredArgsConstructor
 public class RecoveryEmailServiceImpl implements RecoveryEmailService {
-    private static final String SCHOOL_EMAIL_DOMAIN =
-            "@dgsw.hs.kr";
-
     private final UserRepository userRepository;
     private final EmailService emailService;
     private final ValidationService validationService;
@@ -62,10 +59,11 @@ public class RecoveryEmailServiceImpl implements RecoveryEmailService {
 
         validateEmailAvailable(recoveryEmail);
 
-        user.setRecoveryEmail(recoveryEmail);
-
         try {
-            if (user.getRecoveryEmail() == null || !user.getRecoveryEmail().equalsIgnoreCase(recoveryEmail)) {
+            boolean recoveryEmailChanged = user.getRecoveryEmail() == null
+                    || !user.getRecoveryEmail().equalsIgnoreCase(recoveryEmail);
+
+            if (recoveryEmailChanged) {
                 user.setRecoveryGoogleSubject(null);
             }
 
@@ -105,7 +103,7 @@ public class RecoveryEmailServiceImpl implements RecoveryEmailService {
     }
 
     private boolean isSchoolEmail(String email) {
-        return email != null && email.toLowerCase(Locale.ROOT).endsWith(SCHOOL_EMAIL_DOMAIN);
+        return email != null && email.toLowerCase(Locale.ROOT).endsWith("@dgsw.hs.kr");
     }
 
     private String normalizeEmail(String email) {
