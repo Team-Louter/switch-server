@@ -41,39 +41,57 @@ public class CustomOAuth2UserServiceImpl extends DefaultOAuth2UserService implem
     @Override
     @Transactional
     public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
-        OAuth2User oAuth2User = super.loadUser(userRequest);
-        Map<String, Object> attributes = oAuth2User.getAttributes();
-
+        OAuth2User oauthUser = super.loadUser(userRequest);
+        Map<String, Object> attributes = oauthUser.getAttributes();
         String googleEmail = normalizeEmail((String) attributes.get("email"));
+        String googleSubject = normalizeSubject(attributes.get("sub"));
 
         if (!isGoogleEmailVerified(attributes.get("email_verified"))) {
             throw new OAuth2AuthenticationException("google_email_not_verified");
         }
 
-        List<User> users = userRepository.findAllByUserEmailIgnoreCaseOrRecoveryEmailIgnoreCase(googleEmail, googleEmail);
+        List<User> subjectUsers = userRepository
+                .findAllByGoogleSubjectOrRecoveryGoogleSubject(googleSubject, googleSubject);
 
-        if (users.size() > 1) {
+        if (subjectUsers.size() > 1) {
+            throw new OAuth2AuthenticationException("google_identity_conflict");
+        }
+
+        if (subjectUsers.size() == 1) {
+            return new CustomOAuth2User(oauthUser, subjectUsers.getFirst());
+        }
+
+        List<User> emailUsers = userRepository
+                        .findAllByUserEmailIgnoreCaseOrRecoveryEmailIgnoreCase(googleEmail, googleEmail);
+
+        if (emailUsers.size() > 1) {
             throw new OAuth2AuthenticationException("email_identity_conflict");
         }
 
-        if (users.size() == 1) {
-            User existingUser = users.getFirst();
+        if (emailUsers.size() == 1) {
+            User existingUser = emailUsers.getFirst();
             boolean primaryEmailMatched = existingUser.getUserEmail().equalsIgnoreCase(googleEmail);
-            boolean recoveryEmailMatched = existingUser.getRecoveryEmail() != null && existingUser.getRecoveryEmail()
-                    .equalsIgnoreCase(googleEmail);
+            boolean recoveryEmailMatched = existingUser.getRecoveryEmail() != null
+                    && existingUser.getRecoveryEmail().equalsIgnoreCase(googleEmail);
 
-            if (primaryEmailMatched && existingUser.getUserProvider() == Provider.SELF) {
-                throw new OAuth2AuthenticationException("email_already_exists");
+            if (primaryEmailMatched) {
+                if (existingUser.getUserProvider() == Provider.SELF) {
+                    throw new OAuth2AuthenticationException("email_already_exists");
+                }
+                bindPrimaryGoogleSubject(existingUser, googleSubject);
+            } else if (recoveryEmailMatched) {
+                bindRecoveryGoogleSubject(existingUser, googleSubject);
+            } else {
+                throw new OAuth2AuthenticationException("email_identity_conflict");
             }
 
-            if (primaryEmailMatched || recoveryEmailMatched) {
-                return new CustomOAuth2User(oAuth2User, existingUser);
-            }
+            return new CustomOAuth2User(oauthUser, existingUser);
         }
 
         User newUser = userRepository.save(
                 User.builder()
                         .userEmail(googleEmail)
+                        .googleSubject(googleSubject)
                         .userProvider(Provider.GOOGLE)
                         .profileImageUrl(awsS3Properties.getS3().getDefaultProfileKey())
                         .role(Role.STUDENT)
@@ -82,10 +100,34 @@ public class CustomOAuth2UserServiceImpl extends DefaultOAuth2UserService implem
         );
 
         ProfileUserEquipped equipped = ProfileUserEquipped.builder().user(newUser).build();
-
         profileUserEquippedRepository.save(equipped);
+        return new CustomOAuth2User(oauthUser, newUser);
+    }
 
-        return new CustomOAuth2User(oAuth2User, newUser);
+    private void bindPrimaryGoogleSubject(User user, String googleSubject) {
+        if (user.getGoogleSubject() != null && !user.getGoogleSubject().equals(googleSubject)) {
+            throw new OAuth2AuthenticationException("google_identity_mismatch");
+        }
+
+        user.setGoogleSubject(googleSubject);
+        userRepository.saveAndFlush(user);
+    }
+
+    private void bindRecoveryGoogleSubject(User user, String googleSubject) {
+        if (user.getRecoveryGoogleSubject() != null && !user.getRecoveryGoogleSubject().equals(googleSubject)) {
+            throw new OAuth2AuthenticationException("recovery_google_identity_mismatch");
+        }
+
+        user.setRecoveryGoogleSubject(googleSubject);
+        userRepository.saveAndFlush(user);
+    }
+
+    private String normalizeSubject(Object value) {
+        if (value == null || String.valueOf(value).isBlank()) {
+            throw new OAuth2AuthenticationException("google_subject_missing");
+        }
+
+        return String.valueOf(value);
     }
 
     private boolean isGoogleEmailVerified(Object value) {

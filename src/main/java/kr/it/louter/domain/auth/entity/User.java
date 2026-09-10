@@ -88,6 +88,12 @@ public class User extends BaseEntity {
     @Column(name = "user_point")
     private Integer userPoint;
 
+    @Column(name = "google_subject", length = 255, unique = true)
+    private String googleSubject;
+
+    @Column(name = "recovery_google_subject", length = 255, unique = true)
+    private String recoveryGoogleSubject;
+
     // 유도 속성. 학번으로 학년, 반, 번호 추출
     @Transient
     public int getGrade() {

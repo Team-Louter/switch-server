@@ -65,6 +65,11 @@ public class RecoveryEmailServiceImpl implements RecoveryEmailService {
         user.setRecoveryEmail(recoveryEmail);
 
         try {
+            if (user.getRecoveryEmail() == null || !user.getRecoveryEmail().equalsIgnoreCase(recoveryEmail)) {
+                user.setRecoveryGoogleSubject(null);
+            }
+
+            user.setRecoveryEmail(recoveryEmail);
             userRepository.saveAndFlush(user);
         } catch (DataIntegrityViolationException exception) {
             throw new AlreadyUsingEmailException("이미 사용 중인 복구 이메일입니다.");
