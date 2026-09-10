@@ -12,4 +12,6 @@ public interface RedisService {
     void addToBlacklist(String token, long expiration);
 
     boolean isBlacklisted(String token);
+
+    long increment(String key, long duration);
 }

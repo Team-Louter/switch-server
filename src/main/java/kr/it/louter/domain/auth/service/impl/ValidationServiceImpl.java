@@ -76,8 +76,11 @@ public class ValidationServiceImpl implements ValidationService {
 
     @Override
     public void checkExistAccount(String userEmail, Provider provider) {
-        if (userRepository.existsByUserEmailAndUserProvider(userEmail, provider)) {
-            throw new AlreadyUsingEmailException("중복된 이메일입니다");
+        boolean exists = userRepository
+                        .existsByUserEmailIgnoreCaseOrRecoveryEmailIgnoreCase(userEmail, userEmail);
+
+        if (exists) {
+            throw new AlreadyUsingEmailException("중복된 이메일입니다.");
         }
     }
 }

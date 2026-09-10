@@ -35,6 +35,8 @@ import java.util.*;
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
+    private static final String PASSWORD_RESET_KEY_PREFIX = "PasswordReset:v2:";
+
     @Value("${club.signup-code}")
     private String clubCode;
 
@@ -98,20 +100,17 @@ public class AuthServiceImpl implements AuthService {
     public Map<String, String> login(LoginRequest loginRequest) {
         validationService.checkNull(loginRequest);
 
-        String userEmail = loginRequest.getUserEmail();
-        String userPassword = loginRequest.getUserPassword();
+        String loginEmail = normalizeLoginEmail(loginRequest.getUserEmail());
 
-        Optional<User> tempUser = userRepository.findByUserEmail(userEmail);
-        if (tempUser.isEmpty()) {
-            throw new UserNotFoundException("유저 조회 실패");
+        User user = findUserByLoginEmail(loginEmail);
+
+        if (user.getUserProvider() == Provider.GOOGLE && !matchesRecoveryEmail(user, loginEmail)) {
+            throw new SocialAccountLoginException("Google 가입 사용자는 복구 이메일로 로그인해주세요.");
         }
 
-        User user = tempUser.get();
-        if (user.getUserProvider() != Provider.SELF) {
-            throw new SocialAccountLoginException("소셜 로그인 사용자입니다. Google 로그인을 이용해주세요.");
-        }
-
-        if (!passwordEncoder.matches(userPassword, user.getUserPassword())) {
+        if (user.getUserPassword() == null
+                || !passwordEncoder.matches(loginRequest.getUserPassword(), user.getUserPassword()
+        )) {
             throw new UserNotFoundException("유저 조회 실패");
         }
 
@@ -168,9 +167,8 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public User getUser(String userEmail) {
-        return userRepository.findByUserEmail(userEmail)
-                .orElseThrow(() -> new UserNotFoundException("유저 조회 실패"));
+    public User getUser(String loginEmail) {
+        return findUserByLoginEmail(normalizeLoginEmail(loginEmail));
     }
 
     @Transactional
@@ -232,65 +230,104 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional(readOnly = true)
-    public boolean existsByEmail(String userEmail) {
-        return userRepository.existsByUserEmail(userEmail);
+    public boolean existsByEmail(String email) {
+        String normalizedEmail = normalizeLoginEmail(email);
+
+        return userRepository
+                .existsByUserEmailIgnoreCaseOrRecoveryEmailIgnoreCase(normalizedEmail, normalizedEmail);
     }
 
     @Override
     @Transactional
-    public void findPassword(String userEmail) {
-        User user = userRepository.findByUserEmail(userEmail)
-                .orElseThrow(() -> new UserNotFoundException("해당 정보를 가진 사용자가 없습니다."));
-        if (user.getUserProvider() != Provider.SELF) {
-            throw new SocialAccountLoginException("소셜 로그인 사용자입니다.");
-        }
-        String token = UUID.randomUUID().toString();
-        log.info("Reset Token: {}", token);
-        String key = "PasswordReset:" + token;
-        redisService.setRefreshToken(key, userEmail, 30 * 60 * 1000L);
+    public void findPassword(String email) {
+        String loginEmail = normalizeLoginEmail(email);
+        User user = findUserByLoginEmail(loginEmail);
 
-        emailService.sendPasswordResetEmail(userEmail, token);
+        if (user.getUserProvider() == Provider.GOOGLE && !matchesRecoveryEmail(user, loginEmail)) {
+            throw new SocialAccountLoginException("Google 가입 사용자는 복구 이메일을 사용해주세요.");
+        }
+
+        String token = UUID.randomUUID().toString();
+        String key = PASSWORD_RESET_KEY_PREFIX + token;
+        String resetTarget = user.getUserId() + ":" + loginEmail;
+
+        redisService.setRefreshToken(key, resetTarget, 30 * 60 * 1000L);
+        emailService.sendPasswordResetEmail(loginEmail, token);
     }
 
     @Override
     @Transactional
     public void resetPassword(ResetPasswordRequest request) {
-        String key = "PasswordReset:" + request.getToken();
-        String userEmail = redisService.getRefreshToken(key);
+        String key = PASSWORD_RESET_KEY_PREFIX + request.getToken();
+        String resetTarget = redisService.getRefreshToken(key);
 
-        if (userEmail == null) {
+        if (resetTarget == null) {
+            throw new InvalidTokenException("링크가 만료되었거나 유효하지 않습니다.");
+        }
+
+        String[] targetParts = resetTarget.split(":", 2);
+        if (targetParts.length != 2 || targetParts[1].isBlank()) {
+            throw new InvalidTokenException("링크가 만료되었거나 유효하지 않습니다.");
+        }
+
+        Long userId;
+        try {
+            userId = Long.parseLong(targetParts[0]);
+        } catch (NumberFormatException exception) {
             throw new InvalidTokenException("링크가 만료되었거나 유효하지 않습니다.");
         }
 
         validationService.checkPassword(request.getNewPassword(), request.getConfirmPassword());
-        User user = userRepository.findByUserEmail(userEmail)
-                .orElseThrow(() -> new UserNotFoundException("유저를 찾을 수 없습니다."));
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new InvalidTokenException("링크가 만료되었거나 유효하지 않습니다."));
+
+        String loginEmail = targetParts[1];
+        boolean emailStillLinked = matchesRecoveryEmail(user, loginEmail)
+                || (user.getUserProvider() == Provider.SELF
+                && user.getUserEmail().equalsIgnoreCase(loginEmail));
+
+        if (!emailStillLinked) {
+            throw new InvalidTokenException("이메일 정보가 변경되었습니다. 재설정 링크를 다시 요청해주세요.");
+        }
 
         user.setUserPassword(passwordEncoder.encode(request.getNewPassword()));
-        userRepository.save(user);
 
+        userRepository.save(user);
         redisService.deleteRefreshToken(key);
     }
 
     private Map<String, String> issueTokens(User user) {
-        String accessToken = jwtTokenProvider.generateAccessToken(
-                user.getUserId(),
-                user.getRole().name()
-        );
-        String refreshToken = jwtTokenProvider.generateRefreshToken(
-                user.getUserId()
-        );
+        String accessToken = jwtTokenProvider.generateAccessToken(user.getUserId(), user.getRole().name());
 
-        String rtKey = "RefreshToken:" + user.getUserId();
-        redisService.setRefreshToken(
-                rtKey,
-                refreshToken,
-                jwtTokenProvider.getRefreshTokenExpiration()
-        );
+        String refreshToken = jwtTokenProvider.generateRefreshToken(user.getUserId());
+
+        String refreshTokenKey = "RefreshToken:" + user.getUserId();
+
+        redisService.setRefreshToken(refreshTokenKey, refreshToken, jwtTokenProvider.getRefreshTokenExpiration());
 
         Map<String, String> tokens = new HashMap<>();
         tokens.put("access_token", accessToken);
         tokens.put("refresh_token", refreshToken);
+
         return tokens;
+    }
+
+    private User findUserByLoginEmail(String loginEmail) {
+        List<User> users = userRepository
+                        .findAllByUserEmailIgnoreCaseOrRecoveryEmailIgnoreCase(loginEmail, loginEmail);
+
+        if (users.size() != 1) {
+            throw new UserNotFoundException("유저 조회 실패");
+        }
+
+        return users.getFirst();
+    }
+
+    private boolean matchesRecoveryEmail(User user, String loginEmail) {
+        return user.getRecoveryEmail() != null && user.getRecoveryEmail().equalsIgnoreCase(loginEmail);
+    }
+
+    private String normalizeLoginEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
     }
 }

@@ -25,6 +25,9 @@ public class JwtFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
         if (path.equals("/auth/signup/extra")) return false;
+        if (path.equals("/auth/recovery-email") || path.startsWith("/auth/recovery-email/")) {
+            return false;
+        }
         return path.startsWith("/auth/")
                 || path.startsWith("/email/")
                 || path.startsWith("/oauth2/")

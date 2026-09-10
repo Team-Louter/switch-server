@@ -41,4 +41,18 @@ public class RedisServiceImpl implements RedisService {
     public boolean isBlacklisted(String token) {
         return redisTemplate.hasKey("blacklist:" + token);
     }
+
+    @Override
+    public long increment(String key, long duration) {
+        Long count = redisTemplate.opsForValue().increment(key);
+
+        if (count == null) {
+            return Long.MAX_VALUE;
+        }
+
+        if (count == 1L) {
+            redisTemplate.expire(key, Duration.ofMillis(duration));
+        }
+        return count;
+    }
 }

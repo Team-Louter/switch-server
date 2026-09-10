@@ -79,11 +79,20 @@ public class User extends BaseEntity {
     @Column(name = "discord_user_id", length = 50, unique = true)
     private String discordUserId;
 
+    @Column(name = "recovery_email", length = 254, unique = true)
+    private String recoveryEmail;
+
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
 
     @Column(name = "user_point")
     private Integer userPoint;
+
+    @Column(name = "google_subject", length = 255, unique = true)
+    private String googleSubject;
+
+    @Column(name = "recovery_google_subject", length = 255, unique = true)
+    private String recoveryGoogleSubject;
 
     // 유도 속성. 학번으로 학년, 반, 번호 추출
     @Transient
