@@ -3,6 +3,8 @@ package kr.it.louter.domain.member.dto.response;
 import kr.it.louter.domain.auth.entity.Major;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.profile.dto.response.EquippedItemsResponse;
+import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -25,12 +27,17 @@ public class MemberResponse {
     private Integer classRoom;
     private Integer number;
     private String userEmail;
+    private EquippedItemsResponse equippedItems;
 
     public static MemberResponse from(User user) {
         return from(user, Function.identity());
     }
 
     public static MemberResponse from(User user, Function<String, String> fileUrlResolver) {
+        return from(user, null, fileUrlResolver);
+    }
+
+    public static MemberResponse from(User user, ProfileUserEquipped equippedItems, Function<String, String> fileUrlResolver) {
         return MemberResponse.builder()
                 .userId(user.getUserId())
                 .userName(user.getUserName())
@@ -44,6 +51,9 @@ public class MemberResponse {
                 .grade(user.getGrade())
                 .classRoom(user.getClassRoom())
                 .number(user.getNumber())
+                .equippedItems(equippedItems == null
+                        ? null
+                        : EquippedItemsResponse.from(equippedItems, fileUrlResolver))
                 .build();
     }
 }
