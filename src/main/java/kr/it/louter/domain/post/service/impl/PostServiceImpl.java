@@ -22,6 +22,8 @@ import kr.it.louter.domain.post.repository.PostCountProjection;
 import kr.it.louter.domain.post.repository.PostFileRepository;
 import kr.it.louter.domain.post.repository.PostRepository;
 import kr.it.louter.domain.post.service.PostService;
+import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
+import kr.it.louter.domain.profile.repository.ProfileUserEquippedRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -48,6 +50,7 @@ public class PostServiceImpl implements PostService {
     private final PostFileRepository postFileRepository;
     private final NicknameService nicknameService;
     private final FileService fileService;
+    private final ProfileUserEquippedRepository profileUserEquippedRepository;
 
     @Override
     @Transactional
@@ -91,7 +94,15 @@ public class PostServiceImpl implements PostService {
                 .collect(Collectors.toCollection(ArrayList::new));
         post.getFiles().addAll(postFiles);
         postRepository.save(post);
-        return PostResponse.from(post, 0, 0, false, fileService::resolveFileUrl);
+        return PostResponse.from(
+                post,
+                0,
+                0,
+                false,
+                post.getFiles(),
+                findEquippedItems(post),
+                fileService::resolveFileUrl
+        );
     }
 
     // 게시글 전체 조회
@@ -121,6 +132,7 @@ public class PostServiceImpl implements PostService {
         Set<Long> heartedPostIds = new HashSet<>(
                 heartRepository.findHeartedPostIds(currentUser.getUserId(), postIds)
         );
+        Map<Long, ProfileUserEquipped> equippedItemsByUserId = findEquippedItemsByPostAuthors(posts.getContent());
 
         return posts.map(post -> {
             Long postId = post.getPostId();
@@ -128,7 +140,15 @@ public class PostServiceImpl implements PostService {
             int commentCount = commentCounts.getOrDefault(postId, 0);
             boolean isHearted = heartedPostIds.contains(postId);
             List<PostFile> files = filesByPostId.getOrDefault(postId, List.of());
-            return PostResponse.from(post, likeCount, commentCount, isHearted, files, fileService::resolveFileUrl);
+            return PostResponse.from(
+                    post,
+                    likeCount,
+                    commentCount,
+                    isHearted,
+                    files,
+                    equippedItemsByUserId.get(post.getUser().getUserId()),
+                    fileService::resolveFileUrl
+            );
         });
     }
 
@@ -159,12 +179,23 @@ public class PostServiceImpl implements PostService {
     @Transactional(readOnly = true)
     public Page<PostResponse> getPostsByCategory(PostCategory postCategory, Pageable pageable) {
         User currentUser = authService.getCurrentUser();
-        return postRepository.findByPostCategory(postCategory,pageable)
+        Page<Post> posts = postRepository.findByPostCategory(postCategory, pageable);
+        Map<Long, ProfileUserEquipped> equippedItemsByUserId = findEquippedItemsByPostAuthors(posts.getContent());
+
+        return posts
                 .map(post -> {
                     int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount = commentRepository.countByPost_PostId(post.getPostId());
                     boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
-                    return PostResponse.from(post, likeCount, commentCount, isHearted, fileService::resolveFileUrl);
+                    return PostResponse.from(
+                            post,
+                            likeCount,
+                            commentCount,
+                            isHearted,
+                            post.getFiles(),
+                            equippedItemsByUserId.get(post.getUser().getUserId()),
+                            fileService::resolveFileUrl
+                    );
                 });
     }
 
@@ -176,12 +207,23 @@ public class PostServiceImpl implements PostService {
         if (!postCategory.allowTag()) {
             throw new InvalidPostTagException("해당 카테고리에서는 말머리를 사용할 수 없습니다.");
         }
-        return postRepository.findByPostCategoryAndPostTag(postCategory, postTag, pageable)
+        Page<Post> posts = postRepository.findByPostCategoryAndPostTag(postCategory, postTag, pageable);
+        Map<Long, ProfileUserEquipped> equippedItemsByUserId = findEquippedItemsByPostAuthors(posts.getContent());
+
+        return posts
                 .map(post -> {
                     int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount = commentRepository.countByPost_PostId(post.getPostId());
                     boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
-                    return PostResponse.from(post, likeCount, commentCount, isHearted, fileService::resolveFileUrl);
+                    return PostResponse.from(
+                            post,
+                            likeCount,
+                            commentCount,
+                            isHearted,
+                            post.getFiles(),
+                            equippedItemsByUserId.get(post.getUser().getUserId()),
+                            fileService::resolveFileUrl
+                    );
                 });
     }
 
@@ -212,7 +254,15 @@ public class PostServiceImpl implements PostService {
         int commentCount = commentRepository.countByPost_PostId(postId);
         boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), postId);
         postRepository.increaseViewers(postId);
-        return PostResponse.from(post, likeCount, commentCount, isHearted, fileService::resolveFileUrl);
+        return PostResponse.from(
+                post,
+                likeCount,
+                commentCount,
+                isHearted,
+                post.getFiles(),
+                findEquippedItems(post),
+                fileService::resolveFileUrl
+        );
     }
 
     @Override
@@ -232,12 +282,23 @@ public class PostServiceImpl implements PostService {
     @Transactional(readOnly = true)
     public Page<PostResponse> searchPostsByKeyword(String keyword, Pageable pageable) {
         User currentUser = authService.getCurrentUser();
-        return postRepository.searchByKeyword(keyword, pageable)
+        Page<Post> posts = postRepository.searchByKeyword(keyword, pageable);
+        Map<Long, ProfileUserEquipped> equippedItemsByUserId = findEquippedItemsByPostAuthors(posts.getContent());
+
+        return posts
                 .map(post -> {
                     int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount = commentRepository.countByPost_PostId(post.getPostId());
                     boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
-                    return PostResponse.from(post, likeCount, commentCount, isHearted, fileService::resolveFileUrl);
+                    return PostResponse.from(
+                            post,
+                            likeCount,
+                            commentCount,
+                            isHearted,
+                            post.getFiles(),
+                            equippedItemsByUserId.get(post.getUser().getUserId()),
+                            fileService::resolveFileUrl
+                    );
                 });
     }
 
@@ -248,12 +309,22 @@ public class PostServiceImpl implements PostService {
         User currentUser = authService.getCurrentUser();
         LocalDateTime twoWeeksAgo = LocalDateTime.now().minusDays(14);
         List<Post> posts = postRepository.getPopularPosts(twoWeeksAgo, PageRequest.of(0, 3));
+        Map<Long, ProfileUserEquipped> equippedItemsByUserId = findEquippedItemsByPostAuthors(posts);
+
         return posts.stream()
                 .map(post -> {
                     int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount = commentRepository.countByPost_PostId(post.getPostId());
                     boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
-                    return PostResponse.from(post, likeCount, commentCount, isHearted, fileService::resolveFileUrl);
+                    return PostResponse.from(
+                            post,
+                            likeCount,
+                            commentCount,
+                            isHearted,
+                            post.getFiles(),
+                            equippedItemsByUserId.get(post.getUser().getUserId()),
+                            fileService::resolveFileUrl
+                    );
                 })
                 .toList();
     }
@@ -330,7 +401,38 @@ public class PostServiceImpl implements PostService {
         int likeCount = heartRepository.countByPost_PostId(post.getPostId());
         int commentCount = commentRepository.countByPost_PostId(post.getPostId());
         boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
-        return PostResponse.from(post, likeCount, commentCount, isHearted, fileService::resolveFileUrl);
+        return PostResponse.from(
+                post,
+                likeCount,
+                commentCount,
+                isHearted,
+                post.getFiles(),
+                findEquippedItems(post),
+                fileService::resolveFileUrl
+        );
+    }
+
+    private Map<Long, ProfileUserEquipped> findEquippedItemsByPostAuthors(List<Post> posts) {
+        List<Long> userIds = posts.stream()
+                .filter(post -> !Boolean.TRUE.equals(post.getIsAnonymous()))
+                .map(post -> post.getUser().getUserId())
+                .distinct()
+                .toList();
+
+        if (userIds.isEmpty()) {
+            return Map.of();
+        }
+
+        return profileUserEquippedRepository.findAllByUserIds(userIds).stream()
+                .collect(Collectors.toMap(ProfileUserEquipped::getUserId, equipped -> equipped));
+    }
+
+    private ProfileUserEquipped findEquippedItems(Post post) {
+        if (Boolean.TRUE.equals(post.getIsAnonymous())) {
+            return null;
+        }
+        return profileUserEquippedRepository.findByUserId(post.getUser().getUserId())
+                .orElse(null);
     }
 
     // 게시글 삭제

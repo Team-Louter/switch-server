@@ -6,6 +6,8 @@ import kr.it.louter.domain.post.entity.Post;
 import kr.it.louter.domain.post.entity.PostCategory;
 import kr.it.louter.domain.post.entity.PostFile;
 import kr.it.louter.domain.post.entity.PostTag;
+import kr.it.louter.domain.profile.dto.response.EquippedItemsResponse;
+import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -60,13 +62,14 @@ public class PostResponse {
 
     private PostTag tag;
     private List<PostFileResponse> files;
+    private EquippedItemsResponse equippedItems;
 
     public static PostResponse from(Post post, int likeCount, int commentCount, Boolean isHearted) {
-        return from(post, likeCount, commentCount, isHearted, post.getFiles(), Function.identity());
+        return from(post, likeCount, commentCount, isHearted, post.getFiles(), null, Function.identity());
     }
 
     public static PostResponse from(Post post, int likeCount, int commentCount, Boolean isHearted, List<PostFile> postFiles) {
-        return from(post, likeCount, commentCount, isHearted, postFiles, Function.identity());
+        return from(post, likeCount, commentCount, isHearted, postFiles, null, Function.identity());
     }
 
     public static PostResponse from(
@@ -76,21 +79,29 @@ public class PostResponse {
             Boolean isHearted,
             Function<String, String> fileUrlResolver
     ) {
-        return from(post, likeCount, commentCount, isHearted, post.getFiles(), fileUrlResolver);
+        return from(post, likeCount, commentCount, isHearted, post.getFiles(), null, fileUrlResolver);
     }
-    
+
     public static PostResponse from(Post post, int likeCount, int commentCount, Boolean isHearted,
                                     List<PostFile> postFiles, Function<String, String> fileUrlResolver
+    ) {
+        return from(post, likeCount, commentCount, isHearted, postFiles, null, fileUrlResolver);
+    }
+
+    public static PostResponse from(Post post, int likeCount, int commentCount, Boolean isHearted,
+                                    List<PostFile> postFiles, ProfileUserEquipped equippedItems,
+                                    Function<String, String> fileUrlResolver
     ) {
         List<PostFileResponse> files = postFiles.stream()
                 .map(file -> PostFileResponse.from(file, fileUrlResolver))
                 .toList();
 
-        String displayName = post.getIsAnonymous()
+        boolean isAnonymous = Boolean.TRUE.equals(post.getIsAnonymous());
+        String displayName = isAnonymous
                 ? post.getAnonymousName()
                 : post.getUser().getUserName();
 
-        String displayProfile = post.getIsAnonymous()
+        String displayProfile = isAnonymous
                 ? "profiles/anonymous.png"
                 : post.getUser().getProfileImageUrl();
 
@@ -111,6 +122,9 @@ public class PostResponse {
                 .pinned(post.getPinned())
                 .tag(post.getPostTag())
                 .files(files)
+                .equippedItems(isAnonymous || equippedItems == null
+                        ? null
+                        : EquippedItemsResponse.from(equippedItems, fileUrlResolver))
                 .build();
     }
 }
