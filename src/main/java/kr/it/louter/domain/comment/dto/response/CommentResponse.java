@@ -3,6 +3,8 @@ package kr.it.louter.domain.comment.dto.response;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import kr.it.louter.domain.comment.entity.Comment;
+import kr.it.louter.domain.profile.dto.response.EquippedItemsResponse;
+import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -42,6 +44,8 @@ public class CommentResponse {
     @NotNull
     private Integer replyCount;
 
+    private EquippedItemsResponse equippedItems;
+
     public static CommentResponse from(Comment comment) {
         return from(comment, 0, Function.identity());
     }
@@ -55,11 +59,21 @@ public class CommentResponse {
             int replyCount,
             Function<String, String> fileUrlResolver
     ) {
-        String displayName = comment.getIsAnonymous()
+        return from(comment, replyCount, null, fileUrlResolver);
+    }
+
+    public static CommentResponse from(
+            Comment comment,
+            int replyCount,
+            ProfileUserEquipped equippedItems,
+            Function<String, String> fileUrlResolver
+    ) {
+        boolean isAnonymous = Boolean.TRUE.equals(comment.getIsAnonymous());
+        String displayName = isAnonymous
                 ? comment.getAnonymousName()
                 : comment.getUser().getUserName();
 
-        String displayProfile = comment.getIsAnonymous()
+        String displayProfile = isAnonymous
                 ? "profiles/anonymous.png"
                 : comment.getUser().getProfileImageUrl();
 
@@ -74,6 +88,9 @@ public class CommentResponse {
                 .isAnonymous(comment.getIsAnonymous())
                 .deleted(comment.isDeleted())
                 .replyCount(replyCount)
+                .equippedItems(isAnonymous || equippedItems == null
+                        ? null
+                        : EquippedItemsResponse.from(equippedItems, fileUrlResolver))
                 .build();
     }
 }
