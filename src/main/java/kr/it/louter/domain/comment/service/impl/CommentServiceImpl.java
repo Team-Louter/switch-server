@@ -25,6 +25,8 @@ import kr.it.louter.domain.post.entity.Post;
 import kr.it.louter.domain.post.exception.ForbiddenAccessException;
 import kr.it.louter.domain.post.exception.PostNotFoundException;
 import kr.it.louter.domain.post.repository.PostRepository;
+import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
+import kr.it.louter.domain.profile.repository.ProfileUserEquippedRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -32,6 +34,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -43,6 +47,7 @@ public class CommentServiceImpl implements CommentService {
     private final NicknameService nicknameService;
     private final NotiDispatchService notiDispatchService;
     private final FileService fileService;
+    private final ProfileUserEquippedRepository profileUserEquippedRepository;
 
     @Override
     @Transactional
@@ -110,6 +115,7 @@ public class CommentServiceImpl implements CommentService {
         return CommentResponse.from(
                 comment,
                 commentRepository.countByParent_CommentId(comment.getCommentId()),
+                findEquippedItems(comment),
                 fileService::resolveFileUrl
         );
     }
@@ -118,11 +124,14 @@ public class CommentServiceImpl implements CommentService {
     @Override
     @Transactional(readOnly = true)
     public List<CommentResponse> getRootComment(Long postId) {
-        return commentRepository.findByPost_PostIdAndParentIsNullOrderByCreatedAtAsc(postId)
-                .stream()
+        List<Comment> comments = commentRepository.findByPost_PostIdAndParentIsNullOrderByCreatedAtAsc(postId);
+        Map<Long, ProfileUserEquipped> equippedItemsByUserId = findEquippedItemsByCommentAuthors(comments);
+
+        return comments.stream()
                 .map(comment -> CommentResponse.from(
                         comment,
                         commentRepository.countByParent_CommentId(comment.getCommentId()),
+                        equippedItemsByUserId.get(comment.getUser().getUserId()),
                         fileService::resolveFileUrl
                 ))
                 .toList();
@@ -137,11 +146,14 @@ public class CommentServiceImpl implements CommentService {
         if (!parent.getPost().getPostId().equals(postId)) {
             throw new CommentNotInPostException("해당 게시글의 댓글이 아닙니다.");
         }
-        return commentRepository.findByParent_CommentIdOrderByCreatedAtAsc(parentId)
-                .stream()
+        List<Comment> comments = commentRepository.findByParent_CommentIdOrderByCreatedAtAsc(parentId);
+        Map<Long, ProfileUserEquipped> equippedItemsByUserId = findEquippedItemsByCommentAuthors(comments);
+
+        return comments.stream()
                 .map(comment -> CommentResponse.from(
                         comment,
                         commentRepository.countByParent_CommentId(comment.getCommentId()),
+                        equippedItemsByUserId.get(comment.getUser().getUserId()),
                         fileService::resolveFileUrl
                 ))
                 .toList();
@@ -211,8 +223,32 @@ public class CommentServiceImpl implements CommentService {
         return CommentResponse.from(
                 comment,
                 commentRepository.countByParent_CommentId(comment.getCommentId()),
+                findEquippedItems(comment),
                 fileService::resolveFileUrl
         );
+    }
+
+    private Map<Long, ProfileUserEquipped> findEquippedItemsByCommentAuthors(List<Comment> comments) {
+        List<Long> userIds = comments.stream()
+                .filter(comment -> !Boolean.TRUE.equals(comment.getIsAnonymous()))
+                .map(comment -> comment.getUser().getUserId())
+                .distinct()
+                .toList();
+
+        if (userIds.isEmpty()) {
+            return Map.of();
+        }
+
+        return profileUserEquippedRepository.findAllByUserIds(userIds).stream()
+                .collect(Collectors.toMap(ProfileUserEquipped::getUserId, equipped -> equipped));
+    }
+
+    private ProfileUserEquipped findEquippedItems(Comment comment) {
+        if (Boolean.TRUE.equals(comment.getIsAnonymous())) {
+            return null;
+        }
+        return profileUserEquippedRepository.findByUserId(comment.getUser().getUserId())
+                .orElse(null);
     }
 
     // 댓글 삭제
