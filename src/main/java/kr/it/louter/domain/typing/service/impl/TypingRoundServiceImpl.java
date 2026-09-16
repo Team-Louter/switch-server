@@ -2,6 +2,8 @@ package kr.it.louter.domain.typing.service.impl;
 
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.service.AuthService;
+import kr.it.louter.domain.point.entity.PointType;
+import kr.it.louter.domain.point.service.PointService;
 import kr.it.louter.domain.typing.dto.request.TypingResultRequest;
 import kr.it.louter.domain.typing.dto.response.TypingResultResponse;
 import kr.it.louter.domain.typing.dto.response.TypingRoundResponse;
@@ -33,6 +35,7 @@ public class TypingRoundServiceImpl implements TypingRoundService {
     private final AuthService authService;
     private final TypingProblemRepository problemRepository;
     private final TypingResultRepository resultRepository;
+    private final PointService pointService;
 
     @Override
     @Transactional
@@ -95,6 +98,11 @@ public class TypingRoundServiceImpl implements TypingRoundService {
 
         resultRepository.save(result);
         round.setResult(result);
+        pointService.grantPoint(
+                currentUser.getUserId(),
+                PointType.TYPING_COMPLETED,
+                result.getResultId()
+        );
 
         return TypingResultResponse.from(result);
     }

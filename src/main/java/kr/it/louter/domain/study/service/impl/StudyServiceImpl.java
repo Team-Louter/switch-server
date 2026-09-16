@@ -4,6 +4,8 @@ import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
+import kr.it.louter.domain.point.entity.PointType;
+import kr.it.louter.domain.point.service.PointService;
 import kr.it.louter.domain.study.dto.request.StudyRequest;
 import kr.it.louter.domain.study.dto.response.AiSummaryResponse;
 import kr.it.louter.domain.study.dto.response.StudyResponse;
@@ -35,6 +37,7 @@ public class StudyServiceImpl implements StudyService {
     private final AuthService authService;
     private final AiSummaryService aiSummaryService;
     private final UserRepository userRepository;
+    private final PointService pointService;
 
     public String buildFullContent(String ownContent, String clubContent) {
         if (ownContent == null && clubContent == null) {
@@ -73,6 +76,11 @@ public class StudyServiceImpl implements StudyService {
                 .build();
 
         studyRepository.save(study);
+        pointService.grantPoint(
+                currentUser.getUserId(),
+                PointType.STUDY_CREATED,
+                study.getStudyId()
+        );
         return StudyResponse.from(study);
     }
 

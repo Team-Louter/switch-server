@@ -7,6 +7,8 @@ import kr.it.louter.domain.comment.repository.CommentRepository;
 import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.heart.repository.HeartRepository;
 import kr.it.louter.domain.nickname.service.NicknameService;
+import kr.it.louter.domain.point.entity.PointType;
+import kr.it.louter.domain.point.service.PointService;
 import kr.it.louter.domain.post.dto.request.PostRequest;
 import kr.it.louter.domain.post.dto.response.MyPostResponse;
 import kr.it.louter.domain.post.dto.response.PostResponse;
@@ -51,6 +53,7 @@ public class PostServiceImpl implements PostService {
     private final NicknameService nicknameService;
     private final FileService fileService;
     private final ProfileUserEquippedRepository profileUserEquippedRepository;
+    private final PointService pointService;
 
     @Override
     @Transactional
@@ -94,6 +97,8 @@ public class PostServiceImpl implements PostService {
                 .collect(Collectors.toCollection(ArrayList::new));
         post.getFiles().addAll(postFiles);
         postRepository.save(post);
+        pointService.grantPoint(currentUser.getUserId(), PointType.POST_CREATED, post.getPostId());
+
         return PostResponse.from(
                 post,
                 0,
