@@ -1,9 +1,11 @@
 package kr.it.louter.domain.auth.repository;
 
+import jakarta.persistence.LockModeType;
 import kr.it.louter.domain.auth.entity.Provider;
 import kr.it.louter.domain.auth.entity.Role;
 import kr.it.louter.domain.auth.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -44,6 +46,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Transactional
     @Query("UPDATE User u SET u.lastLoginAt = :now WHERE u.userId = :userId")
     void updateLastLoginAt(@Param("userId") Long userId, @Param("now") LocalDateTime now);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM User u WHERE u.userId = :userId")
+    Optional<User> findByIdForPointUpdate(@Param("userId") Long userId);
 
     List<User> findAllByUserEmailIgnoreCaseOrRecoveryEmailIgnoreCase(String userEmail, String recoveryEmail);
 

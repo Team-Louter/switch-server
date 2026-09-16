@@ -1,9 +1,10 @@
 package kr.it.louter.domain.profile.service.impl;
 
 import kr.it.louter.domain.auth.entity.User;
-import kr.it.louter.domain.auth.repository.UserRepository;
 import kr.it.louter.domain.auth.service.AuthService;
 import kr.it.louter.domain.file.service.FileService;
+import kr.it.louter.domain.point.entity.PointType;
+import kr.it.louter.domain.point.service.PointService;
 import kr.it.louter.domain.profile.dto.response.ProfileItemResponse;
 import kr.it.louter.domain.profile.dto.response.ShopItemListResponse;
 import kr.it.louter.domain.profile.dto.response.ShopItemResponse;
@@ -34,9 +35,9 @@ public class ShopServiceImpl implements ShopService {
     private final ProfileUserInventoryRepository profileUserInventoryRepository;
     private final ProfileUserEquippedRepository profileUserEquippedRepository;
     private final AuthService authService;
-    private final UserRepository userRepository;
     private final CheckUnlockConditions checkUnlockConditions;
     private final FileService fileService;
+    private final PointService pointService;
 
     @Override
     @Transactional(readOnly = true)
@@ -130,12 +131,17 @@ public class ShopServiceImpl implements ShopService {
             throw new UnlockConditionNotMetException("해금 조건을 충족하지 않았습니다");
         }
 
-        if (user.getUserPoint() < item.getItemPrice()) {
+        boolean spent = item.getItemPrice() == 0 || pointService.spendPoint(
+                user.getUserId(),
+                item.getItemPrice(),
+                PointType.ITEM_PURCHASE,
+                item.getItemId(),
+                item.getItemName()
+        );
+
+        if (!spent) {
             throw new LackOfPointException("포인트가 부족합니다");
         }
-
-        user.setUserPoint(user.getUserPoint() - item.getItemPrice());
-        userRepository.save(user);
 
         ProfileUserInventory inventory = ProfileUserInventory.builder()
                 .user(user)

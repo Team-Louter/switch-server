@@ -11,6 +11,8 @@ import kr.it.louter.domain.comment.service.CommentService;
 import kr.it.louter.domain.file.service.FileService;
 import kr.it.louter.domain.heart.service.HeartService;
 import kr.it.louter.domain.mentoring.repository.MentoringFileRepository;
+import kr.it.louter.domain.point.entity.PointType;
+import kr.it.louter.domain.point.service.PointService;
 import kr.it.louter.domain.post.repository.PostFileRepository;
 import kr.it.louter.domain.post.service.PostService;
 import kr.it.louter.domain.profile.dto.request.UpdateProfileRequest;
@@ -25,6 +27,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
@@ -48,6 +51,7 @@ public class ProfileServiceImpl implements ProfileService {
     private final FileService fileService;
     private final PostFileRepository postFileRepository;
     private final MentoringFileRepository mentoringFileRepository;
+    private final PointService pointService;
 
     private static final String FROM_EMAIL = "teamlouter@gmail.com";
     private static final long EMAIL_CODE_TTL = 5 * 60 * 1000L;
@@ -82,6 +86,11 @@ public class ProfileServiceImpl implements ProfileService {
     @Transactional
     public ProfileResponse updateMyProfile(UpdateProfileRequest request) {
         User currentUser = authService.getCurrentUser();
+        boolean githubRegistered = !StringUtils.hasText(currentUser.getGithubUrl())
+                && StringUtils.hasText(request.getGithubId());
+        boolean linkedinRegistered = !StringUtils.hasText(currentUser.getLinkedinUrl())
+                && StringUtils.hasText(request.getLinkedinId());
+
         if (request.getUserName() != null) {
             currentUser.setUserName(request.getUserName());
         }
@@ -114,8 +123,14 @@ public class ProfileServiceImpl implements ProfileService {
             currentUser.setLinkedinUrl(request.getLinkedinId());
         }
 
-
         Long userId = currentUser.getUserId();
+        if (githubRegistered) {
+            pointService.grantPoint(userId, PointType.GITHUB_REGISTERED, userId);
+        }
+        if (linkedinRegistered) {
+            pointService.grantPoint(userId, PointType.LINKEDIN_REGISTERED, userId);
+        }
+
         ProfileUserEquipped equipped = profileUserEquippedRepository.findByUserId(currentUser.getUserId())
                 .orElseThrow(() -> new ProfileUserEquippedNotFoundException("장착 정보를 찾을 수 없습니다"));
 
