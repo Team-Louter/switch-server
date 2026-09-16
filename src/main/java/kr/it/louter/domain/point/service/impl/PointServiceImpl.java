@@ -3,11 +3,15 @@ package kr.it.louter.domain.point.service.impl;
 import kr.it.louter.domain.auth.entity.User;
 import kr.it.louter.domain.auth.exception.UserNotFoundException;
 import kr.it.louter.domain.auth.repository.UserRepository;
+import kr.it.louter.domain.point.dto.response.PointHistoryPageResponse;
+import kr.it.louter.domain.point.dto.response.PointHistoryResponse;
 import kr.it.louter.domain.point.entity.PointHistory;
 import kr.it.louter.domain.point.entity.PointType;
 import kr.it.louter.domain.point.repository.PointHistoryRepository;
 import kr.it.louter.domain.point.service.PointService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -85,6 +89,20 @@ public class PointServiceImpl implements PointService {
         ));
 
         return true;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PointHistoryPageResponse getPointHistories(Long userId, Pageable pageable) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("유저를 찾을 수 없습니다."));
+
+        Page<PointHistoryResponse> histories = pointHistoryRepository
+                .findAllByUser_UserIdOrderByOccurredAtDescPointHistoryIdDesc(userId, pageable)
+                .map(PointHistoryResponse::from);
+
+        int currentPoint = user.getUserPoint() == null ? 0 : user.getUserPoint();
+        return PointHistoryPageResponse.of(currentPoint, histories);
     }
 
     private User findUserForPointUpdate(Long userId) {
