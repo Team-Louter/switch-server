@@ -50,4 +50,51 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByUserEmailIgnoreCaseOrRecoveryEmailIgnoreCase(String userEmail, String recoveryEmail);
 
     List<User> findAllByGoogleSubjectOrRecoveryGoogleSubject(String googleSubject, String recoveryGoogleSubject);
+
+    @Modifying(flushAutomatically = true)
+    @Query("""
+        UPDATE User u
+        SET u.userPoint = u.userPoint + :amount
+        WHERE u.userId = :userId
+        """)
+    int increasePoint(@Param("userId") Long userId, @Param("amount") int amount);
+
+    @Modifying(flushAutomatically = true)
+    @Query("""
+        UPDATE User u
+        SET u.userPoint = u.userPoint - :amount
+        WHERE u.userId = :userId
+          AND u.userPoint >= :amount
+        """)
+    int decreasePointIfEnough(@Param("userId") Long userId, @Param("amount") int amount);
+
+    @Modifying(flushAutomatically = true)
+    @Query("""
+        UPDATE User u
+        SET u.userPoint = u.userPoint + :amount,
+            u.signupPointGranted = true
+        WHERE u.userId = :userId
+          AND u.signupPointGranted = false
+        """)
+    int grantSignupPointOnce(@Param("userId") Long userId, @Param("amount") int amount);
+
+    @Modifying(flushAutomatically = true)
+    @Query("""
+        UPDATE User u
+        SET u.userPoint = u.userPoint + :amount,
+            u.githubPointGranted = true
+        WHERE u.userId = :userId
+          AND u.githubPointGranted = false
+        """)
+    int grantGithubPointOnce(@Param("userId") Long userId, @Param("amount") int amount);
+
+    @Modifying(flushAutomatically = true)
+    @Query("""
+        UPDATE User u
+        SET u.userPoint = u.userPoint + :amount,
+            u.linkedinPointGranted = true
+        WHERE u.userId = :userId
+          AND u.linkedinPointGranted = false
+        """)
+    int grantLinkedinPointOnce(@Param("userId") Long userId, @Param("amount") int amount);
 }

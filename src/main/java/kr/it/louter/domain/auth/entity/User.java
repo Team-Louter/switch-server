@@ -85,8 +85,21 @@ public class User extends BaseEntity {
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
 
-    @Column(name = "user_point")
-    private Integer userPoint;
+    @Column(name = "user_point", nullable = false)
+    @Builder.Default
+    private Integer userPoint = 0;
+
+    @Column(name = "signup_point_granted", nullable = false)
+    @Builder.Default
+    private boolean signupPointGranted = false;
+
+    @Column(name = "github_point_granted", nullable = false)
+    @Builder.Default
+    private boolean githubPointGranted = false;
+
+    @Column(name = "linkedin_point_granted", nullable = false)
+    @Builder.Default
+    private boolean linkedinPointGranted = false;
 
     @Column(name = "google_subject", length = 255, unique = true)
     private String googleSubject;
