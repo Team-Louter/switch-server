@@ -1,55 +1,131 @@
 package kr.it.louter.domain.point.service.impl;
 
+import kr.it.louter.domain.auth.entity.User;
+import kr.it.louter.domain.auth.exception.UserNotFoundException;
 import kr.it.louter.domain.auth.repository.UserRepository;
+import kr.it.louter.domain.point.entity.PointHistory;
 import kr.it.louter.domain.point.entity.PointType;
+import kr.it.louter.domain.point.repository.PointHistoryRepository;
 import kr.it.louter.domain.point.service.PointService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Service
 @RequiredArgsConstructor
 public class PointServiceImpl implements PointService {
+    private static final ZoneId SERVICE_ZONE_ID = ZoneId.of("Asia/Seoul");
+
     private final UserRepository userRepository;
+    private final PointHistoryRepository pointHistoryRepository;
 
     @Override
-    @Transactional(propagation = Propagation.MANDATORY)
-    public boolean grantPoint(Long userId, PointType pointType) {
-        int updatedRows = switch (pointType) {
-            case SIGN_UP -> userRepository.grantSignupPointOnce(
-                    userId,
-                    pointType.getAmount()
-            );
+    @Transactional
+    public boolean grantPoint(Long userId, PointType pointType, Long referenceId) {
+        validatePointType(pointType);
+        validateReferenceId(referenceId);
 
-            case GITHUB_REGISTERED -> userRepository.grantGithubPointOnce(
-                    userId,
-                    pointType.getAmount()
-            );
+        int amount = pointType.getAmount();
+        if (amount <= 0) {
+            throw new IllegalArgumentException("지급 포인트는 0보다 커야 합니다.");
+        }
 
-            case LINKEDIN_REGISTERED -> userRepository.grantLinkedinPointOnce(
-                    userId,
-                    pointType.getAmount()
-            );
+        User user = findUserForPointUpdate(userId);
+        if (hasPointHistory(userId, pointType, referenceId)) {
+            return false;
+        }
 
-            default -> userRepository.increasePoint(
-                    userId,
-                    pointType.getAmount()
-            );
-        };
+        user.earnPoints(amount);
+        pointHistoryRepository.save(createHistory(
+                user,
+                pointType,
+                amount,
+                referenceId,
+                null
+        ));
 
-        return updatedRows == 1;
-
+        return true;
     }
 
     @Override
-    @Transactional(propagation = Propagation.MANDATORY)
-    public boolean spendPoint(Long userId, int amount) {
+    @Transactional
+    public boolean spendPoint(
+            Long userId,
+            int amount,
+            PointType pointType,
+            Long referenceId,
+            String description
+    ) {
+        validatePointType(pointType);
+
         if (amount <= 0) {
             throw new IllegalArgumentException("차감 포인트는 0보다 커야 합니다.");
         }
 
-        return userRepository.decreasePointIfEnough(userId, amount) == 1;
+        validateReferenceId(referenceId);
+
+        User user = findUserForPointUpdate(userId);
+        if (hasPointHistory(userId, pointType, referenceId)) {
+            return false;
+        }
+
+        if (!user.spendPoints(amount)) {
+            return false;
+        }
+
+        pointHistoryRepository.save(createHistory(
+                user,
+                pointType,
+                -amount,
+                referenceId,
+                description
+        ));
+
+        return true;
+    }
+
+    private User findUserForPointUpdate(Long userId) {
+        return userRepository.findByIdForPointUpdate(userId)
+                .orElseThrow(() -> new UserNotFoundException("유저를 찾을 수 없습니다."));
+    }
+
+    private boolean hasPointHistory(Long userId, PointType pointType, Long referenceId) {
+        return pointHistoryRepository.existsByUser_UserIdAndPointTypeAndReferenceId(
+                userId,
+                pointType,
+                referenceId
+        );
+    }
+
+    private PointHistory createHistory(
+            User user,
+            PointType pointType,
+            int amount,
+            Long referenceId,
+            String description
+    ) {
+        return PointHistory.builder()
+                .user(user)
+                .pointType(pointType)
+                .amount(amount)
+                .referenceId(referenceId)
+                .description(description)
+                .occurredAt(LocalDateTime.now(SERVICE_ZONE_ID))
+                .build();
+    }
+
+    private void validateReferenceId(Long referenceId) {
+        if (referenceId == null || referenceId <= 0) {
+            throw new IllegalArgumentException("포인트 원본 ID는 0보다 커야 합니다.");
+        }
+    }
+
+    private void validatePointType(PointType pointType) {
+        if (pointType == null) {
+            throw new IllegalArgumentException("포인트 유형은 필수입니다.");
+        }
     }
 }
-
