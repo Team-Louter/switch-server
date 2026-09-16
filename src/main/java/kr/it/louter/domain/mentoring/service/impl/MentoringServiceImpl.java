@@ -66,7 +66,9 @@ public class MentoringServiceImpl implements MentoringService {
     @Transactional(readOnly = true)
     public List<MentoringResponse> getMentorings() {
         User currentUser = authService.getCurrentUser();
-        return mentoringRepository.findAll()
+
+        return mentoringMemberRepository
+                .findMentoringsByUserId(currentUser.getUserId())
                 .stream()
                 .map(MentoringResponse::from)
                 .toList();
