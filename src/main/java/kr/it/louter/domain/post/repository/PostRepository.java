@@ -5,6 +5,7 @@ import kr.it.louter.domain.post.entity.PostCategory;
 import kr.it.louter.domain.post.entity.PostTag;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -23,6 +24,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     Page<Post> findAllWithUser(Pageable pageable);
 
     // 특정 유저가 작성한 게시글 조회
+    @EntityGraph(attributePaths = "user")
     Page<Post> findByUser_UserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
 
     // 카테고리 별 게시글 조회
