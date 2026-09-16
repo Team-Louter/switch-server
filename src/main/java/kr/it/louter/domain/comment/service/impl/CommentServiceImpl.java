@@ -164,13 +164,23 @@ public class CommentServiceImpl implements CommentService {
     @Transactional(readOnly = true)
     public Page<MyCommentResponse> getMyComments(Long userId, Pageable pageable) {
         User currentUser = authService.getCurrentUser();
-        return commentRepository.findByUser_UserIdOrderByCreatedAtDesc(userId, pageable)
+        Page<Comment> comments = commentRepository.findByUser_UserIdOrderByCreatedAtDesc(userId, pageable);
+        Map<Long, ProfileUserEquipped> equippedItemsByUserId = findEquippedItemsByPostAuthors(comments.getContent());
+
+        return comments
                 .map(comment -> {
                     Post post = comment.getPost();
                     int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount = commentRepository.countByPost_PostId(post.getPostId());
                     boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
-                    return MyCommentResponse.from(comment, likeCount, commentCount, isHearted);
+                    return MyCommentResponse.from(
+                            comment,
+                            likeCount,
+                            commentCount,
+                            isHearted,
+                            equippedItemsByUserId.get(post.getUser().getUserId()),
+                            fileService::resolveFileUrl
+                    );
                 });
     }
 
@@ -232,6 +242,22 @@ public class CommentServiceImpl implements CommentService {
         List<Long> userIds = comments.stream()
                 .filter(comment -> !Boolean.TRUE.equals(comment.getIsAnonymous()))
                 .map(comment -> comment.getUser().getUserId())
+                .distinct()
+                .toList();
+
+        if (userIds.isEmpty()) {
+            return Map.of();
+        }
+
+        return profileUserEquippedRepository.findAllByUserIds(userIds).stream()
+                .collect(Collectors.toMap(ProfileUserEquipped::getUserId, equipped -> equipped));
+    }
+
+    private Map<Long, ProfileUserEquipped> findEquippedItemsByPostAuthors(List<Comment> comments) {
+        List<Long> userIds = comments.stream()
+                .map(Comment::getPost)
+                .filter(post -> !Boolean.TRUE.equals(post.getIsAnonymous()))
+                .map(post -> post.getUser().getUserId())
                 .distinct()
                 .toList();
 

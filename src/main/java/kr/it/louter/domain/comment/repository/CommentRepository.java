@@ -4,6 +4,7 @@ import kr.it.louter.domain.comment.entity.Comment;
 import kr.it.louter.domain.post.repository.PostCountProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,6 +19,7 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
 
     List<Comment> findByParent_CommentIdOrderByCreatedAtAsc(Long commentId);
 
+    @EntityGraph(attributePaths = {"post", "post.user"})
     Page<Comment> findByUser_UserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
 
     int countByPost_PostId(Long postId);

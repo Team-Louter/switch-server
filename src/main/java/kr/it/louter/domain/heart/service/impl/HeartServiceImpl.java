@@ -12,6 +12,8 @@ import kr.it.louter.domain.post.dto.response.MyPostResponse;
 import kr.it.louter.domain.post.entity.Post;
 import kr.it.louter.domain.post.exception.PostNotFoundException;
 import kr.it.louter.domain.post.repository.PostRepository;
+import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
+import kr.it.louter.domain.profile.repository.ProfileUserEquippedRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,6 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -29,6 +33,7 @@ public class HeartServiceImpl implements HeartService {
     private final AuthService authService;
     private final CommentRepository commentRepository;
     private final FileService fileService;
+    private final ProfileUserEquippedRepository profileUserEquippedRepository;
 
     // 하트 토글
     @Override
@@ -54,15 +59,44 @@ public class HeartServiceImpl implements HeartService {
     @Transactional(readOnly = true)
     public Page<MyPostResponse> getMyLikedPosts(Long userId, Pageable pageable) {
         User currentUser = authService.getCurrentUser();
-        return heartRepository.findByUser_UserIdOrderByCreatedAtDesc(userId, pageable)
+        Page<Heart> hearts = heartRepository.findByUser_UserIdOrderByCreatedAtDesc(userId, pageable);
+        Map<Long, ProfileUserEquipped> equippedItemsByUserId = findEquippedItemsByPostAuthors(
+                hearts.getContent().stream()
+                        .map(Heart::getPost)
+                        .toList()
+        );
+
+        return hearts
                 .map(heart -> {
                     Post post = heart.getPost();
                     int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount =
                             commentRepository.countByPost_PostId(post.getPostId());
                     boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
-                    return MyPostResponse.from(post, likeCount, commentCount, isHearted);
+                    return MyPostResponse.from(
+                            post,
+                            likeCount,
+                            commentCount,
+                            isHearted,
+                            equippedItemsByUserId.get(post.getUser().getUserId()),
+                            fileService::resolveFileUrl
+                    );
                 });
+    }
+
+    private Map<Long, ProfileUserEquipped> findEquippedItemsByPostAuthors(List<Post> posts) {
+        List<Long> userIds = posts.stream()
+                .filter(post -> !Boolean.TRUE.equals(post.getIsAnonymous()))
+                .map(post -> post.getUser().getUserId())
+                .distinct()
+                .toList();
+
+        if (userIds.isEmpty()) {
+            return Map.of();
+        }
+
+        return profileUserEquippedRepository.findAllByUserIds(userIds).stream()
+                .collect(Collectors.toMap(ProfileUserEquipped::getUserId, equipped -> equipped));
     }
 
     // 특정 유저가 작성한 모든 게시물이 받은 좋아요 수 조회
