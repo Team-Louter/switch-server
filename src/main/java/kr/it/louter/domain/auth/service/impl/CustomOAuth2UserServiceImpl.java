@@ -99,6 +99,7 @@ public class CustomOAuth2UserServiceImpl extends DefaultOAuth2UserService implem
                         .profileImageUrl(awsS3Properties.getS3().getDefaultProfileKey())
                         .role(Role.STUDENT)
                         .isRegistered(false)
+                        .userPoint(0)
                         .build()
         );
 
