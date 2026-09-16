@@ -17,6 +17,8 @@ import kr.it.louter.domain.auth.service.EmailService;
 import kr.it.louter.domain.auth.service.OAuthCodeService;
 import kr.it.louter.domain.auth.service.RedisService;
 import kr.it.louter.domain.auth.service.ValidationService;
+import kr.it.louter.domain.point.entity.PointType;
+import kr.it.louter.domain.point.service.PointService;
 import kr.it.louter.domain.profile.entity.ProfileUserEquipped;
 import kr.it.louter.domain.profile.repository.ProfileUserEquippedRepository;
 import kr.it.louter.global.exception.AuthenticationException;
@@ -50,6 +52,7 @@ public class AuthServiceImpl implements AuthService {
     private final EmailService emailService;
     private final AwsS3Properties awsS3Properties;
     private final ProfileUserEquippedRepository profileUserEquippedRepository; // 유저 생성시 ProfileUserEquipped 에 row를 추가하기 위한 의존성 주입
+    private final PointService pointService;
 
     @Override
     @Transactional
@@ -93,6 +96,8 @@ public class AuthServiceImpl implements AuthService {
                 .user(user)
                 .build();
         profileUserEquippedRepository.save(equipped);
+
+        pointService.grantPoint(user.getUserId(), PointType.SIGN_UP, user.getUserId());
     }
 
     @Override
@@ -192,6 +197,8 @@ public class AuthServiceImpl implements AuthService {
         }
         user.setRegistered(true);
         userRepository.save(user);
+
+        pointService.grantPoint(user.getUserId(), PointType.SIGN_UP, user.getUserId());
     }
 
     @Override

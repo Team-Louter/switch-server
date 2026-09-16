@@ -8,6 +8,8 @@ import kr.it.louter.domain.heart.dto.HeartUserResponse;
 import kr.it.louter.domain.heart.entity.Heart;
 import kr.it.louter.domain.heart.repository.HeartRepository;
 import kr.it.louter.domain.heart.service.HeartService;
+import kr.it.louter.domain.point.entity.PointType;
+import kr.it.louter.domain.point.service.PointService;
 import kr.it.louter.domain.post.dto.response.MyPostResponse;
 import kr.it.louter.domain.post.entity.Post;
 import kr.it.louter.domain.post.exception.PostNotFoundException;
@@ -29,6 +31,7 @@ public class HeartServiceImpl implements HeartService {
     private final AuthService authService;
     private final CommentRepository commentRepository;
     private final FileService fileService;
+    private final PointService pointService;
 
     // 하트 토글
     @Override
@@ -45,6 +48,7 @@ public class HeartServiceImpl implements HeartService {
                 })
                 .orElseGet(() -> {
                     heartRepository.save(new Heart(null, LocalDateTime.now(), post, currentUser));
+                    pointService.grantPoint(currentUser.getUserId(), PointType.POST_LIKED, post.getPostId());
                     return true;
                 });
     }

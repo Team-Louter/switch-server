@@ -21,6 +21,8 @@ import kr.it.louter.domain.notification.entity.NotiType;
 import kr.it.louter.domain.notification.entity.NotificationTargetType;
 import kr.it.louter.domain.notification.service.NotiDispatchService;
 import kr.it.louter.domain.notification.service.NotificationContext;
+import kr.it.louter.domain.point.entity.PointType;
+import kr.it.louter.domain.point.service.PointService;
 import kr.it.louter.domain.post.entity.Post;
 import kr.it.louter.domain.post.exception.ForbiddenAccessException;
 import kr.it.louter.domain.post.exception.PostNotFoundException;
@@ -48,6 +50,7 @@ public class CommentServiceImpl implements CommentService {
     private final NotiDispatchService notiDispatchService;
     private final FileService fileService;
     private final ProfileUserEquippedRepository profileUserEquippedRepository;
+    private final PointService pointService;
 
     @Override
     @Transactional
@@ -86,6 +89,7 @@ public class CommentServiceImpl implements CommentService {
                 .build();
 
         commentRepository.save(comment);
+        pointService.grantPoint(currentUser.getUserId(), PointType.COMMENT_CREATED, comment.getCommentId());
 
         User receiver = parent != null ? parent.getUser() : post.getUser();
 
