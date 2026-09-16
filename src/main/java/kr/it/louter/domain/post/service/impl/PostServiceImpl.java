@@ -232,14 +232,24 @@ public class PostServiceImpl implements PostService {
     @Transactional(readOnly = true)
     public Page<MyPostResponse> getMyPosts(Long userId, Pageable pageable) {
         User currentUser = authService.getCurrentUser();
-        return postRepository.findByUser_UserIdOrderByCreatedAtDesc(userId, pageable)
+        Page<Post> posts = postRepository.findByUser_UserIdOrderByCreatedAtDesc(userId, pageable);
+        Map<Long, ProfileUserEquipped> equippedItemsByUserId = findEquippedItemsByPostAuthors(posts.getContent());
+
+        return posts
                 .map(post -> {
                     int likeCount = heartRepository.countByPost_PostId(post.getPostId());
                     int commentCount =
                             commentRepository.countByPost_PostId(post.getPostId());
                     boolean isHearted = heartRepository.existsByUser_UserIdAndPost_PostId(currentUser.getUserId(), post.getPostId());
 
-                    return MyPostResponse.from(post, likeCount, commentCount, isHearted);
+                    return MyPostResponse.from(
+                            post,
+                            likeCount,
+                            commentCount,
+                            isHearted,
+                            equippedItemsByUserId.get(post.getUser().getUserId()),
+                            fileService::resolveFileUrl
+                    );
                 });
     }
 
