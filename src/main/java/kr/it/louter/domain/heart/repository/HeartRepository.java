@@ -4,6 +4,7 @@ import kr.it.louter.domain.heart.entity.Heart;
 import kr.it.louter.domain.post.repository.PostCountProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -46,6 +47,7 @@ public interface HeartRepository extends JpaRepository<Heart, Long> {
     );
 
     // 특정 유저가 누른 하트 조회
+    @EntityGraph(attributePaths = {"post", "post.user"})
     Page<Heart> findByUser_UserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
 
     // 특정 유저가 받은 좋아요 총합
