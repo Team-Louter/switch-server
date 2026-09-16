@@ -18,6 +18,8 @@ import kr.it.louter.domain.notification.entity.NotiType;
 import kr.it.louter.domain.notification.entity.NotificationTargetType;
 import kr.it.louter.domain.notification.service.NotiDispatchService;
 import kr.it.louter.domain.notification.service.NotificationContext;
+import kr.it.louter.domain.point.entity.PointType;
+import kr.it.louter.domain.point.service.PointService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +39,7 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
     private final MentoringMemberRepository mentoringMemberRepository;
     private final NotiDispatchService notiDispatchService;
     private final FileService fileService;
+    private final PointService pointService;
 
     @Override
     @Transactional
@@ -69,6 +72,11 @@ public class MentoringQuestionServiceImpl implements MentoringQuestionService {
 
         question.setFiles(mentoringFiles);
         mentoringQuestionRepository.save(question);
+        pointService.grantPoint(
+                user.getUserId(),
+                PointType.MENTORING_QUESTION_CREATED,
+                question.getQuestionId()
+        );
 
         NotificationContext notificationContext = NotificationContext.actor(
                 user,
