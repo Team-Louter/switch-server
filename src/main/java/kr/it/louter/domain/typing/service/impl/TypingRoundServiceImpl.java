@@ -42,7 +42,7 @@ public class TypingRoundServiceImpl implements TypingRoundService {
     public TypingRoundResponse startRound(TypingProblemType problemType) {
         User currentUser = authService.getCurrentUser();
 
-        int limit = (problemType == TypingProblemType.DAILY) ? 25 : 3;
+        int limit = (problemType == TypingProblemType.DAILY) ? 13 : 3;
 
         List<TypingProblem> problems = problemRepository.findRandomProblems(
                 problemType,
