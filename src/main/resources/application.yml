@@ -75,8 +75,8 @@ aws:
 file:
   upload-dir: ${FILE_UPLOAD_DIR:${user.home}/apps/louter/files}
   max-size: ${FILE_MAX_SIZE:500MB}
-  allowed-extensions: jpg,jpeg,png,gif,webp,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip
-  allowed-content-types: image/jpeg,image/png,image/gif,image/webp,application/pdf,text/plain,application/zip,application/x-zip-compressed,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation
+  allowed-extensions: jpg,jpeg,png,gif,webp,mov,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip
+  allowed-content-types: image/jpeg,image/png,image/gif,image/webp,video/quicktime,application/pdf,text/plain,application/zip,application/x-zip-compressed,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation
 
   migration:
     enabled: ${FILE_MIGRATION_ENABLED:false}
