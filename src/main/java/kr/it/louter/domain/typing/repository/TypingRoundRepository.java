@@ -24,6 +24,7 @@ public interface TypingRoundRepository extends JpaRepository<TypingRound, Long> 
             FROM TypingRound r
             JOIN r.result result
             WHERE r.problemType = :problemType
+              AND result.accuracy >= 85
             GROUP BY r.user.userId, r.user.userName
             ORDER BY MAX(result.averageSpeed) DESC
             """)
