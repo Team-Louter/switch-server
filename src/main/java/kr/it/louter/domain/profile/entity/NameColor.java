@@ -2,7 +2,7 @@ package kr.it.louter.domain.profile.entity;
 
 public enum NameColor {
     // 단색
-    PINK, SKY, MINT, LOUTER, LAVENDER, CORAL, LIME, PEACH, VIOLET, ROSE, TEAL,
+    PINK, SKY, MINT, LOUTER, LAVENDER, CORAL, LIME, PEACH, VIOLET, ROSE, TEAL, PAPAYA,
 
     // 네온
     PINK_GLOW, SKY_GLOW,
