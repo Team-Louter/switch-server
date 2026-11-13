@@ -1,0 +1,250 @@
+name: CI/CD Dev
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: louter-dev-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: JDK 21 및 Gradle 캐시 설정
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: 테스트 실행
+        run: |
+          chmod +x gradlew
+          ./gradlew test --no-daemon
+        env:
+          SPRING_PROFILES_ACTIVE: test
+          FIREBASE_ENABLED: 'false'
+          AWS_S3_BUCKET: louter-ci-test
+
+  build:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      digest: ${{ steps.image.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Docker Buildx 설정
+        uses: docker/setup-buildx-action@v4
+
+      - name: Docker Hub 로그인
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: dev 이미지 빌드 및 업로드
+        id: image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ehdus/louter:dev-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=louter-dev
+          cache-to: type=gha,mode=max,scope=louter-dev
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: dev 서버 배포 및 응답 확인
+        shell: bash
+        env:
+          DEV_EC2_HOST: ${{ secrets.DEV_EC2_HOST }}
+          DEV_EC2_USERNAME: ${{ secrets.DEV_EC2_USERNAME }}
+          DEV_EC2_KEY: ${{ secrets.DEV_EC2_KEY }}
+          DEV_EC2_HOST_KEY: ${{ secrets.DEV_EC2_HOST_KEY }}
+          IMAGE_DIGEST: ${{ needs.build.outputs.digest }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+
+          for required in DEV_EC2_HOST DEV_EC2_USERNAME DEV_EC2_KEY DEV_EC2_HOST_KEY IMAGE_DIGEST; do
+            if [[ -z "${!required:-}" ]]; then
+              printf '::error::%s 값이 없습니다.\n' "$required"
+              exit 1
+            fi
+          done
+
+          if [[ "$DEV_EC2_USERNAME" != "ubuntu" ]] ||
+             [[ "$DEV_EC2_HOST_KEY" != ssh-ed25519\ * ]] ||
+             [[ ! "$IMAGE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            printf '::error::dev SSH 사용자, 공개 호스트 키 또는 이미지 digest를 확인하세요.\n'
+            exit 1
+          fi
+
+          # 빌드가 늦게 끝난 이전 커밋이 최신 develop 배포를 덮어쓰지 않게 합니다.
+          latest_sha="$(curl --fail --silent --show-error \
+            --connect-timeout 10 --max-time 30 \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/commits/develop" \
+            | python3 -c 'import json, sys; print(json.load(sys.stdin)["sha"])')"
+
+          if [[ "$latest_sha" != "$GITHUB_SHA" ]]; then
+            printf '더 최신 develop 커밋이 있어 이번 배포를 건너뜁니다.\n'
+            exit 0
+          fi
+
+          ssh_dir="$(mktemp -d "$RUNNER_TEMP/louter-dev-ssh.XXXXXX")"
+          trap 'rm -f "$ssh_dir/id" "$ssh_dir/known_hosts"; rmdir "$ssh_dir"' EXIT
+          printf '%s\n' "$DEV_EC2_KEY" | tr -d '\r' > "$ssh_dir/id"
+          printf '%s %s\n' "$DEV_EC2_HOST" "$DEV_EC2_HOST_KEY" \
+            | tr -d '\r' > "$ssh_dir/known_hosts"
+          chmod 600 "$ssh_dir/id" "$ssh_dir/known_hosts"
+
+          new_image="ehdus/louter@$IMAGE_DIGEST"
+          ssh -T -F /dev/null \
+            -i "$ssh_dir/id" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o "UserKnownHostsFile=$ssh_dir/known_hosts" \
+            -o HostKeyAlgorithms=ssh-ed25519 \
+            -o UpdateHostKeys=no \
+            -o ConnectTimeout=15 \
+            -o ServerAliveInterval=15 \
+            -o ServerAliveCountMax=4 \
+            "$DEV_EC2_USERNAME@$DEV_EC2_HOST" \
+            "bash -se -- $new_image" <<'REMOTE'
+          set -euo pipefail
+          umask 077
+
+          if [[ "$(hostname)" != "ip-172-31-1-133" ]]; then
+            printf 'dev 서버가 아니므로 배포를 중단합니다.\n' >&2
+            exit 1
+          fi
+
+          new_image="$1"
+          if [[ ! "$new_image" =~ ^ehdus/louter@sha256:[0-9a-f]{64}$ ]]; then
+            printf '배포 이미지 형식이 올바르지 않습니다.\n' >&2
+            exit 1
+          fi
+          cd /home/ubuntu/louter
+          test -f .env
+          test -f docker-compose.override.yml
+          test -f docker-compose.proxy.yml
+          docker compose -p louter config --quiet < /dev/null
+
+          set_image() {
+            python3 - "$1" <<'PY'
+          import os
+          import re
+          import sys
+          import tempfile
+          from pathlib import Path
+
+          source = Path('.env')
+          lines = source.read_text(encoding='utf-8').splitlines(keepends=True)
+          matches = [i for i, line in enumerate(lines) if line.startswith('LOUTER_APP_IMAGE=')]
+          if len(matches) != 1:
+              raise SystemExit('LOUTER_APP_IMAGE 항목은 정확히 하나여야 합니다.')
+          index = matches[0]
+          previous = lines[index].split('=', 1)[1].strip()
+          pattern = r'ehdus/louter@sha256:[0-9a-f]{64}'
+          if not re.fullmatch(pattern, previous) or not re.fullmatch(pattern, sys.argv[1]):
+              raise SystemExit('배포 이미지의 digest 형식이 올바르지 않습니다.')
+
+          # 다른 환경변수를 보존하고 이미지 항목만 원자적으로 교체합니다.
+          lines[index] = 'LOUTER_APP_IMAGE=' + sys.argv[1] + '\n'
+          fd, temporary = tempfile.mkstemp(prefix='.env.deploy-', dir='.')
+          try:
+              with os.fdopen(fd, 'w', encoding='utf-8') as output:
+                  output.writelines(lines)
+                  output.flush()
+                  os.fsync(output.fileno())
+              os.replace(temporary, source)
+          finally:
+              if os.path.exists(temporary):
+                  os.unlink(temporary)
+          print(previous)
+          PY
+          }
+
+          wait_for_app() {
+            local deadline=$((SECONDS + 180))
+            while (( SECONDS < deadline )); do
+              if [[ "$(docker inspect --format '{{.State.Running}}' louter-app-1 2>/dev/null)" != "true" ]]; then
+                return 1
+              fi
+              if curl --fail --silent --connect-timeout 2 --max-time 5 \
+                   --output /dev/null http://127.0.0.1:8080/v3/api-docs \
+                && curl --fail --silent --connect-timeout 2 --max-time 5 \
+                   --resolve api.dev.louter.site:443:127.0.0.1 \
+                   --output /dev/null https://api.dev.louter.site/v3/api-docs; then
+                return 0
+              fi
+              sleep 2
+            done
+            return 1
+          }
+
+          apply_image() {
+            local expected_id actual_id
+            LOUTER_APP_IMAGE="$1" docker compose -p louter up -d --no-deps app < /dev/null || return 1
+            expected_id="$(docker image inspect --format '{{.Id}}' "$1")" || return 1
+            actual_id="$(docker inspect --format '{{.Image}}' louter-app-1)" || return 1
+            [[ "$expected_id" == "$actual_id" ]] || return 1
+            wait_for_app
+          }
+
+          # 다운로드에 실패하면 현재 실행 중인 앱과 설정을 유지합니다.
+          docker pull "$new_image" < /dev/null
+          previous_image="$(set_image "$new_image")"
+
+          if apply_image "$new_image"; then
+            printf 'DEV_DEPLOY_OK %s\n' "$new_image"
+          else
+            docker compose -p louter ps -a < /dev/null || true
+            docker compose -p louter logs --tail 80 app < /dev/null || true
+            set_image "$previous_image" > /dev/null
+            if apply_image "$previous_image"; then
+              printf '이전 이미지로 복구했습니다: %s\n' "$previous_image" >&2
+            else
+              printf '이전 이미지 복구 후에도 응답 확인에 실패했습니다.\n' >&2
+            fi
+            exit 1
+          fi
+          REMOTE

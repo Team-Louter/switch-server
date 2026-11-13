@@ -31,7 +31,7 @@ public class Study extends BaseEntity {
     @Column(name = "week_number", nullable = false)
     private Integer weekNumber;
 
-    @Column(name = "title", length = 30, nullable = false)
+    @Column(name = "title", length = 50, nullable = false)
     private String title;
 
     @Column(name = "own_content", length = 1000)
