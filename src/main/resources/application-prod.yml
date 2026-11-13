@@ -30,3 +30,6 @@ server:
 
 turnstile:
   allowed-hostnames: ${TURNSTILE_ALLOWED_HOSTNAMES:switch.louter.site}
+
+shedlock:
+  environment: louter-prod

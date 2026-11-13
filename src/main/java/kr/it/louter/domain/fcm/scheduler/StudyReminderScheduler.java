@@ -10,6 +10,7 @@ import kr.it.louter.domain.study.service.StudyReminderTargetService;
 import kr.it.louter.domain.study.service.StudyReminderTargets;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -34,6 +35,11 @@ public class StudyReminderScheduler {
     private final PushNotificationService pushNotificationService;
 
     @Scheduled(cron = "0 0 10 * * FRI", zone = "Asia/Seoul")
+    @SchedulerLock(
+            name = "sendStudyReminder",
+            lockAtMostFor = "5m",
+            lockAtLeastFor = "1m"
+    )
     @Transactional(readOnly = true)
     public void sendStudyReminder() {
         LocalDate today = LocalDate.now(SEOUL_ZONE_ID);

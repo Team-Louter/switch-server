@@ -10,6 +10,7 @@ import kr.it.louter.domain.schedule.entity.ScheduleUser;
 import kr.it.louter.domain.schedule.repository.ScheduleRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +29,11 @@ public class ScheduleReminderScheduler {
     private final NotiDispatchService notiDispatchService;
 
     @Scheduled(cron = "0 0 17 * * *", zone = "Asia/Seoul")
+    @SchedulerLock(
+            name = "sendScheduleReminder",
+            lockAtMostFor = "5m",
+            lockAtLeastFor = "1m"
+    )
     @Transactional
     public void sendScheduleReminder() {
         log.info("일정 알림 시작");
